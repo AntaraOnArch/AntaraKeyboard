@@ -140,6 +140,14 @@ class KeyView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** The whole key in the lighter tint of a split key's top half (page switches: 123, abc, 1/2 …). */
+    var tinted: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -208,7 +216,8 @@ class KeyView @JvmOverloads constructor(
             "⇧", KeyMarkers.SHIFT_ON -> R.string.a11y_shift
             "⌫" -> R.string.a11y_backspace
             "↵" -> R.string.a11y_enter
-            "123" -> R.string.a11y_numbers
+            "123", KeyMarkers.PAGE_2 -> R.string.a11y_numbers
+            KeyMarkers.PAGE_1 -> R.string.a11y_more_symbols
             "ABC", "abc" -> R.string.a11y_letters
             " " -> R.string.a11y_space
             "." -> R.string.a11y_period
@@ -329,7 +338,7 @@ class KeyView @JvmOverloads constructor(
             else -> keyFill
         }
 
-        fill.color = bg
+        fill.color = if (tinted && !useSplitLabels) lightenColor(bg, if (pressed) 0.22f else 0.12f) else bg
         stroke.color = customStrokeColor ?: keyStroke
         stroke.strokeWidth = customStrokeWidthPx ?: dpF(1.25f)
 
@@ -468,7 +477,8 @@ class KeyView @JvmOverloads constructor(
                 }
             }
 
-            label in setOf("⇧", KeyMarkers.SHIFT_ON, "⌫", "↵", "123", "ABC", "abc") -> 13f
+            label in setOf("⇧", KeyMarkers.SHIFT_ON, "⌫", "↵") || label in KeyMarkers.PAGE_KEYS ||
+                KeyMarkers.isPageLabel(label) -> 13f
             else -> 12f
         }
 

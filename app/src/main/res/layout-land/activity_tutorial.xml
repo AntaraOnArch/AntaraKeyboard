@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tutorial in landscape: the texts, the practice field and the buttons in a column on the left,
+     the demo next to the field on the right. The keyboard can take more than half of the height
+     here, so the whole page scrolls: when the keyboard opens the field (with the demo beside it)
+     is scrolled into view and the texts stay above them. Same ids as layout/activity_tutorial.xml;
+     the padding of tutorialRoot follows the system bars and the keyboard. The features page hides
+     the demo and takes the whole width. -->
+<!-- Its own id: the portrait root is a LinearLayout, and a view state saved under one id must
+     never be restored into a view of another class (ClassCastException on rotation). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tutorialScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/main_app_bg"
+    android:fillViewport="true"
+    android:padding="16dp"
+    android:saveEnabled="false"
+    tools:ignore="InconsistentLayout,Overdraw">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tutorialProgress"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:alpha="0.75"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnTutorialSkip"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tutorial_skip"
+                    android:textAllCaps="false"
+                    android:textColor="@color/special_fill" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tutorialTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:targetApi="p" />
+
+            <TextView
+                android:id="@+id/tutorialText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tutorialExample"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Last page: all feature demos on one screen (filled in code) -->
+            <LinearLayout
+                android:id="@+id/tutorialFeatures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <EditText
+                android:id="@+id/tutorialInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:hint="@string/tutorial_input_hint"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:maxLines="2"
+                android:minHeight="44dp" />
+
+            <TextView
+                android:id="@+id/tutorialWellDone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:paddingTop="4dp"
+                android:text="@string/tutorial_well_done"
+                android:textColor="@color/special_fill"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:visibility="invisible" />
+
+            <!-- Shown while Antara is not the active keyboard (practice needs it) -->
+            <LinearLayout
+                android:id="@+id/tutorialNotActive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/tutorial_not_active"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnTutorialActivate"
+                    style="@style/MainRoundedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnTutorialSkipStep"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tutorial_skip_step"
+                    android:textAllCaps="false" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnTutorialNext"
+                    style="@style/MainRoundedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="120dp"
+                    android:text="@string/tutorial_next"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Demo of the current step, level with the practice field -->
+        <com.example.antarakeyboard.ui.tutorial.TutorialDemoView
+            android:id="@+id/tutorialDemo"
+            android:layout_width="0dp"
+            android:layout_height="164dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="48dp"
+            android:layout_weight="0.9" />
+    </LinearLayout>
+</ScrollView>

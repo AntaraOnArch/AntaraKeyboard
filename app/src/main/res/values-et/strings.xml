@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara klaviatuur</string>
     <string name="main_enable">Luba</string>
     <string name="main_choose">Vali</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Žestid klaviatuuril</string>
     <string name="help_enable">Lülitab Antara klaviatuuri Androidi klaviatuuride loendis sisse. Vajalik üks kord pärast installimist.</string>
     <string name="help_choose">Teeb Antarast klaviatuuri, millega kirjutad. Klaviatuuri saab vahetada ka navigeerimisriba klaviatuuriikoonist.</string>
-    <string name="help_key_shape">Kuusnurksed, kolmnurksed, ümmargused või kuubikujulised klahvid. Allolev eelvaade näitab valitud kuju. Klassikaline ja Klassikaline + numbrid on telefoni klaviatuur kindla 4 või 5 reaga.</string>
+    <string name="help_key_shape">Kuusnurksed, kolmnurksed, ümmargused või kuubikujulised klahvid. Allolev eelvaade näitab valitud kuju. Klassikaline-1 ja Klassikaline-2 on telefoni klaviatuurid; nende numbririda saab sisse või välja lülitada.</string>
     <string name="help_rows">3, 4 või 5 klahvirida. Paigutused, külgnupud ja pika vajutuse märgid järgivad ridade arvu.</string>
     <string name="help_key_height">Muudab klahvid kõrgemaks või madalamaks. Muutub ainult kõrgus, mitte kunagi laius ega klahvidevahelised vahed.</string>
     <string name="help_row_spacing">Lisab või vähendab vahet klahviridade vahel. Muud ei muutu.</string>
     <string name="help_side_offsets">Nihutab külgnuppe veidi vasakule või paremale, nt eemale ümardatud ekraaniservast, eraldi püst- ja rõhtpaigutuse jaoks.</string>
-    <string name="help_layout_keys">Vali eelseade (QWERTZ, QWERTY, AZERTY, Dvorak…) või paiguta tähed ise: puuduta kahte klahvi või lohista üks teise peale, et need vahetada. All on numbripaigutus; 0–9, ABC ja Enterit saab ainult liigutada.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Vali eelseade (QWERTZ, QWERTY, AZERTY, Dvorak…) või paiguta tähed ise: puuduta kahte klahvi või lohista üks teise peale, et need vahetada. All on numbripaigutus ja sümbolite lehed, mille avab selle klahv 1/2 – seal saab lehti lisada ja kustutada; 0–9, ABC, lehe klahvi ja Enterit saab ainult liigutada. Klassikaline-1 ja Klassikaline-2 puhul koosneb tühik neljast osast (␣), mis kõrvuti moodustavad ühe klahvi.</string>
     <string name="help_layout_side">Ekraani servade nupud. Puuduta nuppu, et anda sellele toiming (Shift, Backspace, Enter, tühik, märk või emojivalija), lohista neid järjekorra muutmiseks.</string>
     <string name="help_layout_horizontal">Sümbolid klaviatuuri poolte vahel rõhtpaigutuses. Igaüht saab muuta või tühjaks jätta.</string>
     <string name="help_layout_emoji">Kus kuvatakse emojikategooriad ning sulgemise, kustutamise ja tühiku nuppude järjekord ja pool.</string>
     <string name="help_saved_layouts">Sinu salvestatud paigutused ning lähtestamise ja impordi varukoopiad. Vaata eelvaadet, taasta paigutus ja/või värvid, nimeta ümber või kustuta.</string>
     <string name="help_lp_alphabet">Tähe all hoidmine näitab lisamärke. Puuduta siin klahvi, et lisada sellele erimärke, sümboleid või emojisid.</string>
-    <string name="help_lp_numeric">Sama numbripaigutuse klahvide jaoks.</string>
+    <string name="help_lp_numeric">Sama numbripaigutuse ja sümbolite lehtede klahvide jaoks.</string>
     <string name="help_lp_my_binds">Kõik pika vajutuse märkidega klahvid ühes loendis. Puuduta klahvi, et seda muuta.</string>
     <string name="help_lp_custom">Paneb klahvi pikale vajutusele mis tahes teksti, nt sinu e-posti aadressi või terve sõnumi. See sisestatakse täpselt nii, nagu kirjutatud.</string>
     <string name="help_colors_space">Tühikuklahvide värv: teema värv, mõlemad ühesugused või kummalgi oma.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Lühike vibratsioon iga klahvivajutuse korral.</string>
     <string name="help_suggestions">Kuni kolm sõna klahvide kohal; puuduta sõna selle kasutamiseks. Automaatset parandust pole ja midagi kirjutatut ei salvestata.</string>
     <string name="help_double_space_period">Kaks tühikut sõna järel lisavad punkti ja tühiku. Mitte paroolides, e-posti aadressides ega linkides.</string>
-    <string name="help_number_row">Ainult Klassikaline + numbrid: näitab või peidab tähtede kohal olevat numbririda.</string>
+    <string name="help_number_row">Klassikaline-1 ja Klassikaline-2: näitab või peidab tähtede kohal olevat numbririda, kummalgi eraldi. Kui see on väljas, näidatakse sümbolite lehte, millel on rohkem ridu kui tähtedel, kahe lehena.</string>
     <string name="help_reset">Värvid, paigutus või mõlemad vaikeväärtustele. Praegune olek salvestatakse enne Salvestatud paigutustesse; pika vajutuse märgid ja klahvide kuju jäävad.</string>
     <string name="help_export">Salvestab kõik seaded faili, nt uude telefoni viimiseks. Hiljutised emojid ei ole kaasas.</string>
     <string name="help_import">Laadib seaded eksporditud failist. Praegused seaded jäävad varukoopiana Salvestatud paigutustesse.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Teksti kustutamine ja taastamine</string>
     <string name="help_delete">Pühi klahvidel või nende ümber vasakule, et kustutada, paremale, et tekst tagasi tuua. Mida pikem pühe, seda kiiremini. Ka Backspace\'i all hoidmine kustutab.</string>
     <string name="help_q_special">Erimärgid</string>
-    <string name="help_special">Hoia klahvi, libista märgini ja tõsta sõrm.</string>
+    <string name="help_special">Hoia klahvi, libista märgini ja tõsta sõrm. Suurtähe jaoks pühi enne hoidmist üles või libista hüpikakna kohale.</string>
+    <string name="help_q_symbols">Rohkem sümboleid</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Numbriklaviatuuril avab 1/2 järgmise sümbolite lehe (viimaselt jälle esimese); eelmise jaoks libistage sellel üles. Lehti lisab juurde „Muuda paigutust“.</string>
     <string name="help_q_punctuation">Koma ja hüüumärk</string>
     <string name="help_punctuation">Pühi üles . peal koma ja ? peal hüüumärgi jaoks.</string>
     <string name="help_q_emoji">Emojid</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Kolmnurk</string>
     <string name="shape_circle">Ring</string>
     <string name="shape_cube">Kuup</string>
-    <string name="shape_classic">Klassikaline</string>
-    <string name="shape_classic_numbers">Klassikaline + numbrid</string>
+    <string name="shape_classic">Klassikaline-2</string>
+    <string name="shape_classic_numbers">Klassikaline-1</string>
     <string name="theme_light">Hele</string>
     <string name="theme_dark">Tume</string>
     <string name="theme_transparent">Läbipaistev</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Minu sidumised</string>
     <string name="lp_title_alphabet">Pikk vajutus – tähed</string>
     <string name="lp_title_numeric">Pikk vajutus – numbrid</string>
+    <string name="lp_title_symbols">Pikk vajutus – sümbolite leht</string>
     <string name="lp_group_alphabet">Tähed</string>
     <string name="lp_group_numeric">Numbrid</string>
+    <string name="lp_group_symbols">Sümbolid</string>
+    <string name="lp_group_symbols_page">Sümbolid %1$s</string>
     <string name="lp_no_binds">Sidumisi veel pole</string>
     <string name="lp_section_custom">Oma tekst</string>
     <string name="lp_custom_choose_key">Puuduta klahvi</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Tähtede paigutus</string>
     <string name="layout_section_numeric">Numbrite paigutus</string>
+    <string name="layout_section_symbols">Sümbolite lehed</string>
+    <string name="symbols_page_add">Lisa leht</string>
+    <string name="symbols_page_delete">Kustuta leht</string>
+    <string name="symbols_page_previous">Eelmine leht</string>
+    <string name="symbols_page_next">Järgmine leht</string>
+    <string name="symbols_page_delete_confirm">Kas kustutada sümbolite leht %1$s? Selle sümbolid kaovad klaviatuurilt.</string>
     <string name="layout_section_keys">Tähed ja numbrid</string>
     <string name="layout_preset_label">Mall:</string>
     <string name="layout_preset_custom">Oma paigutus</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Tagasilüke</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Numbrid</string>
+    <string name="a11y_more_symbols">Rohkem sümboleid</string>
     <string name="a11y_letters">Tähed</string>
     <string name="a11y_space">Tühik</string>
     <string name="a11y_period">Punkt</string>

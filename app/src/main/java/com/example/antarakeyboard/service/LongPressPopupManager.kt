@@ -16,6 +16,7 @@ import android.widget.TextView
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.MAX_LONG_PRESS_BINDINGS
+import com.example.antarakeyboard.model.shiftedBinding
 import com.example.antarakeyboard.ui.KeyView
 import kotlin.math.roundToInt
 
@@ -50,7 +51,12 @@ class LongPressPopupManager(
 
     private var longPressPopup: PopupWindow? = null
     private var lpRects: List<Rect> = emptyList()
+    /** The characters as bound; [lpChars] is what the cells show and type (capitals or not). */
+    private var lpBoundChars: List<String> = emptyList()
     private var lpChars: List<String> = emptyList()
+    private var lpCapitals = false
+    /** Screen y of the popup's top edge, once it is laid out. */
+    private var lpTopOnScreen: Int? = null
     private var lpSelectedIndex: Int = 0
     private var lpPreviewTv: TextView? = null
     private var lpCells: List<View> = emptyList()
@@ -62,13 +68,18 @@ class LongPressPopupManager(
     val isPopupShowing: Boolean
         get() = longPressPopup != null
 
-    fun showLongPressPopup(anchor: View, allChars: List<String>) {
+    /** [capitals]: single letters show and type as capitals (custom text stays as written). */
+    fun showLongPressPopup(anchor: View, allChars: List<String>, capitals: Boolean = false) {
         if (allChars.isEmpty()) return
         // Keys bound before the limit existed may hold more; the popup must still fit on screen
-        val chars = allChars.take(MAX_LONG_PRESS_BINDINGS)
+        val bound = allChars.take(MAX_LONG_PRESS_BINDINGS)
 
         hideLongPressPopup()
 
+        lpBoundChars = bound
+        lpCapitals = capitals
+        lpTopOnScreen = null
+        val chars = if (capitals) bound.map(::shiftedBinding) else bound
         lpChars = chars
         lpSelectedIndex = 0
 
@@ -212,6 +223,8 @@ class LongPressPopupManager(
                 lpRowSizes = emptyList()
                 lpRoot = null
                 lpChars = emptyList()
+                lpBoundChars = emptyList()
+                lpTopOnScreen = null
                 lpColors = null
             }
         }
@@ -262,6 +275,9 @@ class LongPressPopupManager(
         updateLongPressHighlight()
 
         root.post {
+            val rootLocation = IntArray(2)
+            root.getLocationOnScreen(rootLocation)
+            lpTopOnScreen = rootLocation[1]
             val rects = MutableList(lpChars.size) { Rect() }
             for (child in lpCells) {
                 val idx = (child.tag as? Int) ?: continue
@@ -280,6 +296,27 @@ class LongPressPopupManager(
 
             lpRects = rects
         }
+    }
+
+    /**
+     * Shows the letters as capitals or as bound (Shift's capitals stay: they are bound that way),
+     * e.g. while the finger is above the popup.
+     */
+    fun setCapitals(on: Boolean) {
+        if (on == lpCapitals || longPressPopup == null) return
+        lpCapitals = on
+        lpChars = if (on) lpBoundChars.map(::shiftedBinding) else lpBoundChars
+        lpCells.forEach { cell ->
+            val idx = cell.tag as? Int ?: return@forEach
+            (cell as? TextView)?.text = lpChars.getOrNull(idx) ?: return@forEach
+        }
+        updateLongPressHighlight()
+    }
+
+    /** True when screen y [rawY] is above the open popup (a little margin keeps its top cells safe). */
+    fun isAbovePopup(rawY: Float): Boolean {
+        val top = lpTopOnScreen ?: return false
+        return rawY < top - ABOVE_POPUP_MARGIN_DP.dp(context)
     }
 
     /** Called on every RGB animation frame so the popup background animates with the keyboard. */
@@ -391,6 +428,7 @@ class LongPressPopupManager(
     internal companion object {
         const val MAX_COLS = 7
         private const val HONEYCOMB_ROW_STEP = 0.75f
+        private const val ABOVE_POPUP_MARGIN_DP = 6
         private val HONEYCOMB_SHAPES = setOf(KeyShape.HEX, KeyShape.HEX_TALL)
 
         /**

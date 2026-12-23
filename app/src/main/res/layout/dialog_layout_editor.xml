@@ -19,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="16dp">
+        android:layout_marginTop="10dp">
 
         <!-- Letters and numbers on one page; scrolls only when the screen is too short -->
         <ScrollView
@@ -36,7 +36,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="6dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -62,7 +62,7 @@
                     android:text="@string/layout_section_alphabet"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:paddingBottom="4dp" />
+                    android:paddingBottom="2dp" />
 
                 <FrameLayout
                     android:id="@+id/layoutEditorContainer"
@@ -73,14 +73,36 @@
                     android:id="@+id/tvNumericTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="6dp"
                     android:text="@string/layout_section_numeric"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:paddingBottom="4dp" />
+                    android:paddingBottom="2dp" />
 
                 <FrameLayout
                     android:id="@+id/numericEditorContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <!-- Further symbols pages (2/N …), opened by the numeric layout's page switch;
+                     one is shown at a time, the bar browses, adds and deletes them -->
+                <TextView
+                    android:id="@+id/tvSymbolsTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/layout_section_symbols"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:paddingBottom="2dp" />
+
+                <FrameLayout
+                    android:id="@+id/symbolPagesBarContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <FrameLayout
+                    android:id="@+id/symbolsEditorContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
             </LinearLayout>
@@ -100,7 +122,7 @@
                 android:text="@string/layout_section_side"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:paddingBottom="12dp" />
+                android:paddingBottom="8dp" />
 
             <FrameLayout
                 android:id="@+id/sideButtonsEditorContainer"
@@ -123,7 +145,7 @@
                 android:text="@string/layout_section_horizontal"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:paddingBottom="12dp" />
+                android:paddingBottom="8dp" />
 
             <FrameLayout
                 android:id="@+id/horizontalEditorContainer"

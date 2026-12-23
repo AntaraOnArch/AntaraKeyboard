@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Антара клавіятура</string>
     <string name="main_enable">Уключыць</string>
     <string name="main_choose">Выбраць</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Жэсты на клавіятуры</string>
     <string name="help_enable">Уключае клавіятуру Антара ў спісе клавіятур Android. Трэба адзін раз пасля ўсталявання.</string>
     <string name="help_choose">Робіць Антару клавіятурай для ўводу. Змяніць клавіятуру можна і значком клавіятуры на панэлі навігацыі.</string>
-    <string name="help_key_shape">Клавішы-шасцікутнікі, трохкутнікі, кругі або кубы. Ніжэй паказаны выбраны выгляд. Класічная і Класічная + лічбы — клавіятура як на тэлефоне з нязменнымі 4 або 5 радамі.</string>
+    <string name="help_key_shape">Клавішы-шасцікутнікі, трохкутнікі, кругі або кубы. Ніжэй паказаны выбраны выгляд. Класічная-1 і Класічная-2 — клавіятуры як на тэлефоне; іх рад лічбаў можна ўключыць або выключыць.</string>
     <string name="help_rows">3, 4 або 5 радоў клавіш. Раскладкі, бакавыя кнопкі і сімвалы доўгага націскання ідуць за колькасцю радоў.</string>
     <string name="help_key_height">Робіць клавішы вышэйшымі або ніжэйшымі. Мяняецца толькі вышыня, ніколі шырыня ці прамежкі паміж клавішамі.</string>
     <string name="help_row_spacing">Дадае або памяншае прамежак паміж радамі клавіш. Больш нічога не мяняецца.</string>
     <string name="help_side_offsets">Зрушвае бакавыя кнопкі крыху ўлева або ўправа, напрыклад ад закругленага краю экрана, асобна для кніжнай і альбомнай арыентацыі.</string>
-    <string name="help_layout_keys">Выберыце гатовую раскладку (QWERTZ, QWERTY, AZERTY, Dvorak…) або расстаўце літары самі: націсніце дзве клавішы або перацягніце адну на другую, каб памяняць іх месцамі. Ніжэй лічбавая раскладка; 0–9, ABC і Enter можна толькі перамяшчаць.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Выберыце гатовую раскладку (QWERTZ, QWERTY, AZERTY, Dvorak…) або расстаўце літары самі: націсніце дзве клавішы або перацягніце адну на другую, каб памяняць іх месцамі. Ніжэй лічбавая раскладка і старонкі сімвалаў, якія адкрывае яе клавіша 1/2, – там старонкі можна дадаваць і выдаляць; 0–9, ABC, клавішу старонкі і Enter можна толькі перамяшчаць. У Класічнай-1 і Класічнай-2 прабел складаецца з чатырох частак (␣), якія побач утвараюць адну клавішу.</string>
     <string name="help_layout_side">Кнопкі ля краёў экрана. Націсніце на кнопку, каб прызначыць ёй дзеянне (Shift, Backspace, Enter, прабел, сімвал або эмодзі), перацягвайце, каб змяніць парадак.</string>
     <string name="help_layout_horizontal">Сімвалы паміж дзвюма паловамі клавіятуры ў альбомнай арыентацыі. Любы можна замяніць або пакінуць пустым.</string>
     <string name="help_layout_emoji">Дзе паказаны катэгорыі эмодзі, а таксама парадак і бок кнопак закрыцця, выдалення і прабелу.</string>
     <string name="help_saved_layouts">Вашы захаваныя раскладкі і рэзервовыя копіі, створаныя скіданнем і імпартам. Прагляд, аднаўленне раскладкі і/або колераў, перайменаванне, выдаленне.</string>
     <string name="help_lp_alphabet">Утрыманне літары паказвае дадатковыя сімвалы. Націсніце тут на клавішу, каб дадаць ёй асаблівыя літары, сімвалы або эмодзі.</string>
-    <string name="help_lp_numeric">Тое самае для клавіш лічбавай раскладкі.</string>
+    <string name="help_lp_numeric">Тое самае для клавіш лічбавай раскладкі і старонак сімвалаў.</string>
     <string name="help_lp_my_binds">Усе клавішы з сімваламі доўгага націскання ў адным спісе. Націсніце на клавішу, каб змяніць яе.</string>
     <string name="help_lp_custom">Прызначае доўгаму націсканню клавішы любы тэкст, напрыклад адрас электроннай пошты ці цэлае паведамленне. Ён уводзіцца дакладна так, як напісаны.</string>
     <string name="help_colors_space">Колер клавіш прабелу: колер тэмы, абедзве аднолькавыя або ў кожнай свой.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Кароткая вібрацыя пры кожным націсканні клавішы.</string>
     <string name="help_suggestions">Да трох слоў над клавішамі; націсніце на слова, каб уставіць яго. Без аўтазамены, нічога з набранага не захоўваецца.</string>
     <string name="help_double_space_period">Два прабелы пасля слова ставяць кропку і прабел. Не ў паролях, адрасах эл. пошты і спасылках.</string>
-    <string name="help_number_row">Толькі Класічная + лічбы: паказвае або хавае рад лічбаў над літарамі.</string>
+    <string name="help_number_row">Класічная-1 і Класічная-2: паказвае або хавае рад лічбаў над літарамі, для кожнай асобна. Калі ён выключаны, старонка сімвалаў, у якой больш радоў, чым у літар, паказваецца як дзве старонкі.</string>
     <string name="help_reset">Колеры, раскладка або ўсё разам да прадвызначаных. Бягучы стан спачатку захоўваецца ў Захаваных раскладках; сімвалы доўгага націскання і форма клавіш застаюцца.</string>
     <string name="help_export">Захоўвае ўсе налады ў файл, напрыклад для пераносу на новы тэлефон. Нядаўнія эмодзі не ўключаюцца.</string>
     <string name="help_import">Загружае налады з экспартаванага файла. Бягучыя налады застаюцца рэзервовай копіяй у Захаваных раскладках.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Выдаленне і аднаўленне тэксту</string>
     <string name="help_delete">Правядзіце ўлева па клавішах або прамежках паміж імі, каб выдаліць, управа — каб вярнуць тэкст. Чым даўжэйшы рух, тым хутчэй. Утрыманне клавішы выдалення таксама выдаляе.</string>
     <string name="help_q_special">Асаблівыя сімвалы</string>
-    <string name="help_special">Утрымлівайце клавішу, правядзіце да сімвала і адпусціце палец.</string>
+    <string name="help_special">Утрымлівайце клавішу, правядзіце да сімвала і адпусціце палец. Для вялікай літары правядзіце ўгору перад утрыманнем або правядзіце над усплывальным акном.</string>
+    <string name="help_q_symbols">Больш сімвалаў</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">На лічбавай клавіятуры 1/2 адкрывае наступную старонку сімвалаў (з апошняй – зноў першую); правядзіце па ёй уверх, каб вярнуцца на папярэднюю. Старонкі дадаюцца ў «Змяніць раскладку».</string>
     <string name="help_q_punctuation">Коска і клічнік</string>
     <string name="help_punctuation">Правядзіце ўгору па . для коскі і па ? для клічніка.</string>
     <string name="help_q_emoji">Эмодзі</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Трохвугольнік</string>
     <string name="shape_circle">Круг</string>
     <string name="shape_cube">Куб</string>
-    <string name="shape_classic">Класічная</string>
-    <string name="shape_classic_numbers">Класічная + лічбы</string>
+    <string name="shape_classic">Класічная-2</string>
+    <string name="shape_classic_numbers">Класічная-1</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Цёмная</string>
     <string name="theme_transparent">Празрыстая</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Мае прывязкі</string>
     <string name="lp_title_alphabet">Доўгае націсканне – літары</string>
     <string name="lp_title_numeric">Доўгае націсканне – лічбы</string>
+    <string name="lp_title_symbols">Доўгае націсканне – старонка сімвалаў</string>
     <string name="lp_group_alphabet">Літары</string>
     <string name="lp_group_numeric">Лічбы</string>
+    <string name="lp_group_symbols">Сімвалы</string>
+    <string name="lp_group_symbols_page">Сімвалы %1$s</string>
     <string name="lp_no_binds">Прывязак пакуль няма</string>
     <string name="lp_section_custom">Свой тэкст</string>
     <string name="lp_custom_choose_key">Націсніце на клавішу</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">Р%1$d</string>
     <string name="layout_section_alphabet">Раскладка літар</string>
     <string name="layout_section_numeric">Лічбавая раскладка</string>
+    <string name="layout_section_symbols">Старонкі сімвалаў</string>
+    <string name="symbols_page_add">Дадаць старонку</string>
+    <string name="symbols_page_delete">Выдаліць старонку</string>
+    <string name="symbols_page_previous">Папярэдняя старонка</string>
+    <string name="symbols_page_next">Наступная старонка</string>
+    <string name="symbols_page_delete_confirm">Выдаліць старонку сімвалаў %1$s? Яе сімвалы знікнуць з клавіятуры.</string>
     <string name="layout_section_keys">Літары і лічбы</string>
     <string name="layout_preset_label">Шаблон:</string>
     <string name="layout_preset_custom">Уласная раскладка</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Выдаленне</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Лічбы</string>
+    <string name="a11y_more_symbols">Больш сімвалаў</string>
     <string name="a11y_letters">Літары</string>
     <string name="a11y_space">Прабел</string>
     <string name="a11y_period">Кропка</string>

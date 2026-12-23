@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.extensions.dpF
@@ -54,6 +55,9 @@ class SpotlightOverlay(
     }
     private var pulse = 0f
     private var passThrough = false
+    /** System bars / cutout above and below (the overlay covers the whole window). */
+    private var barTop = 0
+    private var barBottom = 0
 
     private val pulseAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = PULSE_MS
@@ -105,6 +109,19 @@ class SpotlightOverlay(
             val margin = 16.dp(this@SpotlightOverlay)
             setMargins(margin, 0, margin, 0)
         })
+        // The overlay covers the whole window (the scrim must), the card stays clear of the
+        // system bars and the cutout (navigation bar at a side in landscape)
+        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val margin = 16.dp(this)
+            (card.layoutParams as LayoutParams).setMargins(margin + bars.left, 0, margin + bars.right, 0)
+            barTop = bars.top
+            barBottom = bars.bottom
+            card.requestLayout()
+            insets
+        }
         // TalkBack announces the coach mark when it appears
         ViewCompat.setAccessibilityPaneTitle(this, title)
     }
@@ -131,7 +148,8 @@ class SpotlightOverlay(
         // Card under the target, above it when there is no room below
         val gap = 20.dp(this)
         val below = hole.bottom + gap
-        val y = if (below + card.height <= height) below else (hole.top - gap - card.height).coerceAtLeast(0f)
+        val y = if (below + card.height <= height - barBottom) below
+        else (hole.top - gap - card.height).coerceAtLeast(barTop.toFloat())
         if (card.translationY != y) card.translationY = y
     }
 

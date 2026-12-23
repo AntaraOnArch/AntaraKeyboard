@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.model.KeyMarkers
 
 /**
  * Manages key preview popup that appears above pressed key.
@@ -125,8 +126,7 @@ class KeyPreviewManager(
     companion object {
         // Labels that shouldn't show preview
         private val EXCLUDED_LABELS = setOf(
-            " ", "⇧", "⌫", "↵", "123", "ABC", "abc",
-            "?123", "#+="
-        )
+            " ", "⇧", "⌫", "↵", "?123", "#+="
+        ) + KeyMarkers.PAGE_KEYS
     }
 }

@@ -1,6 +1,7 @@
 package com.example.antarakeyboard.ui.tutorial
 
 import android.content.Intent
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.Bundle
 import android.provider.Settings
@@ -12,9 +13,11 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isEmpty
@@ -74,16 +77,27 @@ class TutorialActivity : AppCompatActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_tutorial)
-        val root = findViewById<View>(R.id.tutorialRoot)
+        // Portrait: the column (tutorialRoot); landscape: the scrolling page (tutorialScroll)
+        val root = findViewById<View>(R.id.tutorialScroll) ?: findViewById(R.id.tutorialRoot)
+        input = findViewById(R.id.tutorialInput)
+        var lastIme = 0
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             // The keyboard takes the bottom: the practice field stays right above it
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
             val pad = 16.dp(this)
             v.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, pad + bars.bottom)
+            // Landscape: the whole page scrolls – when the keyboard opens, bring the field into
+            // view once the new padding has gone through a layout (before it the field still
+            // counts as visible and nothing would scroll)
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            if (ime > 0 && ime != lastIme) v.doOnNextLayout { input.post { scrollInputIntoView() } }
+            lastIme = ime
             WindowInsetsCompat.CONSUMED
         }
 
-        input = findViewById(R.id.tutorialInput)
         demo = findViewById(R.id.tutorialDemo)
         wellDone = findViewById(R.id.tutorialWellDone)
         notActive = findViewById(R.id.tutorialNotActive)
@@ -225,6 +239,7 @@ class TutorialActivity : AppCompatActivity() {
         }
         input.requestFocus()
         WindowCompat.getInsetsController(window, input).show(WindowInsetsCompat.Type.ime())
+        input.post { scrollInputIntoView() }
     }
 
     /** Information only: every feature with its demo on one scrolling page, then Done. */
@@ -275,11 +290,17 @@ class TutorialActivity : AppCompatActivity() {
                 textSize = 15f
                 setPadding(0, 6.dp(this@TutorialActivity), 0, 0)
             })
+            // Demos without a text field need less height
+            val height = when (feature) {
+                Demo.SWAP -> 104
+                Demo.THEMES -> 140
+                else -> 150
+            }
             container.addView(TutorialDemoView(this).apply {
                 configure(this)
                 demo = feature
             }, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 140.dp(this)
+                ViewGroup.LayoutParams.MATCH_PARENT, height.dp(this)
             ).apply { topMargin = 8.dp(this@TutorialActivity) })
         }
         container.addView(TextView(this).apply {
@@ -303,6 +324,43 @@ class TutorialActivity : AppCompatActivity() {
         // Live region: setting the text makes TalkBack read it
         wellDone.setText(R.string.tutorial_well_done)
         wellDone.postDelayed(advance, SUCCESS_MS)
+    }
+
+    /**
+     * Landscape (scrolling page): scrolls so the practice field is visible above the keyboard,
+     * and as much as fits of the demo beside it (its top first) and of the Skip step / Next row
+     * under it. The keyboard can leave little more than the field's height. Done by hand:
+     * `requestRectangleOnScreen` checks against the ScrollView's whole height and ignores its
+     * bottom padding, which is exactly where the keyboard is.
+     */
+    private fun scrollInputIntoView() {
+        val scroll = findViewById<ScrollView>(R.id.tutorialScroll) ?: return
+        if (!input.isVisible) return
+        fun rectOf(view: View) = Rect(0, 0, view.width, view.height).also {
+            scroll.offsetDescendantRectToMyCoords(view, it)
+        }
+        val field = rectOf(input)
+        val buttons = rectOf(findViewById<View>(R.id.btnTutorialSkipStep).parent as View)
+        val gap = 8.dp(this)
+        val visibleTop = scroll.paddingTop
+        val visibleBottom = scroll.height - scroll.paddingBottom
+        val dy = if (field.top - gap < visibleTop) {
+            // The field is above the screen: down to it
+            field.top - gap - visibleTop
+        } else {
+            // Up: at least until the field is on screen, at most until its top would leave it,
+            // towards the buttons; the demo's top is kept when the field allows it
+            val fieldNeed = (field.bottom + gap - visibleBottom).coerceAtLeast(0)
+            val fieldCap = field.top - gap - visibleTop
+            val buttonsNeed = (buttons.bottom + gap - visibleBottom).coerceAtLeast(0)
+            var up = minOf(buttonsNeed, fieldCap).coerceAtLeast(fieldNeed)
+            if (demo.isVisible) {
+                val demoCap = rectOf(demo).top - gap - visibleTop
+                if (demoCap >= fieldNeed) up = minOf(up, demoCap)
+            }
+            up
+        }
+        if (dy != 0) scroll.smoothScrollBy(0, dy)
     }
 
     /** Restore step: rounds done so far, e.g. 1 / 3. */

@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -183,9 +182,7 @@ fun Context.showAdvancedColorPicker(
     }
     hexRow.addView(TextView(this).apply { text = "#"; textSize = 14f })
     hexRow.addView(hexInput)
-    hexRow.addView(Button(this).apply {
-        text = "📋"
-        isAllCaps = false
+    hexRow.addView(mainButton("📋").apply {
         setOnClickListener {
             copyToClipboard("hex", hexInput.text.toString())
         }
@@ -199,9 +196,7 @@ fun Context.showAdvancedColorPicker(
         setPadding(0, 4.dp(this), 0, 0)
     }
     hslRow.addView(hslInput)
-    hslRow.addView(Button(this).apply {
-        text = "📋"
-        isAllCaps = false
+    hslRow.addView(mainButton("📋").apply {
         setOnClickListener {
             copyToClipboard("hsl", hslInput.text.toString())
         }
@@ -215,9 +210,7 @@ fun Context.showAdvancedColorPicker(
         setPadding(0, 4.dp(this), 0, 0)
     }
     rgbRow.addView(rgbInput)
-    rgbRow.addView(Button(this).apply {
-        text = "📋"
-        isAllCaps = false
+    rgbRow.addView(mainButton("📋").apply {
         setOnClickListener {
             copyToClipboard("rgb", rgbInput.text.toString())
         }

@@ -1,8 +1,11 @@
 package com.example.antarakeyboard.data
 
 import com.example.antarakeyboard.model.EdgeActionType
+import com.example.antarakeyboard.model.KeyConfig
+import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.RowConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,14 +26,15 @@ class ClassicLayoutsTest {
         assertEquals(ClassicLayouts.LAYOUT_CLASSIC, ClassicLayouts.layoutId(KeyShape.CLASSIC, 3))
         assertEquals(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS, ClassicLayouts.layoutId(KeyShape.CLASSIC_NUMBERS, 5))
         assertEquals(4, ClassicLayouts.layoutId(KeyShape.HEX, 4))
-        assertEquals(4, ClassicLayouts.rowCountOf(KeyShape.CLASSIC))
-        assertEquals(5, ClassicLayouts.rowCountOf(KeyShape.CLASSIC_NUMBERS))
+        assertEquals(ClassicLayouts.ALPHABET_ROWS, ClassicLayouts.defaultAlphabet().rows.size)
     }
 
     @Test
     fun defaultRowsFitOneRowWidth() {
         ids.forEach { id ->
-            listOf(ClassicLayouts.defaultAlphabet(id), ClassicLayouts.defaultNumeric(id)).forEach { layout ->
+            listOf(
+                ClassicLayouts.defaultAlphabet(), ClassicLayouts.defaultNumeric(id), ClassicLayouts.defaultSymbols(id)
+            ).forEach { layout ->
                 labels(layout).forEach { row ->
                     val sum = ClassicLayouts.keyWidths(shapes.getValue(id), row).sum()
                     assertTrue("$id $row = $sum", sum <= ClassicLayouts.ROW_UNITS + 0.001f)
@@ -71,38 +75,165 @@ class ClassicLayoutsTest {
 
     @Test
     fun alphabetHasEveryLetterAndTheSpecialKeys() {
-        ids.forEach { id ->
-            val keys = labels(ClassicLayouts.defaultAlphabet(id)).flatten()
-            assertEquals(alphabet, keys.filter { it.length == 1 && it[0] in 'a'..'z' }.sorted())
-            listOf("⇧", "⌫", "123", "😊", " ", ".", "↵").forEach { assertTrue("$id $it", it in keys) }
-        }
-        assertTrue(labels(ClassicLayouts.defaultAlphabet(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS)).first() ==
-            listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"))
+        val keys = labels(ClassicLayouts.defaultAlphabet()).flatten()
+        assertEquals(alphabet, keys.filter { it.length == 1 && it[0] in 'a'..'z' }.sorted())
+        listOf("⇧", "⌫", "123", " ", ".", "↵").forEach { assertTrue(it, it in keys) }
+        // It starts with the number row (shown or hidden by the main app switch)
+        assertEquals((1..9).map { it.toString() } + "0", labels(ClassicLayouts.defaultAlphabet()).first())
+        // ? next to the space (emoji on 123's swipe up), the space in four pieces
+        assertEquals(
+            listOf("123", "?") + List(ClassicLayouts.SPACE_PIECES) { " " } + listOf(".", "↵"),
+            labels(ClassicLayouts.defaultAlphabet()).last()
+        )
     }
 
     @Test
-    fun numericHasTheProtectedKeysOnce() {
-        val protected = listOf("abc", "↵") + (0..9).map { it.toString() }
+    fun symbolsPagesHaveTheAlphabetsShape() {
+        // As many keys per row as the alphabet's row in the same place (Classic-2: Shift and ⌫
+        // are side buttons there, so they take no place in the rows)
+        val sideLabels = mapOf(ClassicLayouts.LAYOUT_CLASSIC to setOf("⇧", "⌫"), ClassicLayouts.LAYOUT_CLASSIC_NUMBERS to emptySet())
+        ids.forEach { id ->
+            fun shape(layout: KeyboardConfig) = labels(layout).map { row -> row.count { it !in sideLabels.getValue(id) } }
+            listOf(ClassicLayouts.defaultNumeric(id), ClassicLayouts.defaultSymbols(id)).forEach { page ->
+                val alphabet = ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), page.rows.size == ClassicLayouts.ALPHABET_ROWS)
+                assertEquals("$id ${labels(page)}", shape(alphabet), shape(page))
+            }
+        }
+    }
+
+    @Test
+    fun numericPagesHaveTheProtectedKeysOnce() {
+        val protected = listOf("abc", "↵", KeyMarkers.PAGE_1) + (0..9).map { it.toString() }
         ids.forEach { id ->
             val keys = labels(ClassicLayouts.defaultNumeric(id)).flatten()
             protected.forEach { assertEquals("$id $it", 1, keys.count { k -> k == it }) }
-            // No side buttons on the number-row layout: ⌫ must be a key
+            // ⌫ is a key (Classic-1 has no side buttons)
             assertTrue("⌫" in keys)
+            val symbols = labels(ClassicLayouts.defaultSymbols(id)).flatten()
+            listOf("abc", "↵", KeyMarkers.PAGE_2, "⌫").forEach { assertEquals("$id $it", 1, symbols.count { k -> k == it }) }
+            // The page switch starts the row with ⌫ (Shift's place), the same row on both pages
+            val switchRow = labels(ClassicLayouts.defaultNumeric(id)).indexOfFirst { "⌫" in it }
+            assertEquals(KeyMarkers.PAGE_1, labels(ClassicLayouts.defaultNumeric(id))[switchRow][0])
+            assertEquals(KeyMarkers.PAGE_2, labels(ClassicLayouts.defaultSymbols(id))[switchRow][0])
+        }
+        // The second page brings symbols the first one doesn't have
+        ids.forEach { id ->
+            val first = labels(ClassicLayouts.defaultNumeric(id)).flatten().toSet()
+            val new = labels(ClassicLayouts.defaultSymbols(id)).flatten().filter { it.length == 1 && !it[0].isDigit() && it != " " && it !in first }
+            assertTrue("$id $new", new.size >= 20)
         }
     }
 
     @Test
-    fun periodCarriesQuestionAndExclamationMark() {
-        ids.forEach { id ->
-            val period = ClassicLayouts.defaultAlphabet(id).rows.flatMap { it.keys }.first { it.label == "." }
-            assertEquals(ClassicLayouts.PERIOD_LONG_PRESS, period.longPressBindings)
+    fun periodCarriesItsFactoryLongPress() {
+        val period = ClassicLayouts.defaultAlphabet().rows.flatMap { it.keys }.first { it.label == "." }
+        assertEquals(ClassicLayouts.PERIOD_LONG_PRESS, period.longPressBindings)
+    }
+
+    @Test
+    fun aSwappedKeyTakesTheWidthOfItsNewPlace() {
+        // A space piece swapped with v: the piece is one letter wide, v takes the piece's width
+        val layout = ClassicLayouts.defaultAlphabet()
+        val rows = labels(layout).map { it.toMutableList() }
+        val (r1, c1) = 3 to rows[3].indexOf("v")
+        val (r2, c2) = 4 to rows[4].indexOf(" ")
+        rows[r1][c1] = " "
+        rows[r2][c2] = "v"
+        val places = ClassicLayouts.slotLabels(rows, layout)
+        assertEquals(labels(layout), places)
+        val (units, widths) = ClassicLayouts.layoutWidths(
+            KeyShape.CLASSIC_NUMBERS, places.map { ClassicLayouts.RowSpec(it) }
+        )
+        // Nothing grows wider than a row, so the keys keep their size
+        assertEquals(ClassicLayouts.ROW_UNITS, units, 0.001f)
+        assertEquals(1f, widths[r1][c1], 0.001f)
+        assertEquals(5f / ClassicLayouts.SPACE_PIECES, widths[r2][c2], 0.001f)
+        // The other three pieces still make one space key
+        val drawn = ClassicLayouts.mergedKeys(rows[r2], widths[r2])
+        assertEquals(listOf(0 to 1.5f, 1 to 1f, 2 to 1.25f, 3 to 3.75f, 6 to 1f, 7 to 1.5f), drawn)
+        // A row with another key count than the default keeps its own labels
+        assertEquals(listOf("a", " "), ClassicLayouts.slotLabels(listOf(listOf("a", " ")), layout)[0])
+        assertEquals(rows, ClassicLayouts.slotLabels(rows, null))
+    }
+
+    @Test
+    fun everyPageIsAsTallAsTheAlphabet() {
+        val keyH = 131
+        val gap = 5
+        fun height(rows: Int, h: Int) = rows * h + (rows - 1) * gap
+        // Five numeric rows under a four-row alphabet get shorter keys, four under five taller ones
+        listOf(4 to 5, 5 to 4, 4 to 4).forEach { (alphabet, rows) ->
+            val h = ClassicLayouts.pageKeyHeight(keyH, gap, alphabet, rows)
+            assertTrue("$alphabet/$rows", height(alphabet, keyH) - height(rows, h) in 0 until rows)
         }
-        assertEquals(listOf("?", "!", "\"", ",", ":", ";"), ClassicLayouts.withPunctuationOnPeriod(null, 46))
-        assertEquals(listOf("?", "!", ",", "x"), ClassicLayouts.withPunctuationOnPeriod(listOf(",", "x"), 46))
-        assertEquals(listOf("!", "?", "x"), ClassicLayouts.withPunctuationOnPeriod(listOf("!", "?", "x"), 46))
-        // No room: the user's binds stay as they are
-        val full = List(46) { "c$it" }
-        assertEquals(full, ClassicLayouts.withPunctuationOnPeriod(full, 46))
+        assertEquals(keyH, ClassicLayouts.pageKeyHeight(keyH, gap, 5, 5))
+    }
+
+    private fun layout(vararg rows: List<String>) = KeyboardConfig(
+        rows.map { row -> RowConfig(row.map { KeyConfig(it) }.toMutableList()) }.toMutableList()
+    )
+
+    private val oldBottom = listOf("123", "😊", " ", ".", "↵")
+    private val letterRows = listOf(
+        listOf("q", "w", "e", "r", "t", "z", "u", "i", "o", "p"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
+        listOf("⇧", "y", "x", "c", "v", "b", "n", "m", "⌫")
+    )
+
+    @Test
+    fun storedClassicAlphabetsAreBroughtUpToDate() {
+        val default = labels(ClassicLayouts.defaultAlphabet())
+        // Classic-2 as first stored: no number row, 😊 key, one space key
+        val old = layout(*(letterRows + listOf(oldBottom)).toTypedArray())
+        val updated = ClassicLayouts.normalizeAlphabet(ClassicLayouts.LAYOUT_CLASSIC, old)
+        assertEquals(default, labels(updated))
+        // Classic-1: ? in place of the old 😊 key, wherever it was moved
+        val withEmoji = layout(*(listOf(default[0]) + letterRows + listOf(oldBottom)).toTypedArray()).apply {
+            // 😊 swapped with q by the user
+            rows[4].keys[1].label = "q"
+            rows[1].keys[0].label = "😊"
+        }
+        val normalized = ClassicLayouts.normalizeAlphabet(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS, withEmoji)
+        assertEquals("?", normalized.rows[1].keys[0].label)
+        assertTrue(labels(normalized).flatten().none { it == "😊" })
+        // Done once: an up-to-date layout stays as it is
+        ids.forEach { id ->
+            assertEquals(default, labels(ClassicLayouts.normalizeAlphabet(id, ClassicLayouts.defaultAlphabet())))
+        }
+        assertEquals(default, labels(ClassicLayouts.normalizeAlphabet(ClassicLayouts.LAYOUT_CLASSIC, updated)))
+    }
+
+    @Test
+    fun theOneSpaceKeyBecomesFourPieces() {
+        // In its old place: four pieces next to each other
+        val bottom = ClassicLayouts.withSpacePieces(layout(oldBottom)).rows[0].keys.map { it.label }
+        assertEquals(listOf("123", "😊", " ", " ", " ", " ", ".", "↵"), bottom)
+        // Moved among the letters it stays one piece; the other three go to the space's old place
+        val moved = ClassicLayouts.withSpacePieces(layout(listOf("c", " ", "b"), listOf("123", "?", "v", ".", "↵")))
+        assertEquals(
+            listOf(listOf("c", " ", "b"), listOf("123", "?", "v", " ", " ", " ", ".", "↵")),
+            labels(moved)
+        )
+        // Another bottom row: next to the space; already in pieces: unchanged
+        assertEquals(listOf(listOf("a", " ", " ", " ", " ", "b")), labels(ClassicLayouts.withSpacePieces(layout(listOf("a", " ", "b")))))
+        val pieces = layout(listOf("a", " ", "b", " "))
+        assertEquals(labels(pieces), labels(ClassicLayouts.withSpacePieces(pieces)))
+    }
+
+    @Test
+    fun spacePiecesNextToEachOtherAreOneKey() {
+        val labels = listOf("a", " ", " ", "b", " ", " ", " ")
+        val widths = listOf(1f, 0.5f, 0.5f, 1f, 1f, 1f, 1f)
+        assertEquals(listOf(0 to 1f, 1 to 1f, 3 to 1f, 4 to 3f), ClassicLayouts.mergedKeys(labels, widths))
+        assertEquals(listOf(0 to 2f), ClassicLayouts.mergedKeys(listOf("a"), listOf(2f)))
+    }
+
+    @Test
+    fun numberRowOffLeavesOutTheFirstAlphabetRow() {
+        val shown = ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow = false)
+        assertEquals(4, shown.rows.size)
+        assertEquals("q", shown.rows[0].keys[0].label)
+        assertEquals(5, ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow = true).rows.size)
     }
 
     @Test
@@ -112,20 +243,20 @@ class ClassicLayoutsTest {
         assertEquals(EdgeActionType.SHIFT, slots[4].type)
         assertEquals(EdgeActionType.BACKSPACE, slots[5].type)
         assertEquals(2, ClassicLayouts.sideSlotRow(4))
+        // Below a shown number row
+        assertEquals(3, ClassicLayouts.sideSlotRow(4, rowOffset = 1))
         assertEquals(0, EdgeSlotsStorage.slotCountForRowCount(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS))
         assertTrue(EdgeSlotsStorage.defaultSlots(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS).isEmpty())
     }
 
     @Test
     fun presetsKeepEveryLetterAndSpecialKey() {
-        ids.forEach { id ->
-            val default = ClassicLayouts.defaultAlphabet(id)
-            val specials = labels(default).flatten().filterNot { it.length == 1 && it[0] in 'a'..'z' }
-            LayoutPresets.ALL.forEach { preset ->
-                val keys = labels(LayoutPresets.apply(default, preset)).flatten()
-                assertEquals(preset.name, alphabet, keys.filter { it.length == 1 && it[0] in 'a'..'z' }.sorted())
-                assertEquals(preset.name, specials, keys.filterNot { it.length == 1 && it[0] in 'a'..'z' })
-            }
+        val default = ClassicLayouts.defaultAlphabet()
+        val specials = labels(default).flatten().filterNot { it.length == 1 && it[0] in 'a'..'z' }
+        LayoutPresets.ALL.forEach { preset ->
+            val keys = labels(LayoutPresets.apply(default, preset)).flatten()
+            assertEquals(preset.name, alphabet, keys.filter { it.length == 1 && it[0] in 'a'..'z' }.sorted())
+            assertEquals(preset.name, specials, keys.filterNot { it.length == 1 && it[0] in 'a'..'z' })
         }
     }
 }

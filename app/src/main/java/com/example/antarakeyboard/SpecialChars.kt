@@ -11,11 +11,16 @@ object SpecialChars {
         "č","ć","š","ž","đ"
     )
 
-    val CURRENCY = listOf("€","£","¥","¢","₿","₹")
+    val CURRENCY = listOf("€","$","£","¥","¢","₿","₹","₽","₩","₺","₴","₦","₱","¤")
 
     val SYMBOLS = listOf(
         "@","#","&","%","*","+","=",
-        "!","?","~","^","|","\\"
+        "!","?","~","^","|","\\",
+        "-","_","/","<",">","`",
+        "°","•","§","©","®","™",
+        "¶","†","‡","‰","¦","¬",
+        "○","●","□","■","◇","◆","△","▲",
+        "☆","★","♤","♡","♢","♧","✓","✗","♪","♫"
     )
 
     val BRACKETS = listOf(
@@ -23,14 +28,22 @@ object SpecialChars {
     )
 
     val PUNCTUATION = listOf(
-        ".",",",";",":","'","\"","…"
+        ".",",",";",":","'","\"","…",
+        "„","“","”","«","»","–","—","¿","¡",
+        "‚","‘","’","‹","›"
     )
 
     val MATH = listOf(
-        "±","÷","×","√","∞","≈","≠"
+        "±","÷","×","√","∞","≈","≠",
+        "²","³","½",
+        "≤","≥","¼","¾","¹","⁰","∑","∆","∫"
     )
 
-    val ARROWS = listOf("←","↑","→","↓","↵")
+    val ARROWS = listOf("←","↑","→","↓","↵","↔","↕","⇒","⇐","⇔")
+
+    /** Symbols a new symbols page is filled with (no letters, no Enter arrow). */
+    val SYMBOL_POOL: List<String>
+        get() = (CURRENCY + SYMBOLS + BRACKETS + PUNCTUATION + MATH + ARROWS).filter { it != "↵" }
 
     val ALL =
         DIACRITICS +

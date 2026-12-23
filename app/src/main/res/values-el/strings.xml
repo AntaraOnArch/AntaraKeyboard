@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Πληκτρολόγιο Αντάρα</string>
     <string name="main_enable">Ενεργοποίηση</string>
     <string name="main_choose">Επιλογή</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Κινήσεις στο πληκτρολόγιο</string>
     <string name="help_enable">Ενεργοποιεί το Πληκτρολόγιο Αντάρα στη λίστα πληκτρολογίων του Android. Χρειάζεται μία φορά μετά την εγκατάσταση.</string>
     <string name="help_choose">Κάνει το Αντάρα το πληκτρολόγιο με το οποίο γράφετε. Μπορείτε να αλλάξετε πληκτρολόγιο και από το εικονίδιο πληκτρολογίου στη γραμμή πλοήγησης.</string>
-    <string name="help_key_shape">Πλήκτρα εξάγωνα, τρίγωνα, κύκλοι ή κύβοι. Η προεπισκόπηση από κάτω δείχνει το επιλεγμένο σχήμα. Το Κλασικό και το Κλασικό + αριθμοί είναι πληκτρολόγιο τύπου κινητού με σταθερές 4 ή 5 σειρές.</string>
+    <string name="help_key_shape">Πλήκτρα εξάγωνα, τρίγωνα, κύκλοι ή κύβοι. Η προεπισκόπηση από κάτω δείχνει το επιλεγμένο σχήμα. Το Κλασικό-1 και το Κλασικό-2 είναι πληκτρολόγια τύπου κινητού· η σειρά αριθμών τους ενεργοποιείται ή απενεργοποιείται.</string>
     <string name="help_rows">3, 4 ή 5 σειρές πλήκτρων. Οι διατάξεις, τα πλαϊνά κουμπιά και οι χαρακτήρες παρατεταμένου πατήματος ακολουθούν τον αριθμό σειρών.</string>
     <string name="help_key_height">Κάνει τα πλήκτρα ψηλότερα ή χαμηλότερα. Αλλάζει μόνο το ύψος, ποτέ το πλάτος ή τα κενά ανάμεσα στα πλήκτρα.</string>
     <string name="help_row_spacing">Προσθέτει ή αφαιρεί χώρο ανάμεσα στις σειρές πλήκτρων. Τίποτε άλλο δεν αλλάζει.</string>
     <string name="help_side_offsets">Μετακινεί λίγο τα πλαϊνά κουμπιά αριστερά ή δεξιά, π.χ. μακριά από στρογγυλεμένη άκρη της οθόνης, ξεχωριστά για κατακόρυφο και οριζόντιο προσανατολισμό.</string>
-    <string name="help_layout_keys">Επιλέξτε πρότυπο (QWERTZ, QWERTY, AZERTY, Dvorak…) ή τακτοποιήστε μόνοι σας τα γράμματα: πατήστε δύο πλήκτρα ή σύρετε το ένα πάνω στο άλλο για να τα αντιμεταθέσετε. Από κάτω είναι η αριθμητική διάταξη· τα 0–9, ABC και Enter μπορούν μόνο να μετακινηθούν.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Επιλέξτε πρότυπο (QWERTZ, QWERTY, AZERTY, Dvorak…) ή τακτοποιήστε μόνοι σας τα γράμματα: πατήστε δύο πλήκτρα ή σύρετε το ένα πάνω στο άλλο για να τα αντιμεταθέσετε. Από κάτω είναι η αριθμητική διάταξη και οι σελίδες συμβόλων που ανοίγει το πλήκτρο της 1/2 – εκεί προστίθενται και διαγράφονται σελίδες· τα 0–9, ABC, το πλήκτρο σελίδας και Enter μπορούν μόνο να μετακινηθούν. Στα Κλασικό-1 και Κλασικό-2 το διάστημα έχει τέσσερα κομμάτια (␣) που, όταν είναι δίπλα-δίπλα, κάνουν ένα πλήκτρο.</string>
     <string name="help_layout_side">Τα κουμπιά στις άκρες της οθόνης. Πατήστε ένα για να του δώσετε ενέργεια (Shift, Backspace, Enter, διάστημα, χαρακτήρα ή επιλογή emoji), σύρετέ τα για να αλλάξετε τη σειρά.</string>
     <string name="help_layout_horizontal">Τα σύμβολα ανάμεσα στα δύο μισά του πληκτρολογίου σε οριζόντιο προσανατολισμό. Καθένα μπορεί να αλλάξει ή να μείνει κενό.</string>
     <string name="help_layout_emoji">Πού εμφανίζονται οι κατηγορίες emoji, καθώς και η σειρά και η πλευρά των κουμπιών κλεισίματος, διαγραφής και διαστήματος.</string>
     <string name="help_saved_layouts">Οι αποθηκευμένες διατάξεις σας και τα αντίγραφα ασφαλείας από επαναφορά και εισαγωγή. Προεπισκόπηση, επαναφορά διάταξης και/ή χρωμάτων, μετονομασία ή διαγραφή.</string>
     <string name="help_lp_alphabet">Κρατώντας πατημένο ένα γράμμα εμφανίζονται επιπλέον χαρακτήρες. Πατήστε εδώ ένα πλήκτρο για να του προσθέσετε ειδικά γράμματα, σύμβολα ή emoji.</string>
-    <string name="help_lp_numeric">Το ίδιο για τα πλήκτρα της αριθμητικής διάταξης.</string>
+    <string name="help_lp_numeric">Το ίδιο για τα πλήκτρα της αριθμητικής διάταξης και των σελίδων συμβόλων.</string>
     <string name="help_lp_my_binds">Όλα τα πλήκτρα με χαρακτήρες παρατεταμένου πατήματος σε μία λίστα. Πατήστε ένα για να το αλλάξετε.</string>
     <string name="help_lp_custom">Βάζει οποιοδήποτε κείμενο στο παρατεταμένο πάτημα ενός πλήκτρου, π.χ. τη διεύθυνση email σας ή ένα ολόκληρο μήνυμα. Πληκτρολογείται ακριβώς όπως γράφτηκε.</string>
     <string name="help_colors_space">Το χρώμα των πλήκτρων διαστήματος: το χρώμα του θέματος, και τα δύο ίδια ή το καθένα το δικό του.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Μια σύντομη δόνηση σε κάθε πάτημα πλήκτρου.</string>
     <string name="help_suggestions">Έως τρεις λέξεις πάνω από τα πλήκτρα· πατήστε μία για να τη χρησιμοποιήσετε. Χωρίς αυτόματη διόρθωση, και τίποτα από όσα γράφετε δεν αποθηκεύεται.</string>
     <string name="help_double_space_period">Δύο κενά μετά από λέξη γράφουν τελεία και κενό. Όχι σε κωδικούς, διευθύνσεις email ή συνδέσμους.</string>
-    <string name="help_number_row">Μόνο Κλασικό + αριθμοί: εμφανίζει ή κρύβει τη σειρά αριθμών πάνω από τα γράμματα.</string>
+    <string name="help_number_row">Κλασικό-1 και Κλασικό-2: εμφανίζει ή κρύβει τη σειρά αριθμών πάνω από τα γράμματα, χωριστά για το καθένα. Όταν είναι κλειστή, μια σελίδα συμβόλων με περισσότερες σειρές από τα γράμματα εμφανίζεται ως δύο σελίδες.</string>
     <string name="help_reset">Χρώματα, διάταξη ή και τα δύο στις προεπιλογές. Η τρέχουσα κατάσταση αποθηκεύεται πρώτα στις Αποθηκευμένες διατάξεις· οι χαρακτήρες παρατεταμένου πατήματος και το σχήμα των πλήκτρων μένουν.</string>
     <string name="help_export">Αποθηκεύει όλες τις ρυθμίσεις σε αρχείο, π.χ. για μεταφορά σε νέο τηλέφωνο. Τα πρόσφατα emoji δεν περιλαμβάνονται.</string>
     <string name="help_import">Φορτώνει ρυθμίσεις από εξαγόμενο αρχείο. Οι τρέχουσες ρυθμίσεις κρατούνται ως αντίγραφο ασφαλείας στις Αποθηκευμένες διατάξεις.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Διαγραφή και επαναφορά κειμένου</string>
     <string name="help_delete">Σύρετε αριστερά πάνω στα πλήκτρα ή στον χώρο γύρω τους για διαγραφή, δεξιά για να επανέλθει το κείμενο. Όσο μακρύτερη η κίνηση, τόσο γρηγορότερα. Και το παρατεταμένο πάτημα του Backspace διαγράφει.</string>
     <string name="help_q_special">Ειδικοί χαρακτήρες</string>
-    <string name="help_special">Κρατήστε πατημένο ένα πλήκτρο, σύρετε σε έναν χαρακτήρα και σηκώστε το δάχτυλο.</string>
+    <string name="help_special">Κρατήστε πατημένο ένα πλήκτρο, σύρετε σε έναν χαρακτήρα και σηκώστε το δάχτυλο. Για κεφαλαίο, σύρετε προς τα πάνω πριν κρατήσετε ή σύρετε πάνω από το αναδυόμενο παράθυρο.</string>
+    <string name="help_q_symbols">Περισσότερα σύμβολα</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Στο αριθμητικό πληκτρολόγιο, το 1/2 ανοίγει την επόμενη σελίδα συμβόλων (από την τελευταία ξανά την πρώτη)· σύρετε προς τα πάνω πάνω του για την προηγούμενη. Περισσότερες σελίδες προσθέτει η «Επεξεργασία διάταξης».</string>
     <string name="help_q_punctuation">Κόμμα και θαυμαστικό</string>
     <string name="help_punctuation">Σύρετε προς τα πάνω στο . για κόμμα και στο ? για θαυμαστικό.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Τρίγωνο</string>
     <string name="shape_circle">Κύκλος</string>
     <string name="shape_cube">Κύβος</string>
-    <string name="shape_classic">Κλασικό</string>
-    <string name="shape_classic_numbers">Κλασικό + αριθμοί</string>
+    <string name="shape_classic">Κλασικό-2</string>
+    <string name="shape_classic_numbers">Κλασικό-1</string>
     <string name="theme_light">Ανοιχτό</string>
     <string name="theme_dark">Σκούρο</string>
     <string name="theme_transparent">Διαφανές</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Οι αντιστοιχίσεις μου</string>
     <string name="lp_title_alphabet">Παρατεταμένο πάτημα – γράμματα</string>
     <string name="lp_title_numeric">Παρατεταμένο πάτημα – αριθμοί</string>
+    <string name="lp_title_symbols">Παρατεταμένο πάτημα – σελίδα συμβόλων</string>
     <string name="lp_group_alphabet">Γράμματα</string>
     <string name="lp_group_numeric">Αριθμοί</string>
+    <string name="lp_group_symbols">Σύμβολα</string>
+    <string name="lp_group_symbols_page">Σύμβολα %1$s</string>
     <string name="lp_no_binds">Δεν υπάρχουν ακόμη αντιστοιχίσεις</string>
     <string name="lp_section_custom">Προσαρμοσμένο κείμενο</string>
     <string name="lp_custom_choose_key">Πατήστε ένα πλήκτρο</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">Σ%1$d</string>
     <string name="layout_section_alphabet">Διάταξη γραμμάτων</string>
     <string name="layout_section_numeric">Αριθμητική διάταξη</string>
+    <string name="layout_section_symbols">Σελίδες συμβόλων</string>
+    <string name="symbols_page_add">Προσθήκη σελίδας</string>
+    <string name="symbols_page_delete">Διαγραφή σελίδας</string>
+    <string name="symbols_page_previous">Προηγούμενη σελίδα</string>
+    <string name="symbols_page_next">Επόμενη σελίδα</string>
+    <string name="symbols_page_delete_confirm">Διαγραφή της σελίδας συμβόλων %1$s; Τα σύμβολά της φεύγουν από το πληκτρολόγιο.</string>
     <string name="layout_section_keys">Γράμματα και αριθμοί</string>
     <string name="layout_preset_label">Πρότυπο:</string>
     <string name="layout_preset_custom">Δική σας διάταξη</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Διαγραφή</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Αριθμοί</string>
+    <string name="a11y_more_symbols">Περισσότερα σύμβολα</string>
     <string name="a11y_letters">Γράμματα</string>
     <string name="a11y_space">Διάστημα</string>
     <string name="a11y_period">Τελεία</string>

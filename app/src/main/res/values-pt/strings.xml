@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gestos no teclado</string>
     <string name="help_enable">Ativa o Teclado Antara na lista de teclados do Android. É preciso uma vez após a instalação.</string>
     <string name="help_choose">Faz do Antara o teclado com que escreve. Também pode mudar de teclado no ícone de teclado da barra de navegação.</string>
-    <string name="help_key_shape">Teclas hexagonais, triangulares, redondas ou em cubo. A pré-visualização abaixo mostra a forma escolhida. Clássico e Clássico + números são um teclado de telefone com 4 ou 5 filas fixas.</string>
+    <string name="help_key_shape">Teclas hexagonais, triangulares, redondas ou em cubo. A pré-visualização abaixo mostra a forma escolhida. Clássico-1 e Clássico-2 são teclados de telefone; a sua fila de números pode ser ligada ou desligada.</string>
     <string name="help_rows">3, 4 ou 5 filas de teclas. As disposições, os botões laterais e os caracteres de toque longo seguem o número de filas.</string>
     <string name="help_key_height">Torna as teclas mais altas ou mais baixas. Só muda a altura, nunca a largura nem o espaço entre teclas.</string>
     <string name="help_row_spacing">Acrescenta ou retira espaço entre as filas de teclas. Nada mais muda.</string>
     <string name="help_side_offsets">Move um pouco os botões laterais para a esquerda ou para a direita, p. ex. para longe de uma margem arredondada do ecrã, separadamente para vertical e horizontal.</string>
-    <string name="help_layout_keys">Escolha um modelo (QWERTZ, QWERTY, AZERTY, Dvorak…) ou organize as letras: toque em duas teclas ou arraste uma para cima de outra para as trocar. Abaixo está a disposição numérica; 0–9, ABC e Enter só podem ser movidos.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Escolha um modelo (QWERTZ, QWERTY, AZERTY, Dvorak…) ou organize as letras: toque em duas teclas ou arraste uma para cima de outra para as trocar. Abaixo estão a disposição numérica e as páginas de símbolos que a sua tecla 1/2 abre – aí adicionam-se e eliminam-se páginas; 0–9, ABC, a tecla de página e Enter só podem ser movidos. Em Clássico-1 e Clássico-2 o espaço tem quatro peças (␣) que, lado a lado, formam uma só tecla.</string>
     <string name="help_layout_side">Os botões nas margens do ecrã. Toque num para lhe dar uma ação (Shift, Retrocesso, Enter, espaço, um carácter ou o seletor de emojis), arraste-os para mudar a ordem.</string>
     <string name="help_layout_horizontal">Os símbolos entre as duas metades do teclado na horizontal. Qualquer um pode ser alterado ou ficar vazio.</string>
     <string name="help_layout_emoji">Onde aparecem as categorias de emojis, e a ordem e o lado dos botões de fechar, apagar e espaço.</string>
     <string name="help_saved_layouts">As suas disposições guardadas e as cópias de segurança de Repor e Importar. Pré-visualizar, restaurar disposição e/ou cores, mudar o nome ou eliminar.</string>
     <string name="help_lp_alphabet">Manter uma letra premida mostra caracteres extra. Toque aqui numa tecla para lhe juntar letras especiais, símbolos ou emojis.</string>
-    <string name="help_lp_numeric">O mesmo para as teclas da disposição numérica.</string>
+    <string name="help_lp_numeric">O mesmo para as teclas da disposição numérica e das páginas de símbolos.</string>
     <string name="help_lp_my_binds">Todas as teclas com caracteres de toque longo, numa lista. Toque numa para a alterar.</string>
     <string name="help_lp_custom">Coloca qualquer texto no toque longo de uma tecla, p. ex. o seu e-mail ou uma mensagem inteira. É escrito exatamente como está.</string>
     <string name="help_colors_space">A cor das teclas de espaço: a do tema, ambas iguais ou cada uma a sua.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Uma vibração curta em cada toque numa tecla.</string>
     <string name="help_suggestions">Até três palavras acima das teclas; toque numa para a usar. Sem correção automática, e nada do que escreve é guardado.</string>
     <string name="help_double_space_period">Dois espaços depois de uma palavra escrevem um ponto e um espaço. Não em palavras-passe, e-mails ou links.</string>
-    <string name="help_number_row">Só Clássico + números: mostra ou oculta a fila de números acima das letras.</string>
+    <string name="help_number_row">Clássico-1 e Clássico-2: mostra ou oculta a fila de números acima das letras, separadamente para cada um. Quando está desligada, uma página de símbolos com mais filas do que as letras é mostrada como duas páginas.</string>
     <string name="help_reset">Cores, disposição ou ambas para o padrão. O estado atual é guardado primeiro em Disposições guardadas; os caracteres de toque longo e a forma das teclas mantêm-se.</string>
     <string name="help_export">Guarda todas as definições num ficheiro, p. ex. para as passar para um telemóvel novo. Os emojis recentes não são incluídos.</string>
     <string name="help_import">Carrega as definições de um ficheiro exportado. As definições atuais ficam como cópia de segurança em Disposições guardadas.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Apagar e recuperar texto</string>
     <string name="help_delete">Deslize para a esquerda sobre as teclas ou o espaço à volta para apagar, para a direita para recuperar o texto. Quanto mais longo o gesto, mais rápido. Manter premido o Retrocesso também apaga.</string>
     <string name="help_q_special">Caracteres especiais</string>
-    <string name="help_special">Mantenha uma tecla premida, deslize até um carácter e levante o dedo.</string>
+    <string name="help_special">Mantenha uma tecla premida, deslize até um carácter e levante o dedo. Para uma maiúscula, deslize para cima antes de manter premido ou deslize por cima da janela.</string>
+    <string name="help_q_symbols">Mais símbolos</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">No teclado numérico, 1/2 abre a página de símbolos seguinte (da última volta à primeira); deslize para cima sobre ela para a anterior. «Editar disposição» adiciona mais páginas.</string>
     <string name="help_q_punctuation">Vírgula e ponto de exclamação</string>
     <string name="help_punctuation">Deslize para cima sobre . para uma vírgula e sobre ? para um ponto de exclamação.</string>
     <string name="help_q_emoji">Emojis</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Triângulo</string>
     <string name="shape_circle">Círculo</string>
     <string name="shape_cube">Cubo</string>
-    <string name="shape_classic">Clássico</string>
-    <string name="shape_classic_numbers">Clássico + números</string>
+    <string name="shape_classic">Clássico-2</string>
+    <string name="shape_classic_numbers">Clássico-1</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_transparent">Transparente</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">As minhas associações</string>
     <string name="lp_title_alphabet">Toque longo – letras</string>
     <string name="lp_title_numeric">Toque longo – números</string>
+    <string name="lp_title_symbols">Toque longo – página de símbolos</string>
     <string name="lp_group_alphabet">Letras</string>
     <string name="lp_group_numeric">Números</string>
+    <string name="lp_group_symbols">Símbolos</string>
+    <string name="lp_group_symbols_page">Símbolos %1$s</string>
     <string name="lp_no_binds">Ainda sem associações</string>
     <string name="lp_section_custom">Texto personalizado</string>
     <string name="lp_custom_choose_key">Toque numa tecla</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Disposição das letras</string>
     <string name="layout_section_numeric">Disposição numérica</string>
+    <string name="layout_section_symbols">Páginas de símbolos</string>
+    <string name="symbols_page_add">Adicionar página</string>
+    <string name="symbols_page_delete">Eliminar página</string>
+    <string name="symbols_page_previous">Página anterior</string>
+    <string name="symbols_page_next">Página seguinte</string>
+    <string name="symbols_page_delete_confirm">Eliminar a página de símbolos %1$s? Os seus símbolos saem do teclado.</string>
     <string name="layout_section_keys">Letras e números</string>
     <string name="layout_preset_label">Modelo:</string>
     <string name="layout_preset_custom">Disposição própria</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Retrocesso</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Números</string>
+    <string name="a11y_more_symbols">Mais símbolos</string>
     <string name="a11y_letters">Letras</string>
     <string name="a11y_space">Espaço</string>
     <string name="a11y_period">Ponto</string>

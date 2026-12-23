@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.GridLayout
@@ -59,20 +58,14 @@ class ColorsDialog(
         R.string.colors_section_theme_defaults to R.string.colors_section_theme_defaults
     )
 
-    fun show(initialSection: Int = SECTION_SPACE) {
+    fun show(initialSection: Int = SECTION_SPACE): OpenPopup {
         val dialog = Dialog(activity)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.dialog_colors)
 
         val spinnerSection = dialog.findViewById<Spinner>(R.id.spinnerColorsSection)
         val page = dialog.findViewById<LinearLayout>(R.id.colorsPageContainer)
-        spinnerSection.adapter = ArrayAdapter(
-            activity,
-            android.R.layout.simple_spinner_item,
-            colorSections.map { activity.getString(it.first) }
-        ).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+        spinnerSection.adapter = activity.mainSpinnerAdapter(colorSections.map { activity.getString(it.first) })
 
         var currentSection = -1
 
@@ -107,17 +100,13 @@ class ColorsDialog(
 
         showSection(initialSection)
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity)
+        return OpenPopup(dialog) { currentSection }
     }
 
     /** Button filled with [color] (label kept readable); tapping it opens the color picker. */
     private fun colorButton(label: String, color: Int, onPicked: (Int) -> Unit): Button {
-        return Button(activity).apply {
-            text = label
-            isAllCaps = false
+        return activity.mainButton(label).apply {
             setSwatch(this, color)
             setOnClickListener {
                 activity.showAdvancedColorPicker(label, tag as? Int ?: color) { picked ->
@@ -130,7 +119,8 @@ class ColorsDialog(
 
     private fun setSwatch(button: Button, color: Int) {
         button.tag = color
-        button.setBackgroundColor(color)
+        // The color inside the main button's rounded border (dark colors stay visible on a dark popup)
+        button.background = activity.swatchBackground(color)
         val opaque = androidx.core.graphics.ColorUtils.setAlphaComponent(color, 0xFF)
         val light = Color.alpha(color) < 0x80 ||
             androidx.core.graphics.ColorUtils.calculateLuminance(opaque) > 0.5
@@ -316,11 +306,10 @@ class ColorsDialog(
             .distinct()
 
         labels.forEach { keyLabel ->
-            val btn = Button(activity).apply {
-                text = keyLabel
-                isAllCaps = false
+            val btn = activity.mainButton(keyLabel).apply {
                 minWidth = 0
                 minimumWidth = 0
+                setPadding(4.dp(activity), paddingTop, 4.dp(activity), paddingBottom)
             }
             fun refresh() {
                 val colors = KeyboardPrefs.getKeyIndividualColors(activity, keyLabel)
@@ -397,14 +386,14 @@ class ColorsDialog(
             text = keyLabel
             textSize = 24f
             gravity = Gravity.CENTER
-            setBackgroundColor(bg)
+            background = activity.swatchBackground(bg)
             setTextColor(textColor)
             minHeight = 64.dp(activity)
         }
 
         fun save() {
             KeyboardPrefs.setKeyIndividualColors(activity, keyLabel, bg, textColor)
-            preview.setBackgroundColor(bg)
+            preview.background = activity.swatchBackground(bg)
             preview.setTextColor(textColor)
             onChanged()
         }
@@ -412,9 +401,7 @@ class ColorsDialog(
         root.addSpaced(preview)
         root.addSpaced(colorButton(activity.getString(R.string.color_background), bg) { picked -> bg = picked; save() })
         root.addSpaced(colorButton(activity.getString(R.string.color_text), textColor) { picked -> textColor = picked; save() })
-        root.addSpaced(Button(activity).apply {
-            text = activity.getString(R.string.color_key_use_default)
-            isAllCaps = false
+        root.addSpaced(activity.mainButton(activity.getString(R.string.color_key_use_default)).apply {
             setOnClickListener {
                 KeyboardPrefs.clearKeyIndividualColors(activity, keyLabel)
                 onChanged()
@@ -424,10 +411,7 @@ class ColorsDialog(
 
         dialog.setContentView(root)
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.85f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity, 0.85f)
     }
 
     private fun buildBackgroundColorsPage(page: LinearLayout, onChanged: () -> Unit) {
@@ -517,9 +501,7 @@ class ColorsDialog(
         page.addSpaced(colorButton(activity.getString(R.string.color_space_fill), darkSpaceFill) { darkSpaceFill = it; saveDark() })
         page.addSpaced(colorButton(activity.getString(R.string.color_background), darkKeyboardBg) { darkKeyboardBg = it; saveDark() })
 
-        page.addSpaced(Button(activity).apply {
-            text = activity.getString(R.string.reset_factory)
-            isAllCaps = false
+        page.addSpaced(activity.mainButton(activity.getString(R.string.reset_factory)).apply {
             setOnClickListener {
                 AlertDialog.Builder(activity)
                     .setTitle(R.string.reset_factory)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Антара тастатура</string>
     <string name="main_enable">Овозможи</string>
     <string name="main_choose">Избери</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Движења на тастатурата</string>
     <string name="help_enable">Ја вклучува Антара тастатурата во листата тастатури на Андроид. Потребно е еднаш по инсталирањето.</string>
     <string name="help_choose">Ја поставува Антара како тастатура со која пишувате. Тастатурата може да ја смените и со иконата на тастатура во навигациската лента.</string>
-    <string name="help_key_shape">Копчиња во облик на шестоаголник, триаголник, круг или коцка. Прегледот подолу го прикажува избраниот облик. Класична и Класична + броеви се тастатура како на телефон со фиксни 4 или 5 реда.</string>
+    <string name="help_key_shape">Копчиња во облик на шестоаголник, триаголник, круг или коцка. Прегледот подолу го прикажува избраниот облик. Класична-1 и Класична-2 се тастатури како на телефон; нивниот ред со броеви може да се вклучи или исклучи.</string>
     <string name="help_rows">3, 4 или 5 редови копчиња. Распоредите, страничните копчиња и знаците на долг притисок го следат бројот на редови.</string>
     <string name="help_key_height">Копчињата стануваат повисоки или пониски. Се менува само висината, никогаш ширината или растојанијата меѓу копчињата.</string>
     <string name="help_row_spacing">Додава или намалува простор меѓу редовите копчиња. Ништо друго не се менува.</string>
     <string name="help_side_offsets">Ги поместува страничните копчиња малку лево или десно, на пр. подалеку од заоблен раб на екранот, посебно за исправен и легнат приказ.</string>
-    <string name="help_layout_keys">Изберете шаблон (QWERTZ, QWERTY, AZERTY, Dvorak…) или сами наредете ги буквите: допрете две копчиња или повлечете едно врз друго за да ги замените. Подолу е нумеричкиот распоред; 0–9, ABC и Enter може само да се преместуваат.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Изберете шаблон (QWERTZ, QWERTY, AZERTY, Dvorak…) или сами наредете ги буквите: допрете две копчиња или повлечете едно врз друго за да ги замените. Подолу се нумеричкиот распоред и страниците со знаци што ги отвора неговото копче 1/2 – таму се додаваат и бришат страници; 0–9, ABC, копчето за страница и Enter може само да се преместуваат. Кај Класична-1 и Класична-2 празното место е од четири дела (␣) што еден до друг прават едно копче.</string>
     <string name="help_layout_side">Копчињата на рабовите на екранот. Допрете едно за да му доделите дејство (Shift, Backspace, Enter, празно место, знак или емоџи), повлечете ги за да го смените редоследот.</string>
     <string name="help_layout_horizontal">Симболите меѓу двете половини на тастатурата во легнат приказ. Секој може да се смени или да остане празен.</string>
     <string name="help_layout_emoji">Каде се прикажуваат категориите емоџи и редоследот и страната на копчињата за затворање, бришење и празно место.</string>
     <string name="help_saved_layouts">Вашите зачувани распореди и резервните копии од ресетирање и увоз. Прегледајте, вратете распоред и/или бои, преименувајте или избришете.</string>
     <string name="help_lp_alphabet">Држењето буква прикажува дополнителни знаци. Тука допрете копче за да му додадете посебни букви, симболи или емоџи.</string>
-    <string name="help_lp_numeric">Истото за копчињата на нумеричкиот распоред.</string>
+    <string name="help_lp_numeric">Истото за копчињата на нумеричкиот распоред и на страниците со знаци.</string>
     <string name="help_lp_my_binds">Сите копчиња што имаат знаци на долг притисок, во една листа. Допрете едно за да го смените.</string>
     <string name="help_lp_custom">Става кој било текст на долг притисок на копче, на пр. вашата е-пошта или цела порака. Се внесува точно како што е напишан.</string>
     <string name="help_colors_space">Бојата на празните места: бојата на темата, двете исти или секое свое.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Кратка вибрација при секој притисок на копче.</string>
     <string name="help_suggestions">До три зборови над копчињата; допрете еден за да го употребите. Нема автокорекција и ништо што пишувате не се зачувува.</string>
     <string name="help_double_space_period">Две празни места по збор пишуваат точка и празно место. Не во лозинки, е-пошта адреси или врски.</string>
-    <string name="help_number_row">Само Класична + броеви: го прикажува или крие редот со броеви над буквите.</string>
+    <string name="help_number_row">Класична-1 и Класична-2: го прикажува или крие редот со броеви над буквите, посебно за секоја. Кога е исклучен, страница со знаци со повеќе редови од буквите се прикажува како две страници.</string>
     <string name="help_reset">Бои, распоред или двете на стандардно. Тековната состојба прво се зачувува во Зачувани распореди; знаците на долг притисок и обликот на копчињата остануваат.</string>
     <string name="help_export">Ги зачувува сите поставки во датотека, на пр. за пренос на нов телефон. Неодамнешните емоџи не се вклучени.</string>
     <string name="help_import">Вчитува поставки од извезена датотека. Тековните поставки остануваат како резервна копија во Зачувани распореди.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Бришење и враќање текст</string>
     <string name="help_delete">Повлечете налево по копчињата или просторот околу нив за бришење, надесно за враќање на текстот. Колку подолго повлекувате, толку побрзо. Држењето на копчето за бришење исто така брише.</string>
     <string name="help_q_special">Посебни знаци</string>
-    <string name="help_special">Држете копче, лизнете до знак и кренете го прстот.</string>
+    <string name="help_special">Држете копче, лизнете до знак и кренете го прстот. За голема буква, повлечете нагоре пред да држите или лизнете над скокачкиот прозорец.</string>
+    <string name="help_q_symbols">Повеќе знаци</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">На нумеричката тастатура 1/2 ја отвора следната страница со знаци (од последната повторно првата); повлечете нагоре по него за претходната. Уште страници се додаваат во „Уреди распоред“.</string>
     <string name="help_q_punctuation">Запирка и извичник</string>
     <string name="help_punctuation">Повлечете нагоре по . за запирка и по ? за извичник.</string>
     <string name="help_q_emoji">Емоџи</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Триаголник</string>
     <string name="shape_circle">Круг</string>
     <string name="shape_cube">Коцка</string>
-    <string name="shape_classic">Класична</string>
-    <string name="shape_classic_numbers">Класична + броеви</string>
+    <string name="shape_classic">Класична-2</string>
+    <string name="shape_classic_numbers">Класична-1</string>
     <string name="theme_light">Светла</string>
     <string name="theme_dark">Темна</string>
     <string name="theme_transparent">Проѕирна</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Мои врски</string>
     <string name="lp_title_alphabet">Долго притискање – букви</string>
     <string name="lp_title_numeric">Долго притискање – бројки</string>
+    <string name="lp_title_symbols">Долг притисок – страница со знаци</string>
     <string name="lp_group_alphabet">Букви</string>
     <string name="lp_group_numeric">Бројки</string>
+    <string name="lp_group_symbols">Знаци</string>
+    <string name="lp_group_symbols_page">Знаци %1$s</string>
     <string name="lp_no_binds">Сè уште нема врски</string>
     <string name="lp_section_custom">Сопствен текст</string>
     <string name="lp_custom_choose_key">Допрете копче</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">Р%1$d</string>
     <string name="layout_section_alphabet">Распоред на букви</string>
     <string name="layout_section_numeric">Распоред на бројки</string>
+    <string name="layout_section_symbols">Страници со знаци</string>
+    <string name="symbols_page_add">Додај страница</string>
+    <string name="symbols_page_delete">Избриши страница</string>
+    <string name="symbols_page_previous">Претходна страница</string>
+    <string name="symbols_page_next">Следна страница</string>
+    <string name="symbols_page_delete_confirm">Да се избрише страницата со знаци %1$s? Нејзините знаци ја напуштаат тастатурата.</string>
     <string name="layout_section_keys">Букви и бројки</string>
     <string name="layout_preset_label">Шаблон:</string>
     <string name="layout_preset_custom">Сопствен распоред</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Бришење</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Бројки</string>
+    <string name="a11y_more_symbols">Повеќе знаци</string>
     <string name="a11y_letters">Букви</string>
     <string name="a11y_space">Празно место</string>
     <string name="a11y_period">Точка</string>

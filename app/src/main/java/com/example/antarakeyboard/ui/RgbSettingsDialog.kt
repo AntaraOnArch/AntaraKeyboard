@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
  */
 object RgbSettingsDialog {
 
-    fun show(activity: Activity, wild: Boolean, onChanged: () -> Unit, onDismiss: () -> Unit) {
+    fun show(activity: Activity, wild: Boolean, onChanged: () -> Unit, onDismiss: () -> Unit): Dialog {
         var settings = if (wild) RgbSettings.wild(activity) else RgbSettings.smooth(activity)
 
         val scope = MainScope()
@@ -107,9 +107,7 @@ object RgbSettingsDialog {
         }
         previewAnimator.start(settings)
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity)
+        return dialog
     }
 }

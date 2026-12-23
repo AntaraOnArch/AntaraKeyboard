@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara tastatur</string>
     <string name="main_enable">Aktiver</string>
     <string name="main_choose">Velg</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Bevegelser på tastaturet</string>
     <string name="help_enable">Slår på Antara-tastaturet i Androids liste over tastaturer. Trengs bare én gang etter installering.</string>
     <string name="help_choose">Gjør Antara til tastaturet du skriver med. Du kan også bytte tastatur med tastaturikonet i navigasjonsfeltet.</string>
-    <string name="help_key_shape">Sekskantede, trekantede, runde eller kubeformede taster. Forhåndsvisningen under viser valgt form. Klassisk og Klassisk + tall er et telefontastatur med faste 4 eller 5 rader.</string>
+    <string name="help_key_shape">Sekskantede, trekantede, runde eller kubeformede taster. Forhåndsvisningen under viser valgt form. Klassisk-1 og Klassisk-2 er telefontastaturer; tallraden deres kan slås på eller av.</string>
     <string name="help_rows">3, 4 eller 5 rader med taster. Oppsett, sideknapper og tegn ved langt trykk følger antall rader.</string>
     <string name="help_key_height">Gjør tastene høyere eller lavere. Bare høyden endres, aldri bredden eller mellomrommet mellom tastene.</string>
     <string name="help_row_spacing">Legger til eller fjerner plass mellom tasteradene. Ingenting annet endres.</string>
     <string name="help_side_offsets">Flytter sideknappene litt til venstre eller høyre, f.eks. bort fra en avrundet skjermkant, separat for stående og liggende visning.</string>
-    <string name="help_layout_keys">Velg en mal (QWERTZ, QWERTY, AZERTY, Dvorak…) eller plasser bokstavene selv: trykk på to taster eller dra én over på en annen for å bytte dem. Tallopsettet er nedenfor; 0–9, ABC og Enter kan bare flyttes.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Velg en mal (QWERTZ, QWERTY, AZERTY, Dvorak…) eller plasser bokstavene selv: trykk på to taster eller dra én over på en annen for å bytte dem. Nedenfor er tallopsettet og symbolsidene som tasten 1/2 åpner – der legges sider til og slettes; 0–9, ABC, sidetasten og Enter kan bare flyttes. På Klassisk-1 og Klassisk-2 består mellomromstasten av fire deler (␣) som er én tast når de står ved siden av hverandre.</string>
     <string name="help_layout_side">Knappene ved skjermkantene. Trykk på en for å gi den en handling (Shift, Backspace, Enter, mellomrom, et tegn eller emojivelgeren), dra dem for å endre rekkefølgen.</string>
     <string name="help_layout_horizontal">Symbolene mellom tastaturets to halvdeler i liggende visning. Hvert av dem kan endres eller stå tomt.</string>
     <string name="help_layout_emoji">Hvor emojikategoriene vises, og rekkefølge og side for knappene for lukk, slett og mellomrom.</string>
     <string name="help_saved_layouts">Dine lagrede oppsett og sikkerhetskopiene fra tilbakestilling og import. Forhåndsvis, gjenopprett oppsett og/eller farger, gi nytt navn eller slett.</string>
     <string name="help_lp_alphabet">Når du holder en bokstav, vises flere tegn. Trykk på en tast her for å legge til spesialbokstaver, symboler eller emoji.</string>
-    <string name="help_lp_numeric">Det samme for tastene i tallopsettet.</string>
+    <string name="help_lp_numeric">Det samme for tastene i tallopsettet og på symbolsidene.</string>
     <string name="help_lp_my_binds">Alle taster med tegn ved langt trykk i én liste. Trykk på en for å endre den.</string>
     <string name="help_lp_custom">Legger hvilken som helst tekst på en tasts lange trykk, f.eks. e-postadressen din eller en hel melding. Den skrives nøyaktig slik den står.</string>
     <string name="help_colors_space">Fargen på mellomromstastene: temafargen, begge like eller hver sin.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">En kort vibrasjon ved hvert tastetrykk.</string>
     <string name="help_suggestions">Opptil tre ord over tastene; trykk på et for å bruke det. Ingen autokorrektur, og ingenting du skriver lagres.</string>
     <string name="help_double_space_period">To mellomrom etter et ord skriver punktum og mellomrom. Ikke i passord, e-postadresser eller lenker.</string>
-    <string name="help_number_row">Bare Klassisk + tall: viser eller skjuler tallraden over bokstavene.</string>
+    <string name="help_number_row">Klassisk-1 og Klassisk-2: viser eller skjuler tallraden over bokstavene, for hver av dem. Når den er av, vises en symbolside med flere rader enn bokstavene som to sider.</string>
     <string name="help_reset">Farger, oppsett eller begge tilbake til standard. Nåværende tilstand lagres først i Lagrede oppsett; tegn ved langt trykk og tasteformen beholdes.</string>
     <string name="help_export">Lagrer alle innstillinger i en fil, f.eks. for å flytte dem til en ny telefon. Nylige emoji er ikke med.</string>
     <string name="help_import">Laster inn innstillinger fra en eksportert fil. De nåværende innstillingene beholdes som sikkerhetskopi i Lagrede oppsett.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Slett og gjenopprett tekst</string>
     <string name="help_delete">Sveip til venstre på tastene eller rommet rundt dem for å slette, til høyre for å få teksten tilbake. Jo lengre sveip, jo raskere. Å holde Backspace sletter også.</string>
     <string name="help_q_special">Spesialtegn</string>
-    <string name="help_special">Hold en tast, skyv til et tegn og løft fingeren.</string>
+    <string name="help_special">Hold en tast, skyv til et tegn og løft fingeren. For stor bokstav sveiper du opp før du holder, eller skyver over popup-vinduet.</string>
+    <string name="help_q_symbols">Flere symboler</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">På talltastaturet åpner 1/2 neste symbolside (fra den siste tilbake til den første); sveip oppover på den for den forrige. Flere sider legges til i «Rediger oppsett».</string>
     <string name="help_q_punctuation">Komma og utropstegn</string>
     <string name="help_punctuation">Sveip opp på . for komma og på ? for utropstegn.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Trekant</string>
     <string name="shape_circle">Sirkel</string>
     <string name="shape_cube">Kube</string>
-    <string name="shape_classic">Klassisk</string>
-    <string name="shape_classic_numbers">Klassisk + tall</string>
+    <string name="shape_classic">Klassisk-2</string>
+    <string name="shape_classic_numbers">Klassisk-1</string>
     <string name="theme_light">Lyst</string>
     <string name="theme_dark">Mørkt</string>
     <string name="theme_transparent">Gjennomsiktig</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Mine tilordninger</string>
     <string name="lp_title_alphabet">Langt trykk – bokstaver</string>
     <string name="lp_title_numeric">Langt trykk – tall</string>
+    <string name="lp_title_symbols">Langt trykk – symbolside</string>
     <string name="lp_group_alphabet">Bokstaver</string>
     <string name="lp_group_numeric">Tall</string>
+    <string name="lp_group_symbols">Symboler</string>
+    <string name="lp_group_symbols_page">Symboler %1$s</string>
     <string name="lp_no_binds">Ingen tilordninger ennå</string>
     <string name="lp_section_custom">Egen tekst</string>
     <string name="lp_custom_choose_key">Trykk på en tast</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Bokstavoppsett</string>
     <string name="layout_section_numeric">Talloppsett</string>
+    <string name="layout_section_symbols">Symbolsider</string>
+    <string name="symbols_page_add">Legg til side</string>
+    <string name="symbols_page_delete">Slett side</string>
+    <string name="symbols_page_previous">Forrige side</string>
+    <string name="symbols_page_next">Neste side</string>
+    <string name="symbols_page_delete_confirm">Vil du slette symbolside %1$s? Symbolene på den forsvinner fra tastaturet.</string>
     <string name="layout_section_keys">Bokstaver og tall</string>
     <string name="layout_preset_label">Mal:</string>
     <string name="layout_preset_custom">Egen layout</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Tilbake</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Tall</string>
+    <string name="a11y_more_symbols">Flere symboler</string>
     <string name="a11y_letters">Bokstaver</string>
     <string name="a11y_space">Mellomrom</string>
     <string name="a11y_period">Punktum</string>

@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Ġesti fuq it-tastiera</string>
     <string name="help_enable">Tixgħel it-Tastiera Antara fil-lista tat-tastieri ta\' Android. Meħtieġ darba wara l-installazzjoni.</string>
     <string name="help_choose">Tagħmel lil Antara t-tastiera li tikteb biha. Tista\' wkoll taqleb it-tastiera mill-ikona tat-tastiera fil-bar tan-navigazzjoni.</string>
-    <string name="help_key_shape">Tasti eżagonali, trijangolari, tondi jew kubi. Il-preview t\'isfel turi l-forma magħżula. Klassiku u Klassiku + numri huma tastiera tat-telefon b\'4 jew 5 ringieli fissi.</string>
+    <string name="help_key_shape">Tasti eżagonali, trijangolari, tondi jew kubi. Il-preview t\'isfel turi l-forma magħżula. Klassiku-1 u Klassiku-2 huma tastieri tat-telefon; ir-ringiela tan-numri tagħhom tista\' tinxtegħel jew tintefa.</string>
     <string name="help_rows">3, 4 jew 5 ringieli ta\' tasti. It-tqassimiet, il-buttuni tal-ġenb u l-karattri ta\' għafsa twila jsegwu n-numru ta\' ringieli.</string>
     <string name="help_key_height">Tagħmel it-tasti ogħla jew iqsar. Tinbidel biss l-għoli, qatt il-wisa\' jew l-ispazji bejn it-tasti.</string>
     <string name="help_row_spacing">Iżżid jew tnaqqas l-ispazju bejn ir-ringieli tat-tasti. Xejn iżjed ma jinbidel.</string>
     <string name="help_side_offsets">Iċċaqlaq il-buttuni tal-ġenb ftit lejn ix-xellug jew il-lemin, eż. \'il bogħod minn tarf tond tal-iskrin, separatament għal vertikali u orizzontali.</string>
-    <string name="help_layout_keys">Agħżel mudell (QWERTZ, QWERTY, AZERTY, Dvorak…) jew irranġa l-ittri int: ittappja żewġ tasti jew kaxkar wieħed fuq l-ieħor biex tbiddilhom. Isfel hemm it-tqassim numeriku; 0–9, ABC u Enter jistgħu jiġu biss imċaqalqa.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Agħżel mudell (QWERTZ, QWERTY, AZERTY, Dvorak…) jew irranġa l-ittri int: ittappja żewġ tasti jew kaxkar wieħed fuq l-ieħor biex tbiddilhom. Isfel hemm it-tqassim numeriku u l-paġni tas-simboli li jiftaħ it-tast 1/2 tiegħu – hemmhekk tista\' żżid u tħassar paġni; 0–9, ABC, it-tast tal-paġna u Enter jistgħu jiġu biss imċaqalqa. F\'Klassiku-1 u Klassiku-2 l-ispazju huwa erba\' biċċiet (␣) li ħdejn xulxin jagħmlu tast wieħed.</string>
     <string name="help_layout_side">Il-buttuni fit-truf tal-iskrin. Ittappja wieħed biex tagħtih azzjoni (Shift, Backspace, Enter, spazju, karattru jew l-għażla tal-emoji), kaxkarhom biex tbiddel l-ordni.</string>
     <string name="help_layout_horizontal">Is-simboli bejn iż-żewġ nofsijiet tat-tastiera f\'orizzontali. Kull wieħed jista\' jinbidel jew jitħalla vojt.</string>
     <string name="help_layout_emoji">Fejn jidhru l-kategoriji tal-emoji, u l-ordni u n-naħa tal-buttuni tal-għeluq, tħassir u spazju.</string>
     <string name="help_saved_layouts">It-tqassimiet salvati tiegħek u l-backups magħmula mir-reset u l-importazzjoni. Preview, irrestawra t-tqassim u/jew il-kuluri, ibdel l-isem jew ħassar.</string>
     <string name="help_lp_alphabet">Iż-żamma ta\' ittra turi karattri żejda. Ittappja tast hawn biex iżżidlu ittri speċjali, simboli jew emoji.</string>
-    <string name="help_lp_numeric">L-istess għat-tasti tat-tqassim numeriku.</string>
+    <string name="help_lp_numeric">L-istess għat-tasti tat-tqassim numeriku u tal-paġni tas-simboli.</string>
     <string name="help_lp_my_binds">It-tasti kollha li għandhom karattri ta\' għafsa twila, f\'lista waħda. Ittappja wieħed biex tbiddlu.</string>
     <string name="help_lp_custom">Tpoġġi kwalunkwe test fuq l-għafsa twila ta\' tast, eż. l-indirizz tal-email tiegħek jew messaġġ sħiħ. Jiġi miktub eżatt kif inhu.</string>
     <string name="help_colors_space">Il-kulur tat-tasti tal-ispazju: il-kulur tat-tema, it-tnejn l-istess jew kull wieħed tiegħu.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Vibrazzjoni qasira ma\' kull għafsa ta\' tast.</string>
     <string name="help_suggestions">Sa tliet kelmiet fuq it-tasti; ittappja waħda biex tużaha. L-ebda korrezzjoni awtomatika, u xejn minn dak li tikteb ma jiġi salvat.</string>
     <string name="help_double_space_period">Żewġ spazji wara kelma jiktbu punt u spazju. Mhux fil-passwords, fl-indirizzi tal-email jew fil-links.</string>
-    <string name="help_number_row">Klassiku + numri biss: turi jew taħbi r-ringiela tan-numri fuq l-ittri.</string>
+    <string name="help_number_row">Klassiku-1 u Klassiku-2: turi jew taħbi r-ringiela tan-numri fuq l-ittri, għal kull wieħed separatament. Meta tkun mitfija, paġna tas-simboli b\'aktar ringieli mill-ittri tidher bħala żewġ paġni.</string>
     <string name="help_reset">Kuluri, tqassim jew it-tnejn lura għall-default. L-istat attwali l-ewwel jiġi salvat fit-Tqassimiet salvati; il-karattri ta\' għafsa twila u l-forma tat-tasti jibqgħu.</string>
     <string name="help_export">Issalva s-settings kollha f\'fajl, eż. biex tgħaddihom lil telefon ġdid. L-emoji riċenti mhumiex inklużi.</string>
     <string name="help_import">Ittella\' s-settings minn fajl esportat. Is-settings attwali tiegħek jinżammu bħala backup fit-Tqassimiet salvati.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Ħassar u rrestawra t-test</string>
     <string name="help_delete">Agħmel swipe lejn ix-xellug fuq it-tasti jew l-ispazju ta\' madwarhom biex tħassar, lejn il-lemin biex iġġib lura t-test. Iktar ma jkun twil is-swipe, iktar ikun mgħaġġel. Iż-żamma tal-Backspace tħassar ukoll.</string>
     <string name="help_q_special">Karattri speċjali</string>
-    <string name="help_special">Żomm tast, żerżaq għal karattru u erfa\' sebgħek.</string>
+    <string name="help_special">Żomm tast, żerżaq għal karattru u erfa\' sebgħek. Għal ittra kbira, agħmel swipe \'il fuq qabel ma żżomm, jew żerżaq fuq il-popup.</string>
+    <string name="help_q_symbols">Aktar simboli</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Fuq it-tastiera numerika, 1/2 jiftaħ il-paġna tas-simboli li jmiss (mill-aħħar terġa\' lura għall-ewwel); swajpja \'l fuq fuqu għal ta\' qabel. “Editja t-tqassim” iżid aktar paġni.</string>
     <string name="help_q_punctuation">Virgola u sinjal ta\' esklamazzjoni</string>
     <string name="help_punctuation">Agħmel swipe \'il fuq fuq . għal virgola u fuq ? għal sinjal ta\' esklamazzjoni.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Trijangolu</string>
     <string name="shape_circle">Ċirku</string>
     <string name="shape_cube">Kubu</string>
-    <string name="shape_classic">Klassiku</string>
-    <string name="shape_classic_numbers">Klassiku + numri</string>
+    <string name="shape_classic">Klassiku-2</string>
+    <string name="shape_classic_numbers">Klassiku-1</string>
     <string name="theme_light">Ċar</string>
     <string name="theme_dark">Skur</string>
     <string name="theme_transparent">Trasparenti</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">L-assoċjazzjonijiet tiegħi</string>
     <string name="lp_title_alphabet">Għafsa twila – ittri</string>
     <string name="lp_title_numeric">Għafsa twila – numri</string>
+    <string name="lp_title_symbols">Għafsa twila – paġna tas-simboli</string>
     <string name="lp_group_alphabet">Ittri</string>
     <string name="lp_group_numeric">Numri</string>
+    <string name="lp_group_symbols">Simboli</string>
+    <string name="lp_group_symbols_page">Simboli %1$s</string>
     <string name="lp_no_binds">Għad m\'hemm l-ebda assoċjazzjoni</string>
     <string name="lp_section_custom">Test personalizzat</string>
     <string name="lp_custom_choose_key">Ittappja ċavetta</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Tqassim tal-ittri</string>
     <string name="layout_section_numeric">Tqassim numeriku</string>
+    <string name="layout_section_symbols">Paġni tas-simboli</string>
+    <string name="symbols_page_add">Żid paġna</string>
+    <string name="symbols_page_delete">Ħassar il-paġna</string>
+    <string name="symbols_page_previous">Il-paġna ta\' qabel</string>
+    <string name="symbols_page_next">Il-paġna li jmiss</string>
+    <string name="symbols_page_delete_confirm">Tħassar il-paġna tas-simboli %1$s? Is-simboli tagħha jitilqu mit-tastiera.</string>
     <string name="layout_section_keys">Ittri u numri</string>
     <string name="layout_preset_label">Mudell:</string>
     <string name="layout_preset_custom">Tqassim tiegħek</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Backspace</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Numri</string>
+    <string name="a11y_more_symbols">Aktar simboli</string>
     <string name="a11y_letters">Ittri</string>
     <string name="a11y_space">Spazju</string>
     <string name="a11y_period">Punt</string>

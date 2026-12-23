@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Антара клавиатура</string>
     <string name="main_enable">Активиране</string>
     <string name="main_choose">Избор</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Жестове на клавиатурата</string>
     <string name="help_enable">Включва клавиатурата Антара в списъка с клавиатури на Android. Нужно е веднъж след инсталиране.</string>
     <string name="help_choose">Прави Антара клавиатурата, с която пишете. Можете да смените клавиатурата и от иконата на клавиатура в навигационната лента.</string>
-    <string name="help_key_shape">Клавиши шестоъгълници, триъгълници, кръгове или кубове. Прегледът отдолу показва избраната форма. Класическа и Класическа + цифри са клавиатура като на телефон с фиксирани 4 или 5 реда.</string>
+    <string name="help_key_shape">Клавиши шестоъгълници, триъгълници, кръгове или кубове. Прегледът отдолу показва избраната форма. Класическа-1 и Класическа-2 са клавиатури като на телефон; редът им с цифри може да се включва и изключва.</string>
     <string name="help_rows">3, 4 или 5 реда клавиши. Подредбите, страничните бутони и знаците при задържане следват броя редове.</string>
     <string name="help_key_height">Прави клавишите по-високи или по-ниски. Променя се само височината, никога ширината или разстоянията между клавишите.</string>
     <string name="help_row_spacing">Добавя или намалява разстоянието между редовете клавиши. Нищо друго не се променя.</string>
     <string name="help_side_offsets">Мести страничните бутони малко наляво или надясно, напр. по-далеч от заоблен ръб на екрана, отделно за вертикален и хоризонтален изглед.</string>
-    <string name="help_layout_keys">Изберете готова подредба (QWERTZ, QWERTY, AZERTY, Dvorak…) или подредете буквите сами: докоснете два клавиша или плъзнете един върху друг, за да ги размените. Отдолу е цифровата подредба; 0–9, ABC и Enter могат само да се местят.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Изберете готова подредба (QWERTZ, QWERTY, AZERTY, Dvorak…) или подредете буквите сами: докоснете два клавиша или плъзнете един върху друг, за да ги размените. Отдолу са цифровата подредба и страниците със знаци, които отваря нейният клавиш 1/2 – там страници се добавят и изтриват; 0–9, ABC, клавишът за страница и Enter могат само да се местят. При Класическа-1 и Класическа-2 интервалът е от четири части (␣), които една до друга образуват един клавиш.</string>
     <string name="help_layout_side">Бутоните по ръбовете на екрана. Докоснете бутон, за да му зададете действие (Shift, Backspace, Enter, интервал, знак или емоджи), плъзнете ги, за да смените реда.</string>
     <string name="help_layout_horizontal">Символите между двете половини на клавиатурата в хоризонтален изглед. Всеки може да се смени или да остане празен.</string>
     <string name="help_layout_emoji">Къде се показват категориите емоджи и редът и страната на бутоните за затваряне, изтриване и интервал.</string>
     <string name="help_saved_layouts">Запазените ви подредби и резервните копия от нулиране и импорт. Преглед, възстановяване на подредба и/или цветове, преименуване или изтриване.</string>
     <string name="help_lp_alphabet">Задържането на буква показва допълнителни знаци. Докоснете тук клавиш, за да му добавите специални букви, символи или емоджи.</string>
-    <string name="help_lp_numeric">Същото за клавишите на цифровата подредба.</string>
+    <string name="help_lp_numeric">Същото за клавишите на цифровата подредба и на страниците със знаци.</string>
     <string name="help_lp_my_binds">Всички клавиши със знаци при задържане в един списък. Докоснете клавиш, за да го промените.</string>
     <string name="help_lp_custom">Поставя произволен текст при задържане на клавиш, напр. имейл адреса ви или цяло съобщение. Въвежда се точно както е написан.</string>
     <string name="help_colors_space">Цветът на интервалите: цветът на темата, двата еднакви или всеки свой.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Кратка вибрация при всяко натискане на клавиш.</string>
     <string name="help_suggestions">До три думи над клавишите; докоснете дума, за да я използвате. Без автокорекция и нищо написано не се запазва.</string>
     <string name="help_double_space_period">Два интервала след дума въвеждат точка и интервал. Не в пароли, имейл адреси или връзки.</string>
-    <string name="help_number_row">Само Класическа + цифри: показва или скрива реда с цифри над буквите.</string>
+    <string name="help_number_row">Класическа-1 и Класическа-2: показва или скрива реда с цифри над буквите, поотделно за всяка. Когато е изключен, страница със знаци с повече редове от буквите се показва като две страници.</string>
     <string name="help_reset">Цветове, подредба или и двете по подразбиране. Текущото състояние първо се запазва в Запазени подредби; знаците при задържане и формата на клавишите остават.</string>
     <string name="help_export">Записва всички настройки във файл, напр. за пренос на нов телефон. Последните емоджи не са включени.</string>
     <string name="help_import">Зарежда настройки от експортиран файл. Текущите настройки остават като резервно копие в Запазени подредби.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Изтриване и възстановяване на текст</string>
     <string name="help_delete">Плъзнете наляво по клавишите или пространството около тях, за да изтриете, надясно, за да върнете текста. Колкото по-дълго плъзгате, толкова по-бързо. Задържането на клавиша за изтриване също трие.</string>
     <string name="help_q_special">Специални знаци</string>
-    <string name="help_special">Задръжте клавиш, плъзнете до знак и вдигнете пръста.</string>
+    <string name="help_special">Задръжте клавиш, плъзнете до знак и вдигнете пръста. За главна буква плъзнете нагоре, преди да задържите, или плъзнете над изскачащия прозорец.</string>
+    <string name="help_q_symbols">Още знаци</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">На цифровата клавиатура 1/2 отваря следващата страница със знаци (от последната – отново първата); плъзнете нагоре по него за предишната. Още страници се добавят в „Редактиране на подредбата“.</string>
     <string name="help_q_punctuation">Запетая и удивителен знак</string>
     <string name="help_punctuation">Плъзнете нагоре по . за запетая и по ? за удивителен знак.</string>
     <string name="help_q_emoji">Емоджи</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Триъгълник</string>
     <string name="shape_circle">Кръг</string>
     <string name="shape_cube">Куб</string>
-    <string name="shape_classic">Класическа</string>
-    <string name="shape_classic_numbers">Класическа + цифри</string>
+    <string name="shape_classic">Класическа-2</string>
+    <string name="shape_classic_numbers">Класическа-1</string>
     <string name="theme_light">Светла</string>
     <string name="theme_dark">Тъмна</string>
     <string name="theme_transparent">Прозрачна</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Моите връзки</string>
     <string name="lp_title_alphabet">Дълго натискане – букви</string>
     <string name="lp_title_numeric">Дълго натискане – цифри</string>
+    <string name="lp_title_symbols">Дълго натискане – страница със знаци</string>
     <string name="lp_group_alphabet">Букви</string>
     <string name="lp_group_numeric">Цифри</string>
+    <string name="lp_group_symbols">Знаци</string>
+    <string name="lp_group_symbols_page">Знаци %1$s</string>
     <string name="lp_no_binds">Все още няма връзки</string>
     <string name="lp_section_custom">Собствен текст</string>
     <string name="lp_custom_choose_key">Докоснете клавиш</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">Р%1$d</string>
     <string name="layout_section_alphabet">Подредба на буквите</string>
     <string name="layout_section_numeric">Цифрова подредба</string>
+    <string name="layout_section_symbols">Страници със знаци</string>
+    <string name="symbols_page_add">Добави страница</string>
+    <string name="symbols_page_delete">Изтрий страница</string>
+    <string name="symbols_page_previous">Предишна страница</string>
+    <string name="symbols_page_next">Следваща страница</string>
+    <string name="symbols_page_delete_confirm">Да се изтрие ли страницата със знаци %1$s? Знаците ѝ изчезват от клавиатурата.</string>
     <string name="layout_section_keys">Букви и цифри</string>
     <string name="layout_preset_label">Шаблон:</string>
     <string name="layout_preset_custom">Собствена подредба</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Изтриване</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Цифри</string>
+    <string name="a11y_more_symbols">Още знаци</string>
     <string name="a11y_letters">Букви</string>
     <string name="a11y_space">Интервал</string>
     <string name="a11y_period">Точка</string>

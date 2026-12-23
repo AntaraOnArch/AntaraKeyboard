@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara Tastatur</string>
     <string name="main_enable">Aktivieren</string>
     <string name="main_choose">Auswählen</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gesten auf der Tastatur</string>
     <string name="help_enable">Schaltet die Antara-Tastatur in der Tastaturliste von Android ein. Einmal nach der Installation nötig.</string>
     <string name="help_choose">Macht Antara zur Tastatur, mit der du tippst. Du kannst die Tastatur auch über das Tastatursymbol in der Navigationsleiste wechseln.</string>
-    <string name="help_key_shape">Sechseck-, Dreieck-, Kreis- oder Würfeltasten. Die Vorschau darunter zeigt die gewählte Form. Klassisch und Klassisch + Zahlen sind eine Handy-Tastatur mit festen 4 oder 5 Reihen.</string>
+    <string name="help_key_shape">Sechseck-, Dreieck-, Kreis- oder Würfeltasten. Die Vorschau darunter zeigt die gewählte Form. Klassisch-1 und Klassisch-2 sind Handy-Tastaturen; ihre Zahlenreihe lässt sich ein- und ausschalten.</string>
     <string name="help_rows">3, 4 oder 5 Tastenreihen. Layouts, Seitentasten und Langdruck-Zeichen richten sich nach der Reihenzahl.</string>
     <string name="help_key_height">Macht die Tasten höher oder niedriger. Nur die Höhe ändert sich, nie die Breite oder die Abstände zwischen den Tasten.</string>
     <string name="help_row_spacing">Vergrößert oder verkleinert den Abstand zwischen den Tastenreihen. Sonst ändert sich nichts.</string>
     <string name="help_side_offsets">Verschiebt die Seitentasten etwas nach links oder rechts, z. B. weg von einem abgerundeten Displayrand, getrennt für Hoch- und Querformat.</string>
-    <string name="help_layout_keys">Wähle eine Vorlage (QWERTZ, QWERTY, AZERTY, Dvorak…) oder ordne die Buchstaben selbst an: Tippe auf zwei Tasten oder ziehe eine auf die andere, um sie zu tauschen. Darunter ist das Zahlenlayout; 0–9, ABC und Enter lassen sich nur verschieben.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Wähle eine Vorlage (QWERTZ, QWERTY, AZERTY, Dvorak…) oder ordne die Buchstaben selbst an: Tippe auf zwei Tasten oder ziehe eine auf die andere, um sie zu tauschen. Darunter sind das Zahlenlayout und die Symbolseiten, die seine Taste 1/2 öffnet – dort lassen sich Seiten hinzufügen und löschen; 0–9, ABC, die Seitentaste und Enter lassen sich nur verschieben. Bei Klassisch-1 und Klassisch-2 besteht die Leertaste aus vier Teilen (␣), die nebeneinander eine Taste bilden.</string>
     <string name="help_layout_side">Die Tasten am Bildschirmrand. Tippe auf eine, um ihr eine Aktion zu geben (Shift, Rücktaste, Enter, Leertaste, ein Zeichen oder die Emoji-Auswahl), ziehe sie, um die Reihenfolge zu ändern.</string>
     <string name="help_layout_horizontal">Die Symbole zwischen den beiden Tastaturhälften im Querformat. Jedes kann geändert oder leer gelassen werden.</string>
     <string name="help_layout_emoji">Wo die Emoji-Kategorien angezeigt werden, und Reihenfolge und Seite der Tasten zum Schließen, Löschen und für Leerzeichen.</string>
     <string name="help_saved_layouts">Deine gespeicherten Layouts und die Sicherungen von Zurücksetzen und Import. Vorschau, Layout und/oder Farben wiederherstellen, umbenennen oder löschen.</string>
     <string name="help_lp_alphabet">Gedrückthalten eines Buchstabens zeigt weitere Zeichen. Tippe hier auf eine Taste, um ihr Sonderbuchstaben, Symbole oder Emojis hinzuzufügen.</string>
-    <string name="help_lp_numeric">Dasselbe für die Tasten des Zahlenlayouts.</string>
+    <string name="help_lp_numeric">Dasselbe für die Tasten des Zahlenlayouts und der Symbolseiten.</string>
     <string name="help_lp_my_binds">Alle Tasten mit Langdruck-Zeichen in einer Liste. Tippe auf eine, um sie zu ändern.</string>
     <string name="help_lp_custom">Legt beliebigen Text auf den Langdruck einer Taste, z. B. deine E-Mail-Adresse oder eine ganze Nachricht. Er wird genau so eingegeben, wie er geschrieben ist.</string>
     <string name="help_colors_space">Die Farbe der Leertasten: Themenfarbe, beide gleich oder jede eine eigene.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Eine kurze Vibration bei jedem Tastendruck.</string>
     <string name="help_suggestions">Bis zu drei Wörter über den Tasten; tippe auf eines, um es zu übernehmen. Keine Autokorrektur, und nichts, was du tippst, wird gespeichert.</string>
     <string name="help_double_space_period">Zwei Leerzeichen nach einem Wort ergeben Punkt und Leerzeichen. Nicht in Passwörtern, E-Mail-Adressen oder Links.</string>
-    <string name="help_number_row">Nur Klassisch + Zahlen: zeigt oder verbirgt die Zahlenreihe über den Buchstaben.</string>
+    <string name="help_number_row">Klassisch-1 und Klassisch-2: zeigt oder verbirgt die Zahlenreihe über den Buchstaben, für jede getrennt. Ist sie aus, wird eine Symbolseite mit mehr Reihen als die Buchstaben als zwei Seiten gezeigt.</string>
     <string name="help_reset">Farben, Layout oder beides auf Standard. Der aktuelle Stand wird vorher in Gespeicherte Layouts gesichert; Langdruck-Zeichen und Tastenform bleiben.</string>
     <string name="help_export">Speichert alle Einstellungen in einer Datei, z. B. für ein neues Handy. Zuletzt verwendete Emojis sind nicht enthalten.</string>
     <string name="help_import">Lädt Einstellungen aus einer exportierten Datei. Deine aktuellen Einstellungen bleiben als Sicherung in Gespeicherte Layouts.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Text löschen und wiederherstellen</string>
     <string name="help_delete">Wische auf den Tasten oder dem Raum dazwischen nach links zum Löschen, nach rechts holst du den Text zurück. Je länger die Wischbewegung, desto schneller. Auch Gedrückthalten der Rücktaste löscht.</string>
     <string name="help_q_special">Sonderzeichen</string>
-    <string name="help_special">Halte eine Taste, gleite zu einem Zeichen und hebe den Finger.</string>
+    <string name="help_special">Halte eine Taste, gleite zu einem Zeichen und hebe den Finger. Für einen Großbuchstaben vor dem Halten nach oben wischen oder über das Popup gleiten.</string>
+    <string name="help_q_symbols">Weitere Symbole</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Auf der Zahlentastatur öffnet 1/2 die nächste Symbolseite (von der letzten wieder die erste); nach oben wischen darauf zeigt die vorige. Weitere Seiten fügt „Layout bearbeiten“ hinzu.</string>
     <string name="help_q_punctuation">Komma und Ausrufezeichen</string>
     <string name="help_punctuation">Wische auf . nach oben für ein Komma und auf ? für ein Ausrufezeichen.</string>
     <string name="help_q_emoji">Emojis</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Dreieck</string>
     <string name="shape_circle">Kreis</string>
     <string name="shape_cube">Würfel</string>
-    <string name="shape_classic">Klassisch</string>
-    <string name="shape_classic_numbers">Klassisch + Zahlen</string>
+    <string name="shape_classic">Klassisch-2</string>
+    <string name="shape_classic_numbers">Klassisch-1</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_transparent">Transparent</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Meine Belegungen</string>
     <string name="lp_title_alphabet">Langes Drücken – Buchstaben</string>
     <string name="lp_title_numeric">Langes Drücken – Zahlen</string>
+    <string name="lp_title_symbols">Langes Drücken – Symbolseite</string>
     <string name="lp_group_alphabet">Buchstaben</string>
     <string name="lp_group_numeric">Zahlen</string>
+    <string name="lp_group_symbols">Symbole</string>
+    <string name="lp_group_symbols_page">Symbole %1$s</string>
     <string name="lp_no_binds">Noch keine Belegungen</string>
     <string name="lp_section_custom">Eigener Text</string>
     <string name="lp_custom_choose_key">Tippe auf eine Taste</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Buchstabenlayout</string>
     <string name="layout_section_numeric">Zahlenlayout</string>
+    <string name="layout_section_symbols">Symbolseiten</string>
+    <string name="symbols_page_add">Seite hinzufügen</string>
+    <string name="symbols_page_delete">Seite löschen</string>
+    <string name="symbols_page_previous">Vorige Seite</string>
+    <string name="symbols_page_next">Nächste Seite</string>
+    <string name="symbols_page_delete_confirm">Symbolseite %1$s löschen? Ihre Symbole verschwinden von der Tastatur.</string>
     <string name="layout_section_keys">Buchstaben und Zahlen</string>
     <string name="layout_preset_label">Vorlage:</string>
     <string name="layout_preset_custom">Eigenes Layout</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Rücktaste</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Zahlen</string>
+    <string name="a11y_more_symbols">Weitere Symbole</string>
     <string name="a11y_letters">Buchstaben</string>
     <string name="a11y_space">Leertaste</string>
     <string name="a11y_period">Punkt</string>

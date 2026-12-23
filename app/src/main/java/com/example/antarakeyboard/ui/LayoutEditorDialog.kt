@@ -9,8 +9,6 @@ import android.view.DragEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -25,12 +23,15 @@ import com.example.antarakeyboard.data.EmojiPickerStorage
 import com.example.antarakeyboard.data.GlobalLongPressStorage
 import com.example.antarakeyboard.data.KeyboardPrefs
 import com.example.antarakeyboard.data.LayoutPresets
+import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyboardConfig
 
 /**
- * Set layout popup: Keys (letters and numbers on one page) / Side buttons / Horizontal / Emoji
- * pages. Every page autosaves; the activity keeps the "<Section> saved" toast state behind [Host].
+ * Set layout popup: Keys (letters, numbers and the further symbols pages on one page) / Side
+ * buttons / Horizontal / Emoji pages. Every page autosaves; the activity keeps the
+ * "<Section> saved" toast state behind [Host].
  */
 class LayoutEditorDialog(private val activity: Activity, private val host: Host) {
 
@@ -49,7 +50,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
 
     // Text built from data (names, key labels, color values), not from UI strings
     @SuppressLint("SetTextI18n")
-    fun show(initialSection: Int = SECTION_KEYS) {
+    fun show(initialSection: Int = SECTION_KEYS): OpenPopup {
         val dialog = Dialog(activity)
         dialog.setContentView(R.layout.dialog_layout_editor)
 
@@ -70,10 +71,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 else -> true
             }
         }
-        val sectionAdapter = ArrayAdapter(activity, android.R.layout.simple_spinner_item, sections.map { sectionOptions[it] }).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
-        spinnerSection.adapter = sectionAdapter
+        spinnerSection.adapter = activity.mainSpinnerAdapter(sections.map { sectionOptions[it] })
 
         // Pages
         val pageLayout = dialog.findViewById<ScrollView>(R.id.pageLayout)
@@ -85,6 +83,8 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         // Containers
         val layoutEditorContainer = dialog.findViewById<FrameLayout>(R.id.layoutEditorContainer)
         val numericEditorContainer = dialog.findViewById<FrameLayout>(R.id.numericEditorContainer)
+        val symbolsEditorContainer = dialog.findViewById<FrameLayout>(R.id.symbolsEditorContainer)
+        val symbolPagesBarContainer = dialog.findViewById<FrameLayout>(R.id.symbolPagesBarContainer)
         val horizontalEditorContainer = dialog.findViewById<FrameLayout>(R.id.horizontalEditorContainer)
 
         var currentPage = 0
@@ -101,10 +101,26 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 KeyboardPrefs.saveAlphabetLayoutWithGlobalBinds(activity, rowCount, updated)
                 markDirty()
             },
-            showHeader = false
+            showHeader = false,
+            slots = KeyboardPrefs.defaultAlphabetLayoutForRowCount(rowCount)
         )
 
-        val numericLocked = setOf("⇧", "⌫", "↵", "ABC", "abc", " ", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9")
+        // The symbol a picked empty slot gets brings its own binds (shared by all row counts);
+        // otherwise the save would store it as "no binds" and wipe them
+        fun fillSlot(key: KeyConfig, picked: String) {
+            key.label = picked
+            key.longPressBindings.remove("__USER_EMPTY__")
+            key.longPressBindings.addAll(
+                GlobalLongPressStorage.loadNumericBinds(activity).getOrElse(picked) { emptyList() }
+            )
+        }
+
+        // Further symbols pages (2/N …): one is shown at a time, browsed with the pages bar
+        val symbolPages = KeyboardPrefs.loadSymbolPagesWithGlobalBinds(activity, rowCount).toMutableList()
+        fun pageCount() = symbolPages.size + 1
+
+        // Protected keys can only be moved (the page switch too)
+        val numericLocked = NumericPages.PROTECTED_NUMERIC + setOf("⇧", "⌫", " ")
         lateinit var numericBinder: LayoutEditorBinder
         numericBinder = LayoutEditorBinder(
             context = activity,
@@ -116,20 +132,76 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             lockedLabels = numericLocked,
             onEmptyKeyClick = { key ->
                 showSpecialCharPicker { picked ->
-                    key.label = picked
-                    key.longPressBindings.remove("__USER_EMPTY__")
-                    // The symbol brings its own binds (shared by all row counts); otherwise the
-                    // save would store it as "no binds" and wipe them
-                    key.longPressBindings.addAll(
-                        GlobalLongPressStorage.loadNumericBinds(activity).getOrElse(picked) { emptyList() }
-                    )
+                    fillSlot(key, picked)
                     numericBinder.bindInto(numericEditorContainer)
                     numericBinder.saveExternally()
                 }
             },
             allowClearKeys = true,
-            showHeader = false
+            showHeader = false,
+            slots = KeyboardPrefs.defaultNumericLayoutForRowCount(rowCount),
+            pageKeyText = NumericPages.pageLabel(0, pageCount())
         )
+
+        // Same rules as the numeric layout, their binds are the numeric ones
+        lateinit var pagesBar: SymbolPagesBar
+        var symbolsBinder: LayoutEditorBinder? = null
+        fun showSymbolPage(index: Int) {
+            val pageIndex = index.coerceIn(0, symbolPages.lastIndex)
+            symbolsBinder?.stopAllAnims()
+            lateinit var binder: LayoutEditorBinder
+            binder = LayoutEditorBinder(
+                context = activity,
+                initial = symbolPages[pageIndex],
+                onSaved = { updated: KeyboardConfig ->
+                    symbolPages[pageIndex] = updated
+                    KeyboardPrefs.saveSymbolPageWithGlobalBinds(activity, rowCount, pageIndex, updated)
+                    markDirty()
+                },
+                lockedLabels = NumericPages.PROTECTED_SYMBOLS + setOf("⇧", "⌫", " "),
+                onEmptyKeyClick = { key ->
+                    showSpecialCharPicker { picked ->
+                        fillSlot(key, picked)
+                        binder.bindInto(symbolsEditorContainer)
+                        binder.saveExternally()
+                    }
+                },
+                allowClearKeys = true,
+                showHeader = false,
+                slots = KeyboardPrefs.defaultSymbolsLayoutForRowCount(rowCount),
+                pageKeyText = NumericPages.pageLabel(pageIndex + 1, pageCount())
+            )
+            binder.bindInto(symbolsEditorContainer)
+            symbolsBinder = binder
+            numericBinder.pageKeyText = NumericPages.pageLabel(0, pageCount())
+            pagesBar.update(pageIndex, symbolPages.size)
+        }
+
+        pagesBar = SymbolPagesBar(
+            activity,
+            onShow = { showSymbolPage(it) },
+            onAdd = {
+                KeyboardPrefs.addSymbolPage(activity, rowCount, SpecialChars.SYMBOL_POOL)?.let { added ->
+                    symbolPages.clear()
+                    symbolPages.addAll(KeyboardPrefs.loadSymbolPagesWithGlobalBinds(activity, rowCount))
+                    markDirty()
+                    showSymbolPage(added)
+                }
+            },
+            onDelete = { index ->
+                AlertDialog.Builder(activity)
+                    .setMessage(activity.getString(R.string.symbols_page_delete_confirm, NumericPages.pageLabel(index + 1, pageCount())))
+                    .setPositiveButton(R.string.action_delete) { _, _ ->
+                        KeyboardPrefs.removeSymbolPage(activity, rowCount, index)
+                        symbolPages.removeAt(index)
+                        markDirty()
+                        showSymbolPage(index)
+                    }
+                    .setNegativeButton(R.string.action_cancel, null)
+                    .show()
+            }
+        )
+        symbolPagesBarContainer.addView(pagesBar.view)
 
         lateinit var horizontalBinder: LayoutEditorBinder
         horizontalBinder = LayoutEditorBinder(
@@ -155,6 +227,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         layoutBinder.bindInto(layoutEditorContainer)
         setupLayoutPresets(dialog, rowCount, layoutBinder)
         numericBinder.bindInto(numericEditorContainer)
+        showSymbolPage(0)
         horizontalBinder.bindInto(horizontalEditorContainer)
 
         SideButtonsPage(activity).setup(pageSideButtons) { markDirty() }
@@ -175,11 +248,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             }
             emojiPickerContainer.addView(tabsLabel)
 
-            val tabsSpinner = Spinner(activity)
+            val tabsSpinner = activity.mainSpinner(emojiPickerContainer)
             val tabsOptions = EmojiPickerStorage.TabsPosition.entries.map { activity.getString(it.labelRes) }
-            tabsSpinner.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_item, tabsOptions).apply {
-                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            }
+            tabsSpinner.adapter = activity.mainSpinnerAdapter(tabsOptions)
             tabsSpinner.setSelection(EmojiPickerStorage.TabsPosition.entries.indexOf(emojiTabsPosition))
             tabsSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -203,11 +274,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             }
             emojiPickerContainer.addView(sideLabel)
 
-            val sideSpinner = Spinner(activity)
+            val sideSpinner = activity.mainSpinner(emojiPickerContainer)
             val sideOptions = EmojiPickerStorage.ButtonsSide.entries.map { activity.getString(it.labelRes) }
-            sideSpinner.adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_item, sideOptions).apply {
-                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            }
+            sideSpinner.adapter = activity.mainSpinnerAdapter(sideOptions)
             sideSpinner.setSelection(EmojiPickerStorage.ButtonsSide.entries.indexOf(emojiButtonsSide))
             sideSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -240,9 +309,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 orderContainer.removeAllViews()
 
                 emojiButtonOrder.forEachIndexed { index, action ->
-                    val btn = Button(activity).apply {
-                        text = "${index + 1}. ${EmojiPickerStorage.getButtonLabel(action)} ${activity.getString(EmojiPickerStorage.getButtonDisplayName(action))}"
-                        isAllCaps = false
+                    val btn = activity.mainButton(
+                        "${index + 1}. ${EmojiPickerStorage.getButtonLabel(action)} ${activity.getString(EmojiPickerStorage.getButtonDisplayName(action))}"
+                    ).apply {
                         tag = index
 
                         setOnLongClickListener { v ->
@@ -336,11 +405,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         }
 
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.94f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity)
         showPage(firstSection)
+        return OpenPopup(dialog) { currentPage }
     }
 
     /**
@@ -352,9 +419,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         val spinner = dialog.findViewById<Spinner>(R.id.spinnerLayoutPreset)
         val defaultLayout = KeyboardPrefs.defaultAlphabetLayoutForRowCount(rowCount)
         val options = listOf(activity.getString(R.string.layout_preset_custom)) + LayoutPresets.ALL.map { it.name }
-        spinner.adapter = ArrayAdapter(activity, R.layout.main_spinner_item, options).apply {
-            setDropDownViewResource(R.layout.main_spinner_dropdown_item)
-        }
+        spinner.adapter = activity.mainSpinnerAdapter(options)
 
         fun detectedPosition(): Int =
             LayoutPresets.detect(binder.currentLayout(), defaultLayout)?.let { LayoutPresets.ALL.indexOf(it) + 1 } ?: 0

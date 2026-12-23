@@ -25,7 +25,7 @@ class ShapePreviewView @JvmOverloads constructor(
             invalidate()
         }
 
-    /** Classic + numbers: whether the preview shows the number row. */
+    /** Classic shapes: whether the preview shows the number row. */
     var numberRow: Boolean = true
         set(value) {
             field = value
@@ -55,8 +55,7 @@ class ShapePreviewView @JvmOverloads constructor(
 
     /** A small classic keyboard: its default rows with the real key widths. */
     private fun drawClassic(c: Canvas, shape: KeyShape) {
-        val layout = ClassicLayouts.defaultAlphabet(ClassicLayouts.layoutId(shape, 0))
-        if (shape == KeyShape.CLASSIC_NUMBERS && !numberRow) layout.rows.removeAt(0)
+        val layout = ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow)
         val w = width.toFloat()
         val unit = w / ClassicLayouts.ROW_UNITS
         val rowH = unit * 1.3f
@@ -67,7 +66,7 @@ class ShapePreviewView @JvmOverloads constructor(
             val labels = row.keys.map { it.label }
             val widths = ClassicLayouts.keyWidths(shape, labels)
             var left = (w - widths.sum() * unit) / 2f
-            widths.forEach { units ->
+            ClassicLayouts.mergedKeys(labels, widths).forEach { (_, units) ->
                 rect.set(left + gap, top + gap, left + units * unit - gap, top + rowH - gap)
                 c.drawRoundRect(rect, unit * 0.15f, unit * 0.15f, paint)
                 left += units * unit

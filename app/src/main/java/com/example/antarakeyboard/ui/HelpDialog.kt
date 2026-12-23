@@ -12,7 +12,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -46,10 +45,12 @@ object HelpDialog {
     /** Space above the popup (below the status bar) and below it (above the navigation bar). */
     private const val TOP_GAP_DP = 16
     private const val BOTTOM_GAP_DP = 72
+    /** Landscape is short: the card may reach closer to the bottom. */
+    private const val BOTTOM_GAP_LANDSCAPE_DP = 24
     /** Blur of the screen behind the popup (Android 12+, where the device supports it). */
     private const val BLUR_DP = 12
 
-    fun show(activity: Activity, groups: List<Group>, footer: Footer? = null) {
+    fun show(activity: Activity, groups: List<Group>, footer: Footer? = null): Dialog {
         val dialog = Dialog(activity)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val pad = 16.dp(activity)
@@ -95,11 +96,7 @@ object HelpDialog {
             group.entries.forEach { root.addView(entryView(activity, dialog, it)) }
         }
         footer?.let { footer ->
-            root.addView(Button(activity).apply {
-                text = footer.title
-                isAllCaps = false
-                setTextColor(ContextCompat.getColor(activity, R.color.main_button_text))
-                background = ContextCompat.getDrawable(activity, R.drawable.main_button_rounded)
+            root.addView(activity.mainButton(footer.title).apply {
                 setOnClickListener {
                     dialog.dismiss()
                     footer.action()
@@ -130,16 +127,24 @@ object HelpDialog {
             setBackgroundColor(ContextCompat.getColor(activity, R.color.help_scrim))
             setOnClickListener { dialog.cancel() }
             addView(card, FrameLayout.LayoutParams(
-                (activity.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt(),
+                activity.popupWidthPx(WIDTH_FRACTION),
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.CENTER_HORIZONTAL
             ))
-            // The window covers the system bars too: keep the card clear of them
-            ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // The window covers the system bars and the cutout too: keep the card clear of them
+            // and as wide as every popup is between them
+            ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
+                val bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
+                val usable = (v.width.takeIf { it > 0 } ?: activity.window.decorView.width) - bars.left - bars.right
                 (card.layoutParams as FrameLayout.LayoutParams).apply {
+                    if (usable > 0) width = (usable * WIDTH_FRACTION).toInt()
+                    leftMargin = bars.left
+                    rightMargin = bars.right
                     topMargin = bars.top + TOP_GAP_DP.dp(activity)
-                    bottomMargin = bars.bottom + BOTTOM_GAP_DP.dp(activity)
+                    val landscape = v.width > v.height
+                    bottomMargin = bars.bottom + (if (landscape) BOTTOM_GAP_LANDSCAPE_DP else BOTTOM_GAP_DP).dp(activity)
                 }
                 card.requestLayout()
                 WindowInsetsCompat.CONSUMED
@@ -151,13 +156,22 @@ object HelpDialog {
             WindowCompat.setDecorFitsSystemWindows(this, false)
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                attributes = attributes.apply { blurBehindRadius = BLUR_DP.dp(activity) }
+            attributes = attributes.apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) blurBehindRadius = BLUR_DP.dp(activity)
+                // The scrim covers the whole screen, cutout and navigation bar included (the
+                // card itself keeps clear of them through the insets above)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    fitInsetsTypes = 0
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
         }
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        return dialog
     }
 
     /** One accordion entry: question row with a chevron; the answer (and its link) under it, hidden at first. */
@@ -180,11 +194,7 @@ object HelpDialog {
             })
         }
         entry.action?.let { action ->
-            answer.addView(Button(activity).apply {
-                setText(R.string.help_go)
-                isAllCaps = false
-                setTextColor(textColor)
-                background = ContextCompat.getDrawable(activity, R.drawable.main_button_rounded)
+            answer.addView(activity.mainButton(activity.getString(R.string.help_go)).apply {
                 minHeight = 40.dp(activity)
                 minimumHeight = 40.dp(activity)
                 setPadding(20.dp(activity), 0, 20.dp(activity), 0)

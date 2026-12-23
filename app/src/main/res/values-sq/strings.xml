@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Tastiera Antara</string>
     <string name="main_enable">Aktivizo</string>
     <string name="main_choose">Zgjidh</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gjeste në tastierë</string>
     <string name="help_enable">Aktivizon Tastierën Antara në listën e tastierave të Android. Nevojitet një herë pas instalimit.</string>
     <string name="help_choose">E bën Antarën tastierën me të cilën shkruan. Tastierën mund ta ndërrosh edhe nga ikona e tastierës në shiritin e navigimit.</string>
-    <string name="help_key_shape">Taste gjashtëkëndore, trekëndore, të rrumbullakëta ose kub. Pamja paraprake më poshtë tregon formën e zgjedhur. Klasike dhe Klasike + numra janë tastierë si në telefon me 4 ose 5 rreshta të fiksuar.</string>
+    <string name="help_key_shape">Taste gjashtëkëndore, trekëndore, të rrumbullakëta ose kub. Pamja paraprake më poshtë tregon formën e zgjedhur. Klasike-1 dhe Klasike-2 janë tastiera si në telefon; rreshti i tyre i numrave mund të aktivizohet ose çaktivizohet.</string>
     <string name="help_rows">3, 4 ose 5 rreshta tastesh. Paraqitjet, butonat anësorë dhe karakteret me shtypje të gjatë ndjekin numrin e rreshtave.</string>
     <string name="help_key_height">I bën tastet më të larta ose më të ulëta. Ndryshon vetëm lartësia, kurrë gjerësia apo hapësirat mes tasteve.</string>
     <string name="help_row_spacing">Shton ose heq hapësirë mes rreshtave të tasteve. Asgjë tjetër nuk ndryshon.</string>
     <string name="help_side_offsets">I zhvendos pak butonat anësorë majtas ose djathtas, p.sh. larg një skaji të rrumbullakët të ekranit, veçmas për vertikal dhe horizontal.</string>
-    <string name="help_layout_keys">Zgjidh një model (QWERTZ, QWERTY, AZERTY, Dvorak…) ose rendit vetë shkronjat: prek dy taste ose tërhiq njërën mbi tjetrën për t\'i ndërruar. Më poshtë është paraqitja numerike; 0–9, ABC dhe Enter mund vetëm të zhvendosen.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Zgjidh një model (QWERTZ, QWERTY, AZERTY, Dvorak…) ose rendit vetë shkronjat: prek dy taste ose tërhiq njërën mbi tjetrën për t\'i ndërruar. Më poshtë janë paraqitja numerike dhe faqet e simboleve që hap tasti i saj 1/2 – aty shtohen dhe fshihen faqe; 0–9, ABC, tasti i faqes dhe Enter mund vetëm të zhvendosen. Te Klasike-1 dhe Klasike-2 hapësira ka katër copa (␣) që, pranë njëra-tjetrës, formojnë një tast.</string>
     <string name="help_layout_side">Butonat në skajet e ekranit. Prek një për t\'i dhënë një veprim (Shift, Backspace, Enter, hapësirë, një karakter ose zgjedhësin e emoji), tërhiqi për të ndryshuar rendin.</string>
     <string name="help_layout_horizontal">Simbolet mes dy gjysmave të tastierës në horizontal. Secili mund të ndryshohet ose të lihet bosh.</string>
     <string name="help_layout_emoji">Ku shfaqen kategoritë e emoji, si dhe rendi dhe ana e butonave të mbylljes, fshirjes dhe hapësirës.</string>
     <string name="help_saved_layouts">Paraqitjet e tua të ruajtura dhe kopjet rezervë nga rivendosja dhe importi. Shiko paraprakisht, rikthe paraqitjen dhe/ose ngjyrat, riemërto ose fshi.</string>
     <string name="help_lp_alphabet">Mbajtja e një shkronje tregon karaktere shtesë. Prek këtu një tast për t\'i shtuar shkronja të veçanta, simbole ose emoji.</string>
-    <string name="help_lp_numeric">E njëjta për tastet e paraqitjes numerike.</string>
+    <string name="help_lp_numeric">E njëjta për tastet e paraqitjes numerike dhe të faqeve të simboleve.</string>
     <string name="help_lp_my_binds">Të gjitha tastet me karaktere me shtypje të gjatë, në një listë. Prek një për ta ndryshuar.</string>
     <string name="help_lp_custom">Vendos çdo tekst në shtypjen e gjatë të një tasti, p.sh. adresën tënde të emailit ose një mesazh të tërë. Shkruhet saktësisht siç është.</string>
     <string name="help_colors_space">Ngjyra e tasteve të hapësirës: ngjyra e temës, të dyja njësoj ose secila e vetja.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Një dridhje e shkurtër në çdo shtypje tasti.</string>
     <string name="help_suggestions">Deri në tri fjalë mbi tastet; prek njërën për ta përdorur. Pa korrigjim automatik, dhe asgjë që shkruan nuk ruhet.</string>
     <string name="help_double_space_period">Dy hapësira pas një fjale shkruajnë pikë dhe hapësirë. Jo në fjalëkalime, adresa email ose lidhje.</string>
-    <string name="help_number_row">Vetëm Klasike + numra: shfaq ose fsheh rreshtin e numrave mbi shkronjat.</string>
+    <string name="help_number_row">Klasike-1 dhe Klasike-2: shfaq ose fsheh rreshtin e numrave mbi shkronjat, veçmas për secilën. Kur është i çaktivizuar, një faqe simbolesh me më shumë rreshta se shkronjat shfaqet si dy faqe.</string>
     <string name="help_reset">Ngjyrat, paraqitja ose të dyja te parazgjedhjet. Gjendja aktuale ruhet fillimisht te Paraqitjet e ruajtura; karakteret me shtypje të gjatë dhe forma e tasteve mbeten.</string>
     <string name="help_export">Ruan të gjitha cilësimet në një skedar, p.sh. për t\'i kaluar në një telefon të ri. Emoji-t e fundit nuk përfshihen.</string>
     <string name="help_import">Ngarkon cilësimet nga një skedar i eksportuar. Cilësimet aktuale mbahen si kopje rezervë te Paraqitjet e ruajtura.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Fshirja dhe rikthimi i tekstit</string>
     <string name="help_delete">Rrëshqit majtas mbi tastet ose hapësirën rreth tyre për të fshirë, djathtas për ta rikthyer tekstin. Sa më e gjatë rrëshqitja, aq më shpejt. Edhe mbajtja e Backspace fshin.</string>
     <string name="help_q_special">Karaktere të veçanta</string>
-    <string name="help_special">Mbaj një tast, rrëshqit te një karakter dhe ngri gishtin.</string>
+    <string name="help_special">Mbaj një tast, rrëshqit te një karakter dhe ngri gishtin. Për shkronjë të madhe, rrëshqit lart para se ta mbash, ose rrëshqit mbi dritaren që shfaqet.</string>
+    <string name="help_q_symbols">Më shumë simbole</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Në tastierën numerike, 1/2 hap faqen tjetër të simboleve (nga e fundit sërish të parën); rrëshqit lart mbi të për të mëparshmen. „Modifiko paraqitjen” shton më shumë faqe.</string>
     <string name="help_q_punctuation">Presje dhe pikëçuditëse</string>
     <string name="help_punctuation">Rrëshqit lart mbi . për presje dhe mbi ? për pikëçuditëse.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Trekëndësh</string>
     <string name="shape_circle">Rreth</string>
     <string name="shape_cube">Kub</string>
-    <string name="shape_classic">Klasike</string>
-    <string name="shape_classic_numbers">Klasike + numra</string>
+    <string name="shape_classic">Klasike-2</string>
+    <string name="shape_classic_numbers">Klasike-1</string>
     <string name="theme_light">E çelur</string>
     <string name="theme_dark">E errët</string>
     <string name="theme_transparent">E tejdukshme</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Lidhjet e mia</string>
     <string name="lp_title_alphabet">Shtypje e gjatë – shkronja</string>
     <string name="lp_title_numeric">Shtypje e gjatë – numra</string>
+    <string name="lp_title_symbols">Shtypje e gjatë – faqe simbolesh</string>
     <string name="lp_group_alphabet">Shkronja</string>
     <string name="lp_group_numeric">Numra</string>
+    <string name="lp_group_symbols">Simbole</string>
+    <string name="lp_group_symbols_page">Simbole %1$s</string>
     <string name="lp_no_binds">Ende nuk ka lidhje</string>
     <string name="lp_section_custom">Tekst i personalizuar</string>
     <string name="lp_custom_choose_key">Prek një tast</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Paraqitja e shkronjave</string>
     <string name="layout_section_numeric">Paraqitja numerike</string>
+    <string name="layout_section_symbols">Faqet e simboleve</string>
+    <string name="symbols_page_add">Shto faqe</string>
+    <string name="symbols_page_delete">Fshi faqen</string>
+    <string name="symbols_page_previous">Faqja e mëparshme</string>
+    <string name="symbols_page_next">Faqja tjetër</string>
+    <string name="symbols_page_delete_confirm">Të fshihet faqja e simboleve %1$s? Simbolet e saj largohen nga tastiera.</string>
     <string name="layout_section_keys">Shkronja dhe numra</string>
     <string name="layout_preset_label">Shabllon:</string>
     <string name="layout_preset_custom">Paraqitje e vetja</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Fshirje</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Numra</string>
+    <string name="a11y_more_symbols">Më shumë simbole</string>
     <string name="a11y_letters">Shkronja</string>
     <string name="a11y_space">Hapësirë</string>
     <string name="a11y_period">Pikë</string>

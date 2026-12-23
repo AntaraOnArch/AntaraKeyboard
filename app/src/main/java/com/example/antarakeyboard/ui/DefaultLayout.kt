@@ -1,6 +1,7 @@
 package com.example.antarakeyboard.ui
 
 import com.example.antarakeyboard.model.KeyConfig
+import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyboardConfig
 import com.example.antarakeyboard.model.RowConfig
 import com.example.antarakeyboard.model.addLongPress
@@ -159,17 +160,17 @@ val defaultThreeRowKeyboardLayoutQwertz: KeyboardConfig = KeyboardConfig(
 
 /* =========================
    NUMERIC - 5 ROWS
-   no ⇧ and ⌫ in the main rows
+   no ⇧ and ⌫ in the main rows; 1/2 opens the second symbols page
    ========================= */
 
 val defaultNumericLayout: KeyboardConfig = KeyboardConfig(
     specialLeft = mutableListOf(),
     specialRight = mutableListOf(),
     rows = mutableListOf(
-        // 1) ~ 1 2 3 4 <
+        // 1) & 1 2 3 4 <
         RowConfig(
             mutableListOf(
-                KeyConfig("~"), KeyConfig("1"), KeyConfig("2"),
+                KeyConfig("&"), KeyConfig("1"), KeyConfig("2"),
                 KeyConfig("3"), KeyConfig("4"), KeyConfig("<")
             )
         ),
@@ -199,10 +200,10 @@ val defaultNumericLayout: KeyboardConfig = KeyboardConfig(
             )
         ),
 
-        // 5) & % @ # abc ↵
+        // 5) 1/2 % @ # abc ↵
         RowConfig(
             mutableListOf(
-                KeyConfig("&"), KeyConfig("%"), KeyConfig("@"),
+                KeyConfig(KeyMarkers.PAGE_1), KeyConfig("%"), KeyConfig("@"),
                 KeyConfig("#"), KeyConfig("abc"), KeyConfig("↵")
             )
         )
@@ -243,10 +244,10 @@ val defaultFourRowNumericLayout: KeyboardConfig = KeyboardConfig(
             )
         ),
 
-        // 4) ~ < > ! 2× space abc ↵
+        // 4) 1/2 < > ! 2× space abc ↵
         RowConfig(
             mutableListOf(
-                KeyConfig("~"), KeyConfig("<"), KeyConfig(">"), KeyConfig("!"),
+                KeyConfig(KeyMarkers.PAGE_1), KeyConfig("<"), KeyConfig(">"), KeyConfig("!"),
                 KeyConfig(" "), KeyConfig(" "), KeyConfig("abc"), KeyConfig("↵")
             )
         )
@@ -279,11 +280,11 @@ val defaultThreeRowNumericLayout: KeyboardConfig = KeyboardConfig(
             )
         ),
 
-        // 3) % @ # & _ ! ~ 2× space abc ↵
+        // 3) % @ # & _ ! 1/2 2× space abc ↵
         RowConfig(
             mutableListOf(
                 KeyConfig("%"), KeyConfig("@"), KeyConfig("#"), KeyConfig("&"),
-                KeyConfig("_"), KeyConfig("!"), KeyConfig("~"),
+                KeyConfig("_"), KeyConfig("!"), KeyConfig(KeyMarkers.PAGE_1),
                 KeyConfig(" "), KeyConfig(" "),
                 KeyConfig("abc"), KeyConfig("↵")
             )
@@ -292,3 +293,37 @@ val defaultThreeRowNumericLayout: KeyboardConfig = KeyboardConfig(
 ).also { cfg ->
     cfg.addCommonSymbolLongPress()
 }
+
+/* =========================
+   SECOND SYMBOLS PAGE (2/2)
+   same rows as the numeric page; 2/2 sits where 1/2 is and goes back
+   ========================= */
+
+private fun keys(vararg labels: String) = RowConfig(labels.map { KeyConfig(it) }.toMutableList())
+
+val defaultSymbolsLayout: KeyboardConfig = KeyboardConfig(
+    rows = mutableListOf(
+        keys("'", "\"", ":", ";", "=", "~"),
+        keys("[", "]", "{", "}", "\\", "|", "^"),
+        keys("$", " ", "£", "¥", " ", "°"),
+        keys("•", "…", "§", "„", "“", "«", "»"),
+        keys(KeyMarkers.PAGE_2, "–", "¿", "¡", "abc", "↵")
+    )
+)
+
+val defaultFourRowSymbolsLayout: KeyboardConfig = KeyboardConfig(
+    rows = mutableListOf(
+        keys("'", "\"", ":", ";", "=", "~", "^", "\\"),
+        keys("[", "]", "{", "}", "|", "$", "£", "¥"),
+        keys("°", "•", "…", "§", "„", "“", "«", "»"),
+        keys(KeyMarkers.PAGE_2, "–", "¿", "¡", " ", " ", "abc", "↵")
+    )
+)
+
+val defaultThreeRowSymbolsLayout: KeyboardConfig = KeyboardConfig(
+    rows = mutableListOf(
+        keys("'", "\"", ":", ";", "<", ">", "~", "^", "\\", "|", "°"),
+        keys("[", "]", "{", "}", "£", "¥", "•", "…", "§", "«", "»"),
+        keys("„", "“", "–", "¿", "¡", "×", KeyMarkers.PAGE_2, " ", " ", "abc", "↵")
+    )
+)

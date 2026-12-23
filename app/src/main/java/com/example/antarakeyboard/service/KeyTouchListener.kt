@@ -7,8 +7,10 @@ import android.view.ViewConfiguration
 import android.widget.TextView
 import com.example.antarakeyboard.data.KeyboardPrefs
 import com.example.antarakeyboard.data.LongPressPresets
+import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.model.KeyConfig
+import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.service.input.KeyInputController
 import com.example.antarakeyboard.ui.KeyView
 import kotlinx.coroutines.CoroutineScope
@@ -19,9 +21,9 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Touch handling of one key: long press popup (slide to choose), swipe up on `.` `?` `123`,
- * the dual-space hold, Shift / emoji on release; taps and horizontal swipes go to
- * [KeyInputController].
+ * Touch handling of one key: long press popup (slide to choose; capitals after a swipe up or
+ * above the popup), swipe up on `.` `?` `123` and the page switch, the dual-space hold, Shift /
+ * emoji / next symbols page on release; taps and horizontal swipes go to [KeyInputController].
  */
 class KeyTouchListener(
     private val context: Context,
@@ -42,7 +44,8 @@ class KeyTouchListener(
         fun isAlphabetLayoutActive(): Boolean
         fun hideLongPressPopup()
         fun hideEmojiPopup()
-        fun showLongPressPopup(anchor: View, chars: List<String>)
+        /** [capitals]: the popup shows (and types) its letters as capitals. */
+        fun showLongPressPopup(anchor: View, chars: List<String>, capitals: Boolean)
         fun moveLpSelection(dx: Int, dy: Int)
         fun showEmojiPicker()
         fun handleDualSpaceDown(key: KeyConfig)
@@ -50,17 +53,25 @@ class KeyTouchListener(
         fun handleDualSpaceUpOrCancel(key: KeyConfig): Boolean
         fun stopSwipeGestures()
         fun toggleShift()
+        /** The page switch: the next symbols page ([step] 1) or the one before (-1). */
+        fun switchSymbolPage(step: Int)
         fun commitText(text: String)
     }
 
     private val label = keyConfig.label
-    private val nonBindable = setOf("⇧", "⌫", "↵", "123", "ABC", "abc", " ", "😊")
+    private val nonBindable = setOf("⇧", "⌫", "↵", " ", "😊") + KeyMarkers.PAGE_KEYS
     private val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
 
     private var longPressTriggered = false
     private var startX = 0f
     private var startY = 0f
+    private var lastX = 0f
+    private var lastY = 0f
+    /** The long press popup opened after a swipe up: its letters are capitals. */
+    private var popupCapitals = false
     private val step = 18.dp(key)
+    /** A swipe up this long types a capital (same as on release, [KeyInputController]). */
+    private val capitalSwipe = 24.dp(key)
     private var handledBySwipeUp = false
     private val swipeUpThreshold = 26.dp(key)
     private var longPressJob: Job? = null
@@ -70,6 +81,9 @@ class KeyTouchListener(
             MotionEvent.ACTION_DOWN -> {
                 startX = e.rawX
                 startY = e.rawY
+                lastX = e.rawX
+                lastY = e.rawY
+                popupCapitals = false
                 longPressTriggered = false
                 handledBySwipeUp = false
                 host.hideLongPressPopup()
@@ -96,10 +110,16 @@ class KeyTouchListener(
                         )
                         if (binds.isNotEmpty()) {
                             longPressTriggered = true
+                            // Swiped up, then held: the long-press letters as capitals (Č, Ć …)
+                            val dy = lastY - startY
+                            popupCapitals = dy < -capitalSwipe && abs(dy) > abs(lastX - startX)
                             host.keyPreviewManager.hide()
                             host.hapticManager.onLongPress()
-                            host.showLongPressPopup(key, binds)
+                            host.showLongPressPopup(key, binds, popupCapitals)
                             host.longPressPopupManager.resetSelection()
+                            // The selection moves from where the finger is now
+                            startX = lastX
+                            startY = lastY
                         }
                     }
                 }
@@ -109,6 +129,8 @@ class KeyTouchListener(
             }
 
             MotionEvent.ACTION_MOVE -> {
+                lastX = e.rawX
+                lastY = e.rawY
                 val dx = e.rawX - startX
                 val dy = e.rawY - startY
                 val absDx = abs(dx)
@@ -132,6 +154,21 @@ class KeyTouchListener(
                     host.hideLongPressPopup()
                     host.keyPreviewManager.hide()
                     host.showEmojiPicker()
+                    v.isPressed = false
+                    return true
+                }
+
+                // Page switch swipe-up => the symbols page before
+                if (!longPressTriggered &&
+                    !handledBySwipeUp &&
+                    !horizontalSwipe &&
+                    label in NumericPages.PAGE_SWITCH &&
+                    dy < -swipeUpThreshold &&
+                    absDy > absDx
+                ) {
+                    handledBySwipeUp = true
+                    host.keyPreviewManager.hide()
+                    host.switchSymbolPage(-1)
                     v.isPressed = false
                     return true
                 }
@@ -164,6 +201,10 @@ class KeyTouchListener(
                 }
 
                 if (longPressTriggered) {
+                    // Above the popup, like a swipe up on a key: capitals; back on it: as opened
+                    host.longPressPopupManager.setCapitals(
+                        popupCapitals || host.longPressPopupManager.isAbovePopup(e.rawY)
+                    )
                     if (absDx > absDy && absDx > step) {
                         host.moveLpSelection(if (dx > 0) 1 else -1, 0)
                         startX = e.rawX
@@ -235,6 +276,17 @@ class KeyTouchListener(
                         "😊" -> {
                             v.isPressed = false
                             host.showEmojiPicker()
+                            true
+                        }
+
+                        // A swipe that started here only ends; the label (2/3 …) is never typed
+                        KeyMarkers.PAGE_1, KeyMarkers.PAGE_2 -> {
+                            if (host.inputController.isHorizontalSwipeActive(v as TextView)) {
+                                host.inputController.handleTouch(v, e)
+                            } else {
+                                v.isPressed = false
+                                host.switchSymbolPage(1)
+                            }
                             true
                         }
 

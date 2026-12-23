@@ -32,7 +32,7 @@ object SideOffsetsDialog {
         Slider(EdgePos.Side.RIGHT, landscape = true, R.string.side_offset_right_landscape)
     )
 
-    fun show(activity: Activity, onChanged: () -> Unit, onDismiss: () -> Unit) {
+    fun show(activity: Activity, onChanged: () -> Unit, onDismiss: () -> Unit): Dialog {
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(16.dp(activity), 16.dp(activity), 16.dp(activity), 16.dp(activity))
@@ -69,10 +69,8 @@ object SideOffsetsDialog {
         dialog.setContentView(ScrollView(activity).apply { addView(root) })
         dialog.setOnDismissListener { onDismiss() }
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity)
+        return dialog
     }
 
     /** "◊" in the default position, otherwise a signed dp value ("+3 dp", "−2 dp"). */

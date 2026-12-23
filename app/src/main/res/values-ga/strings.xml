@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Méarchlár Antara</string>
     <string name="main_enable">Cumasaigh</string>
     <string name="main_choose">Roghnaigh</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gothaí ar an méarchlár</string>
     <string name="help_enable">Cuireann sé Méarchlár Antara ar siúl i liosta méarchlár Android. Ní gá ach uair amháin tar éis suiteála.</string>
     <string name="help_choose">Déanann sé Antara an méarchlár a scríobhann tú leis. Is féidir méarchlár a athrú freisin leis an deilbhín méarchláir sa bharra nascleanúna.</string>
-    <string name="help_key_shape">Eochracha heicseagánacha, triantánacha, cruinne nó ciúbacha. Taispeánann an réamhamharc thíos an cruth roghnaithe. Is méarchlár fóin é Clasaiceach agus Clasaiceach + uimhreacha le 4 nó 5 shraith sheasta.</string>
+    <string name="help_key_shape">Eochracha heicseagánacha, triantánacha, cruinne nó ciúbacha. Taispeánann an réamhamharc thíos an cruth roghnaithe. Is méarchláir fóin iad Clasaiceach-1 agus Clasaiceach-2; is féidir a sraith uimhreacha a chur ar siúl nó as.</string>
     <string name="help_rows">3, 4 nó 5 shraith eochracha. Leanann leaganacha amach, cnaipí taoibh agus carachtair brú fada líon na sraitheanna.</string>
     <string name="help_key_height">Déanann sé na heochracha níos airde nó níos ísle. Ní athraíonn ach an airde, riamh an leithead ná na bearnaí idir eochracha.</string>
     <string name="help_row_spacing">Cuireann sé spás leis nó baineann sé spás idir na sraitheanna eochracha. Ní athraíonn aon rud eile.</string>
     <string name="help_side_offsets">Bogann sé na cnaipí taoibh beagán ar chlé nó ar dheis, m.sh. ó imeall scáileáin cruinn, ar leith don cheartingearach agus don chothrománach.</string>
-    <string name="help_layout_keys">Roghnaigh réamhshocrú (QWERTZ, QWERTY, AZERTY, Dvorak…) nó socraigh na litreacha tú féin: tapáil dhá eochair nó tarraing ceann amháin ar cheann eile chun iad a mhalartú. Tá an leagan amach uimhriúil thíos; ní féidir 0–9, ABC agus Enter ach a bhogadh.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Roghnaigh réamhshocrú (QWERTZ, QWERTY, AZERTY, Dvorak…) nó socraigh na litreacha tú féin: tapáil dhá eochair nó tarraing ceann amháin ar cheann eile chun iad a mhalartú. Tá an leagan amach uimhriúil thíos agus na leathanaigh siombailí a osclaíonn a eochair 1/2 – cuirtear leathanaigh leis agus scriostar iad ansin; ní féidir 0–9, ABC, eochair an leathanaigh agus Enter ach a bhogadh. Ar Clasaiceach-1 agus Clasaiceach-2 tá ceithre phíosa (␣) sa spás a dhéanann eochair amháin nuair atá siad taobh le taobh.</string>
     <string name="help_layout_side">Na cnaipí ag imill an scáileáin. Tapáil ceann chun gníomh a thabhairt dó (Shift, Backspace, Enter, spás, carachtar nó roghnóir emoji), tarraing iad chun an t-ord a athrú.</string>
     <string name="help_layout_horizontal">Na siombailí idir dhá leath an mhéarchláir sa chothrománach. Is féidir aon cheann acu a athrú nó a fhágáil folamh.</string>
     <string name="help_layout_emoji">Cá dtaispeántar catagóirí emoji, agus ord agus taobh na gcnaipí dúnta, scriosta agus spáis.</string>
     <string name="help_saved_layouts">Do leaganacha amach sábháilte agus na cúltacaí ó athshocrú agus iompórtáil. Réamhamharc, athchóirigh leagan amach agus/nó dathanna, athainmnigh nó scrios.</string>
     <string name="help_lp_alphabet">Má choinnítear litir síos taispeántar carachtair bhreise. Tapáil eochair anseo chun litreacha speisialta, siombailí nó emoji a chur léi.</string>
-    <string name="help_lp_numeric">Mar an gcéanna d\'eochracha an leagain amach uimhriúil.</string>
+    <string name="help_lp_numeric">Mar an gcéanna d\'eochracha an leagain amach uimhriúil agus na leathanach siombailí.</string>
     <string name="help_lp_my_binds">Gach eochair a bhfuil carachtair brú fada aici, i liosta amháin. Tapáil ceann chun é a athrú.</string>
     <string name="help_lp_custom">Cuireann sé téacs ar bith ar bhrú fada eochrach, m.sh. do sheoladh ríomhphoist nó teachtaireacht iomlán. Clóscríobhtar é díreach mar atá sé scríofa.</string>
     <string name="help_colors_space">Dath na n-eochracha spáis: dath an téama, an dá cheann mar an gcéanna nó a dath féin ag gach ceann.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Crith gearr le gach brú eochrach.</string>
     <string name="help_suggestions">Suas le trí fhocal os cionn na n-eochracha; tapáil ceann chun é a úsáid. Gan uathcheartú, agus ní shábháiltear aon rud a chlóscríobhann tú.</string>
     <string name="help_double_space_period">Clóscríobhann dhá spás i ndiaidh focail lánstad agus spás. Ní i bpasfhocail, i seoltaí ríomhphoist ná i naisc.</string>
-    <string name="help_number_row">Clasaiceach + uimhreacha amháin: taispeánann nó folaíonn sé an tsraith uimhreacha os cionn na litreacha.</string>
+    <string name="help_number_row">Clasaiceach-1 agus Clasaiceach-2: taispeánann nó folaíonn sé an tsraith uimhreacha os cionn na litreacha, do gach ceann acu ar leith. Nuair atá sí múchta, taispeántar leathanach siombailí a bhfuil níos mó sraitheanna aige ná na litreacha mar dhá leathanach.</string>
     <string name="help_reset">Dathanna, leagan amach nó an dá cheann ar ais go réamhshocrú. Sábháiltear an staid reatha ar dtús i Leaganacha amach sábháilte; fanann carachtair brú fada agus cruth na n-eochracha.</string>
     <string name="help_export">Sábháiltear gach socrú i gcomhad, m.sh. chun iad a aistriú chuig fón nua. Níl emoji le déanaí san áireamh.</string>
     <string name="help_import">Lódáiltear socruithe ó chomhad easpórtáilte. Coinnítear do shocruithe reatha mar chúltaca i Leaganacha amach sábháilte.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Téacs a scriosadh agus a athchóiriú</string>
     <string name="help_delete">Svaidhpeáil ar chlé ar na heochracha nó ar an spás timpeall orthu chun scriosadh, ar dheis chun an téacs a fháil ar ais. Dá fhaide an svaidhpeáil, is ea is tapúla. Scriosann Backspace a choinneáil síos freisin.</string>
     <string name="help_q_special">Carachtair speisialta</string>
-    <string name="help_special">Coinnigh eochair síos, sleamhnaigh go carachtar agus tóg do mhéar.</string>
+    <string name="help_special">Coinnigh eochair síos, sleamhnaigh go carachtar agus tóg do mhéar. Le haghaidh ceannlitreach, svaidhpeáil suas sula gcoinníonn tú síos é, nó sleamhnaigh os cionn na fuinneoige aníos.</string>
+    <string name="help_q_symbols">Tuilleadh siombailí</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Ar an méarchlár uimhriúil, osclaíonn 1/2 an chéad leathanach siombailí eile (ón gceann deireanach ar ais go dtí an chéad cheann); svaidhpeáil suas air don cheann roimhe. Cuireann “Cuir leagan amach in eagar” tuilleadh leathanach leis.</string>
     <string name="help_q_punctuation">Camóg agus comhartha uaillbhreasa</string>
     <string name="help_punctuation">Svaidhpeáil suas ar . le haghaidh camóige agus ar ? le haghaidh comhartha uaillbhreasa.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Triantán</string>
     <string name="shape_circle">Ciorcal</string>
     <string name="shape_cube">Ciúb</string>
-    <string name="shape_classic">Clasaiceach</string>
-    <string name="shape_classic_numbers">Clasaiceach + uimhreacha</string>
+    <string name="shape_classic">Clasaiceach-2</string>
+    <string name="shape_classic_numbers">Clasaiceach-1</string>
     <string name="theme_light">Geal</string>
     <string name="theme_dark">Dorcha</string>
     <string name="theme_transparent">Trédhearcach</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Mo cheangail</string>
     <string name="lp_title_alphabet">Brú fada – litreacha</string>
     <string name="lp_title_numeric">Brú fada – uimhreacha</string>
+    <string name="lp_title_symbols">Brú fada – leathanach siombailí</string>
     <string name="lp_group_alphabet">Litreacha</string>
     <string name="lp_group_numeric">Uimhreacha</string>
+    <string name="lp_group_symbols">Siombailí</string>
+    <string name="lp_group_symbols_page">Siombailí %1$s</string>
     <string name="lp_no_binds">Níl aon cheangal fós</string>
     <string name="lp_section_custom">Téacs saincheaptha</string>
     <string name="lp_custom_choose_key">Tapáil eochair</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Leagan amach litreacha</string>
     <string name="layout_section_numeric">Leagan amach uimhreacha</string>
+    <string name="layout_section_symbols">Leathanaigh siombailí</string>
+    <string name="symbols_page_add">Cuir leathanach leis</string>
+    <string name="symbols_page_delete">Scrios an leathanach</string>
+    <string name="symbols_page_previous">Leathanach roimhe seo</string>
+    <string name="symbols_page_next">An chéad leathanach eile</string>
+    <string name="symbols_page_delete_confirm">An leathanach siombailí %1$s a scriosadh? Fágann a shiombailí an méarchlár.</string>
     <string name="layout_section_keys">Litreacha agus uimhreacha</string>
     <string name="layout_preset_label">Teimpléad:</string>
     <string name="layout_preset_custom">Leagan amach féin</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Cúlspás</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Uimhreacha</string>
+    <string name="a11y_more_symbols">Tuilleadh siombailí</string>
     <string name="a11y_letters">Litreacha</string>
     <string name="a11y_space">Spás</string>
     <string name="a11y_period">Lánstad</string>

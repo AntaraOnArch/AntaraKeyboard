@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tutorial practice + feature demos page (TutorialActivity); padding follows the system bars and the keyboard -->
+<!-- Tutorial practice + feature demos page (TutorialActivity); padding follows the system bars and the keyboard.
+     Landscape (layout-land) has its own root id, tutorialScroll: it is a ScrollView, and a view state saved
+     under one id must never be restored into a view of another class (hence InconsistentLayout is expected). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/tutorialRoot"
@@ -8,7 +10,7 @@
     android:background="@color/main_app_bg"
     android:orientation="vertical"
     android:padding="16dp"
-    tools:ignore="Overdraw">
+    tools:ignore="InconsistentLayout,Overdraw">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -73,7 +75,7 @@
             <com.example.antarakeyboard.ui.tutorial.TutorialDemoView
                 android:id="@+id/tutorialDemo"
                 android:layout_width="match_parent"
-                android:layout_height="160dp"
+                android:layout_height="164dp"
                 android:layout_marginTop="12dp" />
 
             <!-- Last page: all feature demos on one screen (filled in code) -->

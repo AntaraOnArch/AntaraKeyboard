@@ -24,7 +24,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isEmpty
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.AppLanguageSettings
+import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.data.PrefsManager
 import com.example.antarakeyboard.data.ScriptMapper
 import com.example.antarakeyboard.extensions.dp
@@ -70,6 +72,16 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private var currentKeyboardConfig: KeyboardConfig = defaultKeyboardLayout
     private var currentShape: KeyShape = KeyShape.HEX
 
+    /** Which page the keys show: the letters or one of the symbols pages ([symbolPage]). */
+    private enum class Page { ALPHABET, SYMBOLS }
+    private var page = Page.ALPHABET
+
+    /** A symbols page as shown: its keys and the default page whose keys give the classic widths. */
+    private class ShownPage(val config: KeyboardConfig, val slots: KeyboardConfig?)
+    /** The numeric layout and the further symbols pages as shown, loaded when 123 opens them. */
+    private var symbolPages: List<ShownPage> = emptyList()
+    private var symbolPage = 0
+
     // Coroutine scope for the service lifecycle
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
@@ -88,12 +100,43 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private lateinit var hapticManager: HapticManager
     private lateinit var keyPreviewManager: KeyPreviewManager
 
-    private val myDefaultNumericConfig: KeyboardConfig
-        get() {
-            return ensureStableSpaceMarkers(
-                KeyboardPrefs.loadNumericLayoutWithGlobalBinds(this, KeyboardPrefs.getLayoutId(this))
-            )
+    /**
+     * The numeric layout and every further symbols page, digits on top. On a classic shape a page
+     * with more rows than the alphabet (number row switched off) is shown as several pages of the
+     * alphabet's height ([NumericPages.visibleRows]); nothing is folded into long press.
+     */
+    private fun shownSymbolPages(): List<ShownPage> {
+        val id = KeyboardPrefs.getLayoutId(this)
+        val pages = listOf(KeyboardPrefs.loadNumericLayoutWithGlobalBinds(this, id)) +
+            KeyboardPrefs.loadSymbolPagesWithGlobalBinds(this, id)
+        val alphabetRows = if (ClassicLayouts.isClassic(id)) KeyboardPrefs.getVisibleRowCount(this) else Int.MAX_VALUE
+        return pages.flatMapIndexed { i, stored ->
+            val default = if (i == 0) KeyboardPrefs.defaultNumericLayoutForRowCount(id)
+            else KeyboardPrefs.defaultSymbolsLayoutForRowCount(id)
+            val labels = stored.rows.map { row -> row.keys.map { it.label } }
+            NumericPages.visibleRows(labels, alphabetRows, first = i == 0).map { rows ->
+                ShownPage(
+                    ensureStableSpaceMarkers(NumericPages.slice(stored, rows)),
+                    NumericPages.slice(default, rows).takeIf { default.rows.size == stored.rows.size }
+                )
+            }
         }
+    }
+
+    /** Shows symbols page [index] (wrapping around); [reload] reads the pages again (123 pressed). */
+    private fun showSymbolPage(index: Int, reload: Boolean = false) {
+        if (reload || symbolPages.isEmpty()) symbolPages = shownSymbolPages()
+        symbolPage = index.mod(symbolPages.size)
+        currentKeyboardConfig = applyEdgeKeys(symbolPages[symbolPage].config)
+        page = Page.SYMBOLS
+    }
+
+    /** The page switch: the next symbols page ([step] 1), or the one before (-1, swipe up). */
+    private fun switchSymbolPage(step: Int) {
+        if (page != Page.SYMBOLS) return
+        showSymbolPage(symbolPage + step)
+        redrawKeyboard()
+    }
 
     private var lastIsDark: Boolean? = null
     private var lastAppLanguage: String? = null
@@ -355,6 +398,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         val activeAlphabet = if (isShifted) alphabetLayoutUpper else alphabetLayoutLower
         currentKeyboardConfig = applyEdgeKeys(activeAlphabet ?: baseCfg)
+        page = Page.ALPHABET
 
         overlayLayer.post { redrawKeyboard() }
         return rootView
@@ -409,6 +453,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         val baseCfg = activeAlphabetBaseLayout()
         currentKeyboardConfig = applyEdgeKeys(baseCfg)
+        page = Page.ALPHABET
 
         val hasLetters = baseCfg.rows.any { row ->
             row.keys.any { k -> k.label.length == 1 && k.label[0].isLetter() }
@@ -421,9 +466,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
 
         // Number / phone / date fields open on the numeric layout
-        if (InputTypes.prefersNumeric(info)) {
-            currentKeyboardConfig = applyEdgeKeys(myDefaultNumericConfig)
-        }
+        if (InputTypes.prefersNumeric(info)) showSymbolPage(0, reload = true)
 
         targetKeyboardHeightPx = computeTargetKeyboardHeight()
         overlayLayer.post { redrawKeyboard() }
@@ -602,12 +645,13 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     }
 
     /**
-     * The language picker opens after holding both space keys, or the only one
-     * (classic layouts have a single space key).
+     * The language picker opens after holding both space keys, or the only one (classic layouts:
+     * any space key, its pieces are one key unless the user moved them apart).
      */
     private fun languageHoldSpacesHeld(): Boolean {
         val spaces = currentKeyboardConfig.rows.sumOf { row -> row.keys.count { it.label == " " } }
-        return if (spaces < 2) leftSpaceHeld || rightSpaceHeld else leftSpaceHeld && rightSpaceHeld
+        return if (spaces < 2 || currentShape.isClassic) leftSpaceHeld || rightSpaceHeld
+        else leftSpaceHeld && rightSpaceHeld
     }
 
     private fun cancelDualSpaceHoldTimer() {
@@ -698,21 +742,15 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
     private fun activeAlphabetBaseLayout(): KeyboardConfig {
         val layout = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(this, KeyboardPrefs.getLayoutId(this))
-        // Classic + numbers with its number row switched off: the first row is left out
-        if (KeyboardPrefs.hidesNumberRow(this) && layout.rows.size > 1) layout.rows.removeAt(0)
+        // A classic shape with its number row switched off: the first row is left out
+        ClassicLayouts.visibleAlphabet(layout, numberRow = !KeyboardPrefs.hidesNumberRow(this))
         return ensureStableSpaceMarkers(
             layout
         )
     }
 
-
-    private fun isAlphabetLayoutActive(): Boolean {
-        return currentKeyboardConfig.rows.any { row ->
-            row.keys.any { key ->
-                key.label.length == 1 && key.label[0].isLetter()
-            }
-        }
-    }
+    // The page is known; the keys can't tell (a symbol like µ is a letter too)
+    private fun isAlphabetLayoutActive(): Boolean = page == Page.ALPHABET
 
     private fun hideEmojiPopup() {
         emojiPickerManager.hide()
@@ -759,6 +797,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
                 alphabetLayoutLower ?: baseCfg
             }
         )
+        page = Page.ALPHABET
 
         resetDualSpaceHoldState()
         languagePicker.hide()
@@ -1138,11 +1177,9 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         hapticManager.onSpecialKey()
         isShifted = !isShifted
 
-        val isNumeric = currentKeyboardConfig.rows.any { row ->
-            row.keys.any { it.label == "123" || it.label.equals("abc", true) }
-        }
-
-        if (!isNumeric) {
+        // Letters with their long-press letters in capitals (the alphabet has a 123 key too, so
+        // the page decides, not its keys)
+        if (page == Page.ALPHABET) {
             val lower = alphabetLayoutLower
             val upper = alphabetLayoutUpper
             if (lower != null && upper != null) {
@@ -1154,13 +1191,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     }
 
     fun commitText(text: String) {
-        if (text != "123" && text != "ABC" && text != "abc") {
+        if (text !in KeyMarkers.PAGE_KEYS) {
             deleteRestoreManager.clearRestoreBuffer()
         }
 
+        // The page switches (1/2 …) are handled by their key itself (KeyTouchListener)
         when (text) {
             "123" -> {
-                currentKeyboardConfig = applyEdgeKeys(myDefaultNumericConfig)
+                showSymbolPage(0, reload = true)
                 redrawKeyboard()
                 return
             }
@@ -1173,6 +1211,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
                     if (isShifted) alphabetLayoutUpper ?: baseCfg
                     else alphabetLayoutLower ?: baseCfg
                 )
+                page = Page.ALPHABET
                 redrawKeyboard()
                 return
             }
@@ -1219,8 +1258,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
     /* ───────── LONG PRESS POPUP (delegated to LongPressPopupManager) ───────── */
 
-    private fun showLongPressPopup(anchor: View, chars: List<String>) {
-        longPressPopupManager.showLongPressPopup(anchor, chars)
+    private fun showLongPressPopup(anchor: View, chars: List<String>, capitals: Boolean = false) {
+        longPressPopupManager.showLongPressPopup(anchor, chars, capitals)
     }
 
     /**
@@ -1728,8 +1767,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override fun isAlphabetLayoutActive() = this@MyKeyboardService.isAlphabetLayoutActive()
         override fun hideLongPressPopup() = this@MyKeyboardService.hideLongPressPopup()
         override fun hideEmojiPopup() = this@MyKeyboardService.hideEmojiPopup()
-        override fun showLongPressPopup(anchor: View, chars: List<String>) =
-            this@MyKeyboardService.showLongPressPopup(anchor, chars)
+        override fun showLongPressPopup(anchor: View, chars: List<String>, capitals: Boolean) =
+            this@MyKeyboardService.showLongPressPopup(anchor, chars, capitals)
         override fun moveLpSelection(dx: Int, dy: Int) = this@MyKeyboardService.moveLpSelection(dx, dy)
         override fun showEmojiPicker() = this@MyKeyboardService.showEmojiPicker()
         override fun handleDualSpaceDown(key: KeyConfig) = this@MyKeyboardService.handleDualSpaceDown(key)
@@ -1737,6 +1776,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             this@MyKeyboardService.handleDualSpaceUpOrCancel(key)
         override fun stopSwipeGestures() = this@MyKeyboardService.stopSwipeGestures()
         override fun toggleShift() = this@MyKeyboardService.toggleShift()
+        override fun switchSymbolPage(step: Int) = this@MyKeyboardService.switchSymbolPage(step)
         override fun commitText(text: String) {
             currentInputConnection?.commitText(text, 1)
         }
@@ -1778,6 +1818,16 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override fun rowSpacingPx() = this@MyKeyboardService.rowSpacingPx()
         override fun sideSlots() = EdgeSlotsStorage.load(this@MyKeyboardService)
             .filter { it.type != EdgeActionType.NONE }
+        override fun sideSlotRowOffset() =
+            if (page == Page.ALPHABET && !KeyboardPrefs.hidesNumberRow(this@MyKeyboardService)) 1 else 0
+        override fun slotLayout(): KeyboardConfig? = when (page) {
+            Page.ALPHABET -> ClassicLayouts.visibleAlphabet(
+                KeyboardPrefs.defaultAlphabetLayoutForRowCount(KeyboardPrefs.getLayoutId(this@MyKeyboardService)),
+                numberRow = !KeyboardPrefs.hidesNumberRow(this@MyKeyboardService)
+            )
+            Page.SYMBOLS -> symbolPages.getOrNull(symbolPage)?.slots
+        }
+        override fun alphabetRowCount() = KeyboardPrefs.getVisibleRowCount(this@MyKeyboardService)
         override fun createKey(key: KeyConfig) = this@MyKeyboardService.createKey(key)
         override fun applySpecialKeyColors(kv: KeyView, key: KeyConfig, spaceIndex: Int) =
             this@MyKeyboardService.applySpecialKeyColors(kv, key, spaceIndex)
@@ -1881,7 +1931,13 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         val display = mapForSelectedScript(rawDisplay)
 
-        text = display
+        if (label in NumericPages.PAGE_SWITCH) {
+            // The page switch shows where it is: 2/3 …
+            text = NumericPages.pageLabel(symbolPage, symbolPages.size.coerceAtLeast(1))
+            contentDescription = getString(R.string.a11y_more_symbols)
+        } else {
+            text = display
+        }
 
         useSplitLabels = false
         mainLabel = ""
@@ -1903,14 +1959,17 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             }
 
             "123" -> {
-                // Classic layouts have their own 😊 key
-                if (isAlphabetLayoutActive() && rowCount >= 4 && !currentShape.isClassic) {
+                // Emoji on a swipe up, unless the layout has its own 😊 key (3 rows, Classic-2)
+                if (isAlphabetLayoutActive() && rowCount >= 4 && !hasEmojiKey()) {
                     useSplitLabels = true
                     mainLabel = "123"
                     swipeUpLabel = "😊"
                 }
             }
         }
+
+        // Page switches (123, abc, 1/2 …) are tinted like the keys with a swipe up
+        tinted = label in KeyMarkers.PAGE_KEYS && !useSplitLabels
 
         isAllCaps = false
         shape = activeShape
@@ -1935,7 +1994,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> if (isLandscape()) 14f else 18f
         }
 
-        if (label in setOf("⇧", "⌫", "↵", "123", "ABC", "abc", "😊")) {
+        if (label in setOf("⇧", "⌫", "↵", "😊") || label in KeyMarkers.PAGE_KEYS) {
             textSize = if (isLandscape()) 13f else 16f
         }
 
@@ -1945,6 +2004,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         isLongClickable = true
         setOnTouchListener(KeyTouchListener(this@MyKeyboardService, this, keyConfig, rowCount, keyTouchHost))
     }
+
+    private fun hasEmojiKey(): Boolean = currentKeyboardConfig.rows.any { row -> row.keys.any { it.label == "😊" } }
 
     /** Regular key colors as drawn (shared rule in [KeyboardPrefs.resolveKeyColors]). */
     private fun keyColors(label: String? = null): Pair<Int, Int> =

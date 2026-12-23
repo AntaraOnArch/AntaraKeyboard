@@ -8,7 +8,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -139,7 +138,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
      */
     // Text built from data (names, key labels, color values), not from UI strings
     @SuppressLint("SetTextI18n")
-    fun showSavedLayoutsPopup(onDone: (applied: Boolean) -> Unit) {
+    fun showSavedLayoutsPopup(onDone: (applied: Boolean) -> Unit): Dialog {
         val dialog = Dialog(activity)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         var applied = false
@@ -164,9 +163,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
         ))
 
         fun addEntry(title: String, subtitle: String, onClick: () -> Unit) {
-            list.addView(Button(activity).apply {
-                text = "$title\n$subtitle"
-                isAllCaps = false
+            list.addView(activity.mainButton("$title\n$subtitle").apply {
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 setOnClickListener { onClick() }
             }, LinearLayout.LayoutParams(
@@ -217,16 +214,15 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
         dialog.setContentView(root)
         dialog.setOnDismissListener { onDone(applied) }
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity)
+        return dialog
     }
 
-    /** Rows the saved layout shows: classic shapes have their own fixed row count. */
+    /** Rows the saved layout shows: classic shapes have their own row count (number row as switched now). */
     private fun shownRowCount(saved: SavedLayoutStorage.SavedLayout): Int {
         val shape = runCatching { KeyShape.valueOf(saved.keyShape) }.getOrNull()
-        return if (shape?.isClassic == true) ClassicLayouts.rowCountOf(shape) else saved.rowCount
+        if (shape?.isClassic != true) return saved.rowCount
+        return ClassicLayouts.ALPHABET_ROWS - if (KeyboardPrefs.isNumberRowEnabled(activity, shape)) 0 else 1
     }
 
     /**
@@ -337,8 +333,20 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
         val sideBg = if (hasColors) savedLayout.sideBg else KeyboardPrefs.getSideButtonsBg(activity)
         val sideText = if (hasColors) savedLayout.sideText else KeyboardPrefs.getSideButtonsTextColor(activity)
 
-        // Classic shapes: full rows with keys of different widths, side buttons inside the rows
+        // Classic shapes: full rows with keys of different widths, side buttons inside the rows;
+        // the number row as it is switched now (the layout is brought up to date like on loading)
         fun buildClassicPreview(container: LinearLayout, shape: KeyShape, slots: List<EdgeSlot>) {
+            val layoutId = ClassicLayouts.layoutId(shape, savedLayout.rowCount)
+            val numberRow = KeyboardPrefs.isNumberRowEnabled(activity, shape)
+            val shown = ClassicLayouts.visibleAlphabet(
+                ClassicLayouts.normalizeAlphabet(layoutId, gson.fromJson(savedLayout.alphabetLayoutJson, KeyboardConfig::class.java)),
+                numberRow
+            )
+            val places = ClassicLayouts.slotLabels(
+                shown.rows.map { row -> row.keys.map { it.label } },
+                ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow)
+            )
+            val rowOffset = if (numberRow) 1 else 0
             val active = slots.filter { it.type != EdgeActionType.NONE }
             // Like EdgeKeyManager: Shift / ⌫ on a side button leave the rows
             val hidden = active.mapNotNull {
@@ -348,17 +356,18 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                     else -> null
                 }
             }.toSet()
-            val sideRows = alphabetLayout.rows.mapIndexed { rowIndex, row ->
-                val keys = row.keys.filter { it.label.isNotEmpty() && it.label !in hidden }
-                val left = active.firstOrNull { ClassicLayouts.sideSlotRow(it.index) == rowIndex && it.side == EdgePos.Side.LEFT }
-                val right = active.firstOrNull { ClassicLayouts.sideSlotRow(it.index) == rowIndex && it.side == EdgePos.Side.RIGHT }
-                Triple(keys, left, right)
+            val sideRows = shown.rows.mapIndexed { rowIndex, row ->
+                // A key is as wide as the default layout's key in its place (like the keyboard)
+                val kept = row.keys.indices.filter { row.keys[it].label.isNotEmpty() && row.keys[it].label !in hidden }
+                val left = active.firstOrNull { ClassicLayouts.sideSlotRow(it.index, rowOffset) == rowIndex && it.side == EdgePos.Side.LEFT }
+                val right = active.firstOrNull { ClassicLayouts.sideSlotRow(it.index, rowOffset) == rowIndex && it.side == EdgePos.Side.RIGHT }
+                Triple(kept.map { row.keys[it] } to kept.map { places[rowIndex][it] }, left, right)
             }
             val (units, rowWidths) = ClassicLayouts.layoutWidths(shape, sideRows.map { (keys, left, right) ->
-                ClassicLayouts.RowSpec(keys.map { it.label }, listOfNotNull(left, right).size * ClassicLayouts.SIDE_BUTTON_UNITS)
+                ClassicLayouts.RowSpec(keys.second, listOfNotNull(left, right).size * ClassicLayouts.SIDE_BUTTON_UNITS)
             })
-            val rows = sideRows.mapIndexed { i, (keys, left, right) -> Triple(keys, rowWidths[i], left to right) }
-            val availW = (activity.resources.displayMetrics.widthPixels * 0.95f).toInt() - 48.dp(activity)
+            val rows = sideRows.mapIndexed { i, (keys, left, right) -> Triple(keys.first, rowWidths[i], left to right) }
+            val availW = activity.popupWidthPx() - 48.dp(activity)
             val unit = availW / units
             val keyH = (unit * 1.3f * KeyScale.clamp(savedLayout.keyScale ?: KeyScale.DEFAULT)).toInt()
             val rowSpacing = KeyScale.clampRowSpacing(savedLayout.rowSpacingDp ?: 0).dp(activity)
@@ -392,13 +401,15 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 fun add(view: View, widthUnits: Float) =
                     rowLayout.addView(view, LinearLayout.LayoutParams((unit * widthUnits).toInt(), keyH))
                 sides.first?.let { add(sideKey(it), ClassicLayouts.SIDE_BUTTON_UNITS) }
-                keys.forEachIndexed { i, k ->
+                // Space pieces next to each other are one space key, like on the keyboard
+                ClassicLayouts.mergedKeys(keys.map { it.label }, widths).forEach { (i, width) ->
+                    val k = keys[i]
                     val (fill, textColor) = when (k.label) {
                         " " -> currentSpaceBg to currentKeyText
                         "↵" -> currentEnterBg to currentEnterIcon
                         else -> currentKeyFill to currentKeyText
                     }
-                    add(key(k.label, fill, textColor), widths[i])
+                    add(key(k.label, fill, textColor), width)
                 }
                 sides.second?.let { add(sideKey(it), ClassicLayouts.SIDE_BUTTON_UNITS) }
                 container.addView(rowLayout, LinearLayout.LayoutParams(
@@ -438,7 +449,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
             // Room for a side button on both ends of every row (keys stay centered)
             val sideFactor = 0.72f
             val previewPadding = 16.dp(activity)
-            val availW = (activity.resources.displayMetrics.widthPixels * 0.95f).toInt() -
+            val availW = activity.popupWidthPx() -
                 32.dp(activity) - previewPadding
             val keyW = (availW / (maxKeys + honeycombFactor + 2 * sideFactor)).toInt()
             val sideW = (keyW * sideFactor).toInt()
@@ -532,7 +543,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 isFocusable = true
             }
             val swatch = View(activity).apply {
-                setBackgroundColor(color)
+                background = activity.swatchBackground(color)
                 layoutParams = LinearLayout.LayoutParams(40.dp(this), 40.dp(this))
             }
             val text = TextView(activity).apply {
@@ -547,7 +558,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
             container.setOnClickListener {
                 activity.showAdvancedColorPicker(label, swatchColor) { picked ->
                     swatchColor = picked
-                    swatch.setBackgroundColor(picked)
+                    swatch.background = activity.swatchBackground(picked)
                     onColorChanged(picked)
                     rebuildPreview()
                 }
@@ -611,9 +622,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
         fun buttonParams() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
             .apply { marginStart = 4.dp(activity) }
 
-        val applyColorsBtn = Button(activity).apply {
-            text = activity.getString(R.string.apply_colors)
-            isAllCaps = false
+        val applyColorsBtn = activity.mainButton(activity.getString(R.string.apply_colors)).apply {
             setOnClickListener {
                 // Keep the edits in the saved entry, then apply its colors to the keyboard
                 SavedLayoutStorage.updateLayoutColors(
@@ -632,9 +641,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
             }
         }
 
-        val restoreBtn = Button(activity).apply {
-            text = activity.getString(R.string.restore_layout_button)
-            isAllCaps = false
+        val restoreBtn = activity.mainButton(activity.getString(R.string.restore_layout_button)).apply {
             setOnClickListener {
                 host.restoreSavedLayout(editedLayout(), withColors = hasColors)
                 dialog.dismiss()
@@ -642,9 +649,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
             }
         }
 
-        val closeBtn = Button(activity).apply {
-            text = activity.getString(R.string.action_close)
-            isAllCaps = false
+        val closeBtn = activity.mainButton(activity.getString(R.string.action_close)).apply {
             setOnClickListener { dialog.dismiss() }
         }
 
@@ -659,9 +664,6 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
 
         dialog.setContentView(scrollView)
         dialog.show()
-        dialog.window?.setLayout(
-            (activity.resources.displayMetrics.widthPixels * 0.95f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(activity)
     }
 }

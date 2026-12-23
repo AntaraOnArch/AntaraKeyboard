@@ -6,7 +6,6 @@ import android.content.ClipDescription
 import android.view.DragEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -34,7 +33,8 @@ class SideButtonsPage(private val activity: Activity) {
         val title = TextView(activity).apply {
             text = activity.getString(R.string.side_title)
             textSize = 18f
-            setPadding(0, 0, 0, 10.dp(this))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, 0, 0, 8.dp(this))
         }
 
         val hint = TextView(activity).apply {
@@ -109,7 +109,7 @@ class SideButtonsPage(private val activity: Activity) {
             grid.removeAllViews()
 
             slots.forEachIndexed { index, slot ->
-                val btn = Button(activity).apply {
+                val btn = activity.mainButton().apply {
                     text = when (selectedRowCount) {
                         4 -> {
                             val rowLabel = activity.getString(R.string.side_row_label, index.coerceAtMost(3) + 1)
@@ -119,7 +119,6 @@ class SideButtonsPage(private val activity: Activity) {
                         else -> slot.label.ifBlank { activity.getString(R.string.edge_none) }
                     }
 
-                    isAllCaps = false
                     tag = index
                     setPadding(8.dp(this), 14.dp(this), 8.dp(this), 14.dp(this))
 
@@ -295,14 +294,13 @@ class SideButtonsPage(private val activity: Activity) {
         }
 
         actions.forEach { (type, label) ->
-            val b = Button(activity).apply {
-                text = label
-                isAllCaps = false
-            }
+            val b = activity.mainButton(label)
             b.setOnClickListener {
                 select(oldSlot.copy(type = type, value = null))
             }
-            actionsRow.addView(b)
+            actionsRow.addView(b, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 4.dp(activity) })
         }
 
         root.addView(actionsRow)
@@ -318,11 +316,11 @@ class SideButtonsPage(private val activity: Activity) {
         }
 
         SpecialChars.ALL.forEach { ch ->
-            val b = Button(activity).apply {
-                text = ch
-                isAllCaps = false
+            val b = activity.mainButton(ch).apply {
                 minHeight = 44.dp(this)
-                minWidth = 44.dp(this)
+                minimumHeight = 44.dp(this)
+                minWidth = 0
+                minimumWidth = 0
                 setPadding(0, 0, 0, 0)
             }
             b.setOnClickListener {

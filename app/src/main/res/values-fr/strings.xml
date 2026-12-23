@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gestes sur le clavier</string>
     <string name="help_enable">Active le Clavier Antara dans la liste des claviers d\'Android. Nécessaire une fois après l\'installation.</string>
     <string name="help_choose">Fait d\'Antara le clavier avec lequel vous écrivez. Vous pouvez aussi changer de clavier avec l\'icône de clavier de la barre de navigation.</string>
-    <string name="help_key_shape">Touches hexagonales, triangulaires, rondes ou en cube. L\'aperçu ci-dessous montre la forme choisie. Classique et Classique + chiffres sont un clavier de téléphone avec 4 ou 5 rangées fixes.</string>
+    <string name="help_key_shape">Touches hexagonales, triangulaires, rondes ou en cube. L\'aperçu ci-dessous montre la forme choisie. Classique-1 et Classique-2 sont des claviers de téléphone ; leur rangée de chiffres peut être activée ou désactivée.</string>
     <string name="help_rows">3, 4 ou 5 rangées de touches. Les dispositions, les boutons latéraux et les caractères à appui long suivent le nombre de rangées.</string>
     <string name="help_key_height">Rend les touches plus hautes ou plus basses. Seule la hauteur change, jamais la largeur ni l\'espace entre les touches.</string>
     <string name="help_row_spacing">Ajoute ou retire de l\'espace entre les rangées de touches. Rien d\'autre ne change.</string>
     <string name="help_side_offsets">Déplace un peu les boutons latéraux à gauche ou à droite, p. ex. loin d\'un bord d\'écran arrondi, séparément en portrait et en paysage.</string>
-    <string name="help_layout_keys">Choisissez un modèle (QWERTZ, QWERTY, AZERTY, Dvorak…) ou placez vous-même les lettres : touchez deux touches ou faites-en glisser une sur l\'autre pour les échanger. En dessous se trouve la disposition numérique ; 0–9, ABC et Entrée peuvent seulement être déplacés.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Choisissez un modèle (QWERTZ, QWERTY, AZERTY, Dvorak…) ou placez vous-même les lettres : touchez deux touches ou faites-en glisser une sur l\'autre pour les échanger. En dessous se trouvent la disposition numérique et les pages de symboles qu\'ouvre sa touche 1/2 – on y ajoute et supprime des pages ; 0–9, ABC, la touche de page et Entrée peuvent seulement être déplacés. Sur Classique-1 et Classique-2, l\'espace compte quatre morceaux (␣) qui, côte à côte, forment une seule touche.</string>
     <string name="help_layout_side">Les boutons aux bords de l\'écran. Touchez-en un pour lui donner une action (Maj, Retour arrière, Entrée, espace, un caractère ou le sélecteur d\'emoji), faites-les glisser pour changer l\'ordre.</string>
     <string name="help_layout_horizontal">Les symboles entre les deux moitiés du clavier en paysage. Chacun peut être changé ou laissé vide.</string>
     <string name="help_layout_emoji">Où s\'affichent les catégories d\'emoji, et l\'ordre et le côté des boutons fermer, effacer et espace.</string>
     <string name="help_saved_layouts">Vos dispositions enregistrées et les sauvegardes créées par Réinitialiser et Importer. Aperçu, restauration de la disposition et/ou des couleurs, renommage ou suppression.</string>
     <string name="help_lp_alphabet">Maintenir une lettre affiche des caractères en plus. Touchez ici une touche pour lui ajouter des lettres spéciales, des symboles ou des emoji.</string>
-    <string name="help_lp_numeric">La même chose pour les touches de la disposition numérique.</string>
+    <string name="help_lp_numeric">Pareil pour les touches de la disposition numérique et des pages de symboles.</string>
     <string name="help_lp_my_binds">Toutes les touches ayant des caractères à appui long, dans une liste. Touchez-en une pour la modifier.</string>
     <string name="help_lp_custom">Place n\'importe quel texte sur l\'appui long d\'une touche, p. ex. votre adresse e-mail ou un message entier. Il est saisi exactement tel qu\'il est écrit.</string>
     <string name="help_colors_space">La couleur des touches espace : celle du thème, les deux pareilles ou chacune la sienne.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Une courte vibration à chaque appui sur une touche.</string>
     <string name="help_suggestions">Jusqu\'à trois mots au-dessus des touches ; touchez-en un pour l\'utiliser. Pas de correction automatique, et rien de ce que vous tapez n\'est enregistré.</string>
     <string name="help_double_space_period">Deux espaces après un mot tapent un point et une espace. Pas dans les mots de passe, adresses e-mail ou liens.</string>
-    <string name="help_number_row">Classique + chiffres uniquement : affiche ou masque la rangée de chiffres au-dessus des lettres.</string>
+    <string name="help_number_row">Classique-1 et Classique-2 : affiche ou masque la rangée de chiffres au-dessus des lettres, séparément pour chacun. Quand elle est désactivée, une page de symboles qui a plus de rangées que les lettres s\'affiche en deux pages.</string>
     <string name="help_reset">Couleurs, disposition ou les deux par défaut. L\'état actuel est d\'abord enregistré dans Dispositions enregistrées ; les caractères à appui long et la forme des touches restent.</string>
     <string name="help_export">Enregistre tous les réglages dans un fichier, p. ex. pour les transférer sur un nouveau téléphone. Les emoji récents ne sont pas inclus.</string>
     <string name="help_import">Charge les réglages depuis un fichier exporté. Vos réglages actuels sont gardés comme sauvegarde dans Dispositions enregistrées.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Effacer et restaurer du texte</string>
     <string name="help_delete">Balayez vers la gauche sur les touches ou l\'espace autour pour effacer, vers la droite pour récupérer le texte. Plus le geste est long, plus c\'est rapide. Maintenir Retour arrière efface aussi.</string>
     <string name="help_q_special">Caractères spéciaux</string>
-    <string name="help_special">Maintenez une touche, glissez jusqu\'à un caractère et levez le doigt.</string>
+    <string name="help_special">Maintenez une touche, glissez jusqu\'à un caractère et levez le doigt. Pour une majuscule, balayez vers le haut avant de maintenir, ou glissez au-dessus de la fenêtre.</string>
+    <string name="help_q_symbols">Plus de symboles</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Sur le clavier numérique, 1/2 ouvre la page de symboles suivante (de la dernière, on revient à la première) ; balayez vers le haut dessus pour la précédente. « Modifier la disposition » ajoute d\'autres pages.</string>
     <string name="help_q_punctuation">Virgule et point d\'exclamation</string>
     <string name="help_punctuation">Balayez vers le haut sur . pour une virgule et sur ? pour un point d\'exclamation.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Triangle</string>
     <string name="shape_circle">Cercle</string>
     <string name="shape_cube">Cube</string>
-    <string name="shape_classic">Classique</string>
-    <string name="shape_classic_numbers">Classique + chiffres</string>
+    <string name="shape_classic">Classique-2</string>
+    <string name="shape_classic_numbers">Classique-1</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_transparent">Transparent</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Mes associations</string>
     <string name="lp_title_alphabet">Appui long – lettres</string>
     <string name="lp_title_numeric">Appui long – chiffres</string>
+    <string name="lp_title_symbols">Appui long – page de symboles</string>
     <string name="lp_group_alphabet">Lettres</string>
     <string name="lp_group_numeric">Chiffres</string>
+    <string name="lp_group_symbols">Symboles</string>
+    <string name="lp_group_symbols_page">Symboles %1$s</string>
     <string name="lp_no_binds">Aucune association pour l\'instant</string>
     <string name="lp_section_custom">Texte personnalisé</string>
     <string name="lp_custom_choose_key">Touchez une touche</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Disposition des lettres</string>
     <string name="layout_section_numeric">Disposition des chiffres</string>
+    <string name="layout_section_symbols">Pages de symboles</string>
+    <string name="symbols_page_add">Ajouter une page</string>
+    <string name="symbols_page_delete">Supprimer la page</string>
+    <string name="symbols_page_previous">Page précédente</string>
+    <string name="symbols_page_next">Page suivante</string>
+    <string name="symbols_page_delete_confirm">Supprimer la page de symboles %1$s ? Ses symboles quittent le clavier.</string>
     <string name="layout_section_keys">Lettres et chiffres</string>
     <string name="layout_preset_label">Modèle :</string>
     <string name="layout_preset_custom">Disposition personnalisée</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Retour arrière</string>
     <string name="a11y_enter">Entrée</string>
     <string name="a11y_numbers">Chiffres</string>
+    <string name="a11y_more_symbols">Plus de symboles</string>
     <string name="a11y_letters">Lettres</string>
     <string name="a11y_space">Espace</string>
     <string name="a11y_period">Point</string>

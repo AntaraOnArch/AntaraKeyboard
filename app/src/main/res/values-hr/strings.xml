@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara tipkovnica</string>
     <string name="main_enable">Omogući</string>
     <string name="main_choose">Odaberi</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Geste na tipkovnici</string>
     <string name="help_enable">Uključuje Antara tipkovnicu na Androidovom popisu tipkovnica. Potrebno jednom nakon instalacije.</string>
     <string name="help_choose">Postavlja Antaru kao tipkovnicu kojom tipkate. Tipkovnicu možete promijeniti i ikonom tipkovnice na navigacijskoj traci.</string>
-    <string name="help_key_shape">Tipke u obliku šesterokuta, trokuta, kruga ili kocke. Pregled ispod prikazuje odabrani oblik. Klasična i Klasična + brojevi su tipkovnica kao na mobitelu sa stalnih 4 ili 5 redova.</string>
+    <string name="help_key_shape">Tipke u obliku šesterokuta, trokuta, kruga ili kocke. Pregled ispod prikazuje odabrani oblik. Klasična-1 i Klasična-2 su tipkovnice kao na mobitelu; njihov red brojeva može se uključiti ili isključiti.</string>
     <string name="help_rows">3, 4 ili 5 redova tipki. Rasporedi, bočni gumbi i znakovi dugog pritiska prate broj redova.</string>
     <string name="help_key_height">Tipke postaju više ili niže. Mijenja se samo visina, nikad širina ni razmaci između tipki.</string>
     <string name="help_row_spacing">Dodaje ili smanjuje razmak između redova tipki. Ništa se drugo ne mijenja.</string>
     <string name="help_side_offsets">Pomiče bočne gumbe malo lijevo ili desno, npr. dalje od zaobljenog ruba zaslona, posebno za uspravni i položeni prikaz.</string>
-    <string name="help_layout_keys">Odaberite predložak (QWERTZ, QWERTY, AZERTY, Dvorak…) ili sami složite slova: dodirnite dvije tipke ili povucite jednu na drugu da ih zamijenite. Ispod je numerički raspored; 0–9, ABC i Enter mogu se samo premještati.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Odaberite predložak (QWERTZ, QWERTY, AZERTY, Dvorak…) ili sami složite slova: dodirnite dvije tipke ili povucite jednu na drugu da ih zamijenite. Ispod su numerički raspored i stranice znakova koje otvara njegova tipka 1/2 – tu se stranice dodaju i brišu; 0–9, ABC, tipka stranice i Enter mogu se samo premještati. Kod Klasične-1 i Klasične-2 razmak se sastoji od četiri dijela (␣) koji jedan do drugoga čine jednu tipku.</string>
     <string name="help_layout_side">Gumbi na rubovima zaslona. Dodirnite jedan da mu dodijelite radnju (Shift, Backspace, Enter, razmak, znak ili emoji), povucite ih da promijenite redoslijed.</string>
     <string name="help_layout_horizontal">Simboli između dviju polovica tipkovnice u položenom prikazu. Svaki se može promijeniti ili ostaviti prazan.</string>
     <string name="help_layout_emoji">Gdje se prikazuju kategorije emojija te redoslijed i strana gumba za zatvaranje, brisanje i razmak.</string>
     <string name="help_saved_layouts">Vaši spremljeni rasporedi i sigurnosne kopije nastale resetiranjem i uvozom. Pregledajte, vratite raspored i/ili boje, preimenujte ili izbrišite.</string>
     <string name="help_lp_alphabet">Držanje slova prikazuje dodatne znakove. Ovdje dodirnite tipku da joj dodate posebna slova, simbole ili emojije.</string>
-    <string name="help_lp_numeric">Isto za tipke numeričkog rasporeda.</string>
+    <string name="help_lp_numeric">Isto za tipke numeričkog rasporeda i stranica znakova.</string>
     <string name="help_lp_my_binds">Sve tipke koje imaju znakove dugog pritiska, na jednom popisu. Dodirnite jednu da je promijenite.</string>
     <string name="help_lp_custom">Stavlja bilo koji tekst na dugi pritisak tipke, npr. vašu e-mail adresu ili cijelu poruku. Upisuje se točno kako je napisan.</string>
     <string name="help_colors_space">Boja razmaknica: boja teme, obje iste ili svaka svoja.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Kratka vibracija pri svakom pritisku tipke.</string>
     <string name="help_suggestions">Do tri riječi iznad tipki; dodirnite jednu da je upotrijebite. Nema autokorekcije i ništa što tipkate ne sprema se.</string>
     <string name="help_double_space_period">Dva razmaka nakon riječi upisuju točku i razmak. Ne u lozinkama, e-mail adresama ni poveznicama.</string>
-    <string name="help_number_row">Samo Klasična + brojevi: prikazuje ili skriva red brojeva iznad slova.</string>
+    <string name="help_number_row">Klasična-1 i Klasična-2: prikazuje ili skriva red brojeva iznad slova, za svaku posebno. Kad je isključen, stranica znakova s više redova od slova prikazuje se kao dvije stranice.</string>
     <string name="help_reset">Boje, raspored ili oboje na zadano. Trenutno stanje prvo se sprema u Spremljene rasporede; znakovi dugog pritiska i oblik tipki ostaju.</string>
     <string name="help_export">Sprema sve postavke u datoteku, npr. za prijenos na novi mobitel. Nedavni emojiji nisu uključeni.</string>
     <string name="help_import">Učitava postavke iz izvezene datoteke. Trenutne postavke ostaju kao sigurnosna kopija u Spremljenim rasporedima.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Brisanje i vraćanje teksta</string>
     <string name="help_delete">Povucite ulijevo po tipkama ili prostoru oko njih za brisanje, udesno za vraćanje teksta. Što dulje povlačite, to brže. Držanje tipke za brisanje također briše.</string>
     <string name="help_q_special">Posebni znakovi</string>
-    <string name="help_special">Držite tipku, kliznite do znaka i podignite prst.</string>
+    <string name="help_special">Držite tipku, kliznite do znaka i podignite prst. Za veliko slovo prije držanja povucite prema gore ili kliznite iznad skočnog prozora.</string>
+    <string name="help_q_symbols">Više znakova</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Na numeričkoj tipkovnici 1/2 otvara sljedeću stranicu znakova (sa zadnje opet prvu); povucite prema gore po njoj za prethodnu. Još stranica dodaje se u „Uredi raspored“.</string>
     <string name="help_q_punctuation">Zarez i uskličnik</string>
     <string name="help_punctuation">Povucite prema gore po . za zarez i po ? za uskličnik.</string>
     <string name="help_q_emoji">Emojiji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Trokut</string>
     <string name="shape_circle">Krug</string>
     <string name="shape_cube">Kocka</string>
-    <string name="shape_classic">Klasična</string>
-    <string name="shape_classic_numbers">Klasična + brojevi</string>
+    <string name="shape_classic">Klasična-2</string>
+    <string name="shape_classic_numbers">Klasična-1</string>
     <string name="theme_light">Svijetla</string>
     <string name="theme_dark">Tamna</string>
     <string name="theme_transparent">Prozirna</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Moje veze</string>
     <string name="lp_title_alphabet">Dugi pritisak – slova</string>
     <string name="lp_title_numeric">Dugi pritisak – brojevi</string>
+    <string name="lp_title_symbols">Dugi pritisak – stranica znakova</string>
     <string name="lp_group_alphabet">Slova</string>
     <string name="lp_group_numeric">Brojevi</string>
+    <string name="lp_group_symbols">Znakovi</string>
+    <string name="lp_group_symbols_page">Znakovi %1$s</string>
     <string name="lp_no_binds">Još nema veza za dugi pritisak</string>
     <string name="lp_section_custom">Vlastiti tekst</string>
     <string name="lp_custom_choose_key">Dodirni tipku</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Raspored slova</string>
     <string name="layout_section_numeric">Raspored brojeva</string>
+    <string name="layout_section_symbols">Stranice znakova</string>
+    <string name="symbols_page_add">Dodaj stranicu</string>
+    <string name="symbols_page_delete">Obriši stranicu</string>
+    <string name="symbols_page_previous">Prethodna stranica</string>
+    <string name="symbols_page_next">Sljedeća stranica</string>
+    <string name="symbols_page_delete_confirm">Obrisati stranicu znakova %1$s? Njezini znakovi nestaju s tipkovnice.</string>
     <string name="layout_section_keys">Slova i brojevi</string>
     <string name="layout_preset_label">Predložak:</string>
     <string name="layout_preset_custom">Vlastiti raspored</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Brisanje</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Brojevi</string>
+    <string name="a11y_more_symbols">Više znakova</string>
     <string name="a11y_letters">Slova</string>
     <string name="a11y_space">Razmak</string>
     <string name="a11y_period">Točka</string>

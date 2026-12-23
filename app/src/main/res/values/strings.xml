@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Launcher, IME picker, system settings and main screen title -->
     <string name="app_name">Antara Keyboard</string>
@@ -77,18 +77,18 @@
     <string name="help_group_gestures">Gestures on the keyboard</string>
     <string name="help_enable">Turns Antara Keyboard on in Android\'s list of keyboards. Needed once after installing.</string>
     <string name="help_choose">Makes Antara the keyboard you type with. You can also switch keyboards from the keyboard icon in the navigation bar.</string>
-    <string name="help_key_shape">Hexagon, triangle, circle or cube keys. The preview below shows the selected shape. Classic and Classic + numbers are a phone-style keyboard with a fixed 4 or 5 rows.</string>
+    <string name="help_key_shape">Hexagon, triangle, circle or cube keys. The preview below shows the selected shape. Classic-1 and Classic-2 are phone-style keyboards; their number row can be switched on or off.</string>
     <string name="help_rows">3, 4 or 5 rows of keys. Layouts, side buttons and long-press characters follow the row count.</string>
     <string name="help_key_height">Makes the keys taller or shorter. Only the height changes, never the width or the gaps between keys.</string>
     <string name="help_row_spacing">Adds or removes space between the rows of keys. Nothing else changes.</string>
     <string name="help_side_offsets">Moves the side buttons a little left or right, e.g. away from a rounded screen edge, separately for portrait and landscape.</string>
-    <string name="help_layout_keys">Choose a preset (QWERTZ, QWERTY, AZERTY, Dvorak…) or arrange the letters yourself: tap two keys or drag one onto another to swap them. The numeric layout is below; 0–9, ABC and Enter can only be moved.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Choose a preset (QWERTZ, QWERTY, AZERTY, Dvorak…) or arrange the letters yourself: tap two keys or drag one onto another to swap them. Below are the numeric layout and the symbols pages its 1/2 key opens – add or delete pages there; 0–9, ABC, the page key and Enter can only be moved. On Classic-1 and Classic-2 the space is four pieces (␣) that make one key while they are next to each other.</string>
     <string name="help_layout_side">The buttons at the screen edges. Tap one to give it an action (Shift, Backspace, Enter, Space, a character or the emoji picker), drag them to change the order.</string>
     <string name="help_layout_horizontal">The symbols between the two halves of the keyboard in landscape. Any of them can be changed or left empty.</string>
     <string name="help_layout_emoji">Where the emoji categories are shown, and the order and side of the close, backspace and space buttons.</string>
     <string name="help_saved_layouts">Your saved layouts and the backups made by Reset and Import. Preview one, restore its layout and/or colors, rename or delete it.</string>
     <string name="help_lp_alphabet">Holding a letter shows extra characters. Tap a key here to add special letters, symbols or emoji to it.</string>
-    <string name="help_lp_numeric">The same for the keys of the numeric layout.</string>
+    <string name="help_lp_numeric">The same for the keys of the numeric layout and of the symbols pages.</string>
     <string name="help_lp_my_binds">All keys that have long-press characters, in one list. Tap one to change it.</string>
     <string name="help_lp_custom">Puts any text on a key\'s long press, e.g. your e-mail address or a whole message. It is typed exactly as written.</string>
     <string name="help_colors_space">The color of the space keys: the theme color, both the same, or each one its own.</string>
@@ -103,7 +103,7 @@
     <string name="help_vibration">A short vibration on every key press.</string>
     <string name="help_suggestions">Up to three words above the keys; tap one to use it. No autocorrect, and nothing you type is stored.</string>
     <string name="help_double_space_period">Two spaces after a word type a period and a space. Not in passwords, e-mail addresses or links.</string>
-    <string name="help_number_row">Classic + numbers only: shows or hides the row of numbers above the letters.</string>
+    <string name="help_number_row">Classic-1 and Classic-2: shows or hides the row of numbers above the letters, separately for each of them. When it is off, a symbols page with more rows than the letters is shown as two pages.</string>
     <string name="help_reset">Colors, layout or both back to default. The current state is saved in Saved layouts first; long-press characters and the key shape stay.</string>
     <string name="help_export">Saves all settings to a file, e.g. to move them to a new phone. Recent emojis are not included.</string>
     <string name="help_import">Loads settings from an exported file. Your current settings are kept as a backup in Saved layouts.</string>
@@ -113,7 +113,9 @@
     <string name="help_q_delete">Delete and restore text</string>
     <string name="help_delete">Swipe left on the keys or the space around them to delete, swipe right to bring the text back. The longer the swipe, the faster. Holding backspace deletes too.</string>
     <string name="help_q_special">Special characters</string>
-    <string name="help_special">Hold a key, slide to a character and lift your finger.</string>
+    <string name="help_special">Hold a key, slide to a character and lift your finger. For a capital letter, swipe up before holding, or slide above the popup.</string>
+    <string name="help_q_symbols">More symbols</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">On the numeric keyboard, 1/2 opens the next page of symbols (from the last page back to the first); swipe up on it for the page before. Set layout adds more pages.</string>
     <string name="help_q_punctuation">Comma and exclamation mark</string>
     <string name="help_punctuation">Swipe up on . for a comma and on ? for an exclamation mark.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -129,8 +131,8 @@
     <string name="shape_triangle">Triangle</string>
     <string name="shape_circle">Circle</string>
     <string name="shape_cube">Cube</string>
-    <string name="shape_classic">Classic</string>
-    <string name="shape_classic_numbers">Classic + numbers</string>
+    <string name="shape_classic">Classic-2</string>
+    <string name="shape_classic_numbers">Classic-1</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_transparent">Transparent</string>
@@ -200,8 +202,11 @@
     <string name="lp_section_my_binds">My binds</string>
     <string name="lp_title_alphabet">Bind long press - alphabet</string>
     <string name="lp_title_numeric">Bind long press - numeric</string>
+    <string name="lp_title_symbols">Bind long press - symbols page</string>
     <string name="lp_group_alphabet">Alphabet</string>
     <string name="lp_group_numeric">Numeric</string>
+    <string name="lp_group_symbols">Symbols</string>
+    <string name="lp_group_symbols_page">Symbols %1$s</string>
     <string name="lp_no_binds">No long-press binds yet</string>
     <string name="lp_section_custom">Custom text</string>
     <string name="lp_custom_choose_key">Tap a key</string>
@@ -240,6 +245,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Alphabet layout</string>
     <string name="layout_section_numeric">Numeric layout</string>
+    <string name="layout_section_symbols">Symbols pages</string>
+    <string name="symbols_page_add">Add page</string>
+    <string name="symbols_page_delete">Delete page</string>
+    <string name="symbols_page_previous">Previous page</string>
+    <string name="symbols_page_next">Next page</string>
+    <string name="symbols_page_delete_confirm">Delete symbols page %1$s? Its symbols leave the keyboard.</string>
     <string name="layout_section_keys">Letters and numbers</string>
     <string name="layout_preset_label">Preset:</string>
     <string name="layout_preset_custom">Custom layout</string>
@@ -301,6 +312,7 @@
     <string name="a11y_backspace">Backspace</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Numbers</string>
+    <string name="a11y_more_symbols">More symbols</string>
     <string name="a11y_letters">Letters</string>
     <string name="a11y_space">Space</string>
     <string name="a11y_period">Period</string>

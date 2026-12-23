@@ -15,13 +15,16 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withClip
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.extensions.dpF
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -29,6 +32,11 @@ import kotlin.random.Random
  * Looping animated demo of one tutorial gesture or feature: a few keys in the keyboard's colors,
  * a finger that taps / swipes / holds them and a text field above with the result. Drawn in code
  * (no GIFs), so it follows the theme, the key shape and the keyboard's script.
+ *
+ * Every practice demo shows exactly what the step asks for ([TutorialChecks]): as many swipe-ups
+ * as capitals are needed, Shift and then the needed capitals in a row, one delete → restore round
+ * with a dot per round done. The keys scale with the view's height, so the demo also fits the
+ * landscape column next to the texts.
  */
 class TutorialDemoView @JvmOverloads constructor(
     context: Context,
@@ -38,10 +46,16 @@ class TutorialDemoView @JvmOverloads constructor(
     private companion object {
         /** Keys of the Restore demo; one of them is tapped each round. */
         val RESTORE_KEYS = listOf("a", "s", "d", "f")
+        /** Keys of the Capitals demo: a swipe up on the first [TutorialChecks.CAPITALS_NEEDED] of them. */
+        val CAPITALS_KEYS = listOf("a", "s", "d")
+        /** Letters typed after Shift in the caps lock demo (the first [TutorialChecks.CAPS_NEEDED]). */
+        val CAPS_KEYS = listOf("a", "s", "d", "f", "g", "h")
+        /** Key radius the sizes below are tuned for; smaller views scale everything down. */
+        const val KEY_DP = 24f
     }
 
     enum class Demo(val cycleMs: Long, val hasField: Boolean = true) {
-        CAPITALS(2600), CAPS_LOCK(3800), PUNCTUATION(3200), DELETE(3000), RESTORE(4200),
+        CAPITALS(4600), CAPS_LOCK(6200), PUNCTUATION(4600), DELETE(3000), RESTORE(5200),
         LONG_PRESS(3400), EMOJI(3600), SWAP(4400, hasField = false), BIND_EMOJI(4600),
         THEMES(6400, hasField = false)
     }
@@ -79,7 +93,9 @@ class TutorialDemoView @JvmOverloads constructor(
     private val rect = RectF()
 
     private val pad = 12f.dpF(this)
-    private val keyR = 24f.dpF(this)
+    private val baseR = KEY_DP.dpF(this)
+    /** Key radius: [baseR], or less when the view is too short for it. */
+    private var keyR = baseR
     private val field = RectF()
     private val board = RectF()
     private var keyY = 0f
@@ -94,13 +110,16 @@ class TutorialDemoView @JvmOverloads constructor(
             invalidate()
         }
         addListener(object : AnimatorListenerAdapter() {
-            // Restore demo: another key every round
+            // Restore demo: another key every round, the dots count the rounds
             override fun onAnimationRepeat(animation: Animator) {
                 tapKey = (tapKey + 1 + Random.nextInt(RESTORE_KEYS.size - 1)) % RESTORE_KEYS.size
+                round = (round + 1) % TutorialChecks.RESTORE_ROUNDS
             }
         })
     }
     private var tapKey = 1
+    /** Restore demo: rounds completed before the current one (0 … RESTORE_ROUNDS − 1). */
+    private var round = 0
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -109,6 +128,7 @@ class TutorialDemoView @JvmOverloads constructor(
     private fun restart() {
         animator.cancel()
         animator.duration = demo.cycleMs
+        round = 0
         layoutAreas()
         if (isAttachedToWindow) animator.start()
         invalidate()
@@ -132,9 +152,15 @@ class TutorialDemoView @JvmOverloads constructor(
             field.bottom + 8f.dpF(this)
         } else 0f
         board.set(0f, top, width.toFloat(), height.toFloat())
+        // The popup row above the keys (2.4 r up, 0.78 r + 6 dp tall) must stay below the field:
+        // height − keyR − 10 dp − 3.18 keyR − 6 dp ≥ top
+        keyR = ((height - top - 16f.dpF(this)) / 4.18f).coerceIn(min(14f.dpF(this), baseR), baseR)
         keyY = height - keyR - 10f.dpF(this)
         popupY = keyY - 2.4f * keyR
     }
+
+    /** A size tuned for [KEY_DP] keys, scaled with the key size this view got. */
+    private fun sized(dp: Float) = dp.dpF(this) * keyR / baseR
 
     override fun onDraw(canvas: Canvas) {
         fill.color = bg
@@ -155,64 +181,89 @@ class TutorialDemoView @JvmOverloads constructor(
 
     /* ───────── demos ───────── */
 
+    /** As many swipe-ups as capitals the step needs, on keys next to each other. */
     private fun drawCapitals(canvas: Canvas) {
-        val labels = listOf("s", "a", "d").map(letter)
-        val swipe = ease(seg(.22f, .48f))
-        val pressed = t in .16f..0.5f
-        labels.forEachIndexed { i, label ->
-            val up = i == 1 && swipe > .45f
-            drawKey(canvas, keyX(i, 3), keyY, if (up) label.uppercase() else label,
-                fillColor = if (i == 1 && pressed) keyFillPressed else keyFill)
-        }
-        drawField(canvas, if (t >= .48f) labels[1].uppercase() else "")
-        val y = keyY - swipe * 1.7f * keyR
-        val alpha = seg(.08f, .16f) * (1 - seg(.56f, .64f))
-        drawTrail(canvas, keyX(1, 3), keyY, keyX(1, 3), y, alpha)
-        drawFinger(canvas, keyX(1, 3), y, alpha, pressed)
+        val keys = CAPITALS_KEYS.map(letter).map { SwipeKey(it, result = it.uppercase()) }
+        drawSwipeUps(canvas, keys, order = (0 until TutorialChecks.CAPITALS_NEEDED).toList())
     }
 
-    private fun drawCapsLock(canvas: Canvas) {
-        val shiftOn = t in .10f..0.80f
-        val letters = listOf("o", "k").map(letter)
-        val labels = listOf(if (shiftOn) KeyMarkers.SHIFT_ON else KeyMarkers.SHIFT_OFF) +
-            letters.map { if (shiftOn) it.uppercase() else it }
-        val taps = listOf(.10f to 0, .34f to 1, .54f to 2, .80f to 0)
-        labels.forEachIndexed { i, label ->
-            val down = taps.any { (at, key) -> key == i && t in at..(at + .05f) }
-            drawKey(canvas, keyX(i, 3), keyY, label, fillColor = if (down) keyFillPressed else keyFill)
-        }
+    /** Swipe up on `.` for a comma, then on `?` for an exclamation mark. */
+    private fun drawPunctuation(canvas: Canvas) {
+        val keys = listOf(SwipeKey(".", sub = ",", result = ","), SwipeKey("?", sub = "!", result = "!"))
+        drawSwipeUps(canvas, keys, order = listOf(0, 1))
+    }
+
+    private class SwipeKey(val label: String, val sub: String? = null, val result: String)
+
+    /**
+     * [keys] in a row; the finger swipes up on each key of [order] in turn (moving over to the
+     * next one in between) and every swipe types that key's result into the field.
+     */
+    private fun drawSwipeUps(canvas: Canvas, keys: List<SwipeKey>, order: List<Int>) {
+        val n = keys.size
+        val first = .10f
+        val period = .38f
+        val dur = .22f
+        val starts = order.indices.map { first + it * period }
+        fun phase(i: Int) = ease(seg(starts[i], starts[i] + dur))
+
         val typed = buildString {
-            if (t >= .34f) append(letters[0].uppercase())
-            if (t >= .54f) append(letters[1].uppercase())
+            order.forEachIndexed { i, k -> if (t >= starts[i] + dur) append(keys[k].result) }
+        }
+        keys.forEachIndexed { k, key ->
+            val i = order.indexOf(k)
+            val active = i >= 0 && t in (starts[i] - .02f)..(starts[i] + dur + .02f)
+            // A letter shows its capital once the swipe is far enough; . and ? keep their label
+            val lifted = i >= 0 && key.sub == null && phase(i) > .45f && t <= starts[i] + dur + .02f
+            drawKey(canvas, keyX(k, n), keyY, if (lifted) key.result else key.label, sub = key.sub,
+                subHighlighted = active, fillColor = if (active) keyFillPressed else keyFill)
         }
         drawField(canvas, typed)
-        drawTaps(canvas, taps.map { (at, key) -> Tap(at, keyX(key, 3), keyY) })
+
+        // Finger: one swipe after the other, sliding down to the next key in between
+        val last = order.lastIndex
+        var x = keyX(order[0], n)
+        var y = keyY
+        for (i in order.indices) {
+            val s = starts[i]
+            if (t >= s) {
+                x = keyX(order[i], n)
+                y = keyY - phase(i) * 1.7f * keyR
+            }
+            if (i < last && t >= s + dur + .04f) {
+                val f = ease(seg(s + dur + .04f, starts[i + 1] - .02f))
+                x = lerp(keyX(order[i], n), keyX(order[i + 1], n), f)
+                y = lerp(keyY - 1.7f * keyR, keyY, f)
+            }
+        }
+        val end = starts[last] + dur
+        val alpha = seg(.04f, first) * (1 - seg(end + .06f, end + .14f))
+        for (i in order.indices) {
+            if (t in starts[i]..(starts[i] + dur + .04f)) {
+                drawTrail(canvas, keyX(order[i], n), keyY, x, y, alpha, arrow = true)
+            }
+        }
+        drawFinger(canvas, x, y, alpha, pressed = order.indices.any { t in starts[it]..(starts[it] + dur) })
     }
 
-    private fun drawPunctuation(canvas: Canvas) {
-        val keys = listOf("." to ",", "?" to "!")
-        val s0 = ease(seg(.12f, .36f))
-        val s1 = ease(seg(.56f, .80f))
-        keys.forEachIndexed { i, (main, sub) ->
-            val swiping = (i == 0 && t in .10f..0.38f) || (i == 1 && t in .54f..0.82f)
-            drawKey(canvas, keyX(i, 2), keyY, main, sub = sub, subHighlighted = swiping,
-                fillColor = if (swiping) keyFillPressed else keyFill)
+    /** Shift once, then the needed capitals one after the other, then Shift off again. */
+    private fun drawCapsLock(canvas: Canvas) {
+        val letters = CAPS_KEYS.take(TutorialChecks.CAPS_NEEDED).map(letter)
+        val n = letters.size + 1
+        val shiftOn = t in .08f..0.84f
+        val labels = listOf(if (shiftOn) KeyMarkers.SHIFT_ON else KeyMarkers.SHIFT_OFF) +
+            letters.map { if (shiftOn) it.uppercase() else it }
+        // Shift, every letter in turn (key i + 1), Shift again
+        val letterTaps = letters.indices.map { (.22f + it * .12f) to it + 1 }
+        val taps = listOf(.08f to 0) + letterTaps + listOf(.84f to 0)
+        labels.forEachIndexed { i, label ->
+            val down = taps.any { (at, key) -> key == i && t in at..(at + .05f) }
+            drawKey(canvas, keyX(i, n), keyY, label, fillColor = if (down) keyFillPressed else keyFill)
         }
-        drawField(canvas, (if (t >= .36f) "," else "") + (if (t >= .80f) "!" else ""))
-
-        val (x, y) = when {
-            t < .42f -> keyX(0, 2) to keyY - s0 * 1.7f * keyR
-            t < .54f -> {
-                val f = ease(seg(.42f, .54f))
-                lerp(keyX(0, 2), keyX(1, 2), f) to lerp(keyY - 1.7f * keyR, keyY, f)
-            }
-            else -> keyX(1, 2) to keyY - s1 * 1.7f * keyR
-        }
-        val alpha = seg(.04f, .10f) * (1 - seg(.86f, .92f))
-        if (t < .42f) drawTrail(canvas, keyX(0, 2), keyY, x, y, alpha)
-        if (t >= .54f) drawTrail(canvas, keyX(1, 2), keyY, x, y, alpha)
-        drawFinger(canvas, x, y, alpha,
-            pressed = t in .12f..0.38f || t in .56f..0.82f)
+        val typed = letters.filterIndexed { i, _ -> t >= letterTaps[i].first + .02f }
+            .joinToString("") { it.uppercase() }
+        drawField(canvas, typed)
+        drawTaps(canvas, taps.map { (at, key) -> Tap(at, keyX(key, n), keyY) })
     }
 
     private fun drawDeleteRestore(canvas: Canvas) {
@@ -225,34 +276,50 @@ class TutorialDemoView @JvmOverloads constructor(
         val to = keyX(0, 4) - keyR
         val x = lerp(from, to, p)
         val alpha = seg(.06f, .14f) * (1 - seg(.66f, .74f))
-        drawTrail(canvas, from, keyY, x, keyY, alpha)
+        drawTrail(canvas, from, keyY, x, keyY, alpha, arrow = true)
         drawFinger(canvas, x, keyY, alpha, pressed = t in .14f..0.64f)
     }
 
-    /** One round of the Restore step: tap a random key, swipe left (gone), swipe right (back). */
+    /**
+     * One round of the Restore step: tap a key (the letter appears), swipe left over the keys
+     * (the letter slides out – deleted), swipe right (it slides back in – restored). A dot in the
+     * field fills for every round done; after the needed rounds they start over.
+     */
     private fun drawRestoreRound(canvas: Canvas) {
+        val n = RESTORE_KEYS.size
         val labels = RESTORE_KEYS.map(letter)
-        val tapping = t in .08f..0.16f
+        val tapping = t in .10f..0.16f
         labels.forEachIndexed { i, label ->
-            drawKey(canvas, keyX(i, 4), keyY, label,
+            drawKey(canvas, keyX(i, n), keyY, label,
                 fillColor = if (i == tapKey && tapping) keyFillPressed else keyFill)
         }
-        val typed = t >= .14f && t !in .36f..<.70f
-        drawField(canvas, if (typed) labels[tapKey] else "")
+        val right = keyX(n - 1, n) + keyR * .6f
+        val left = keyX(0, n) - keyR * .6f
+        val del = ease(seg(.30f, .50f))
+        val res = ease(seg(.64f, .84f))
 
-        val left = keyX(0, 4) - keyR
-        val right = keyX(3, 4) + keyR
-        val del = ease(seg(.24f, .48f))
-        val res = ease(seg(.58f, .82f))
-        val (x, alpha) = when {
-            t < .20f -> keyX(tapKey, 4) to seg(.02f, .08f)
-            t < .24f -> lerp(keyX(tapKey, 4), right, ease(seg(.18f, .24f))) to 1f
-            t < .52f -> lerp(right, left, del) to 1f
-            else -> lerp(left, right, res) to 1 - seg(.86f, .94f)
+        // The letter: typed at the tap, slides out while the delete swipe passes, back in with the restore swipe
+        val gone = seg(.36f, .46f)
+        val back = seg(.70f, .80f)
+        val slide = 28f.dpF(this)
+        when {
+            t < .14f -> drawField(canvas, "")
+            t < .60f -> drawField(canvas, labels[tapKey], textOffset = -gone * slide, textAlpha = 1 - gone)
+            else -> drawField(canvas, labels[tapKey], textOffset = -(1 - back) * slide, textAlpha = back)
         }
-        if (t in .24f..0.50f) drawTrail(canvas, right, keyY, x, keyY, alpha)
-        if (t in .58f..0.86f) drawTrail(canvas, left, keyY, x, keyY, alpha)
-        drawFinger(canvas, x, keyY, alpha, pressed = tapping || t in .24f..0.48f || t in .58f..0.82f)
+        drawRoundDots(canvas, done = round + if (t >= .90f) 1 else 0)
+
+        val (x, pressed) = when {
+            t < .20f -> keyX(tapKey, n) to tapping
+            t < .30f -> lerp(keyX(tapKey, n), right, ease(seg(.20f, .28f))) to false
+            t < .56f -> lerp(right, left, del) to (t in .30f..0.52f)
+            t < .64f -> left to false
+            else -> lerp(left, right, res) to (t in .64f..0.86f)
+        }
+        val alpha = seg(.02f, .08f) * (1 - seg(.88f, .94f))
+        if (t in .30f..0.54f) drawTrail(canvas, right, keyY, x, keyY, alpha, arrow = true)
+        if (t in .64f..0.88f) drawTrail(canvas, left, keyY, x, keyY, alpha, arrow = true)
+        drawFinger(canvas, x, keyY, alpha, pressed)
     }
 
     private fun drawLongPress(canvas: Canvas) {
@@ -282,7 +349,7 @@ class TutorialDemoView @JvmOverloads constructor(
             drawKey(canvas, keyX(i, 3), keyY, label, sub = sub, subHighlighted = i == 1 && t in .08f..0.32f,
                 fillColor = if (i == 2) accent else keyFill, textColor = if (i == 2) accentText else keyText)
         }
-        drawTrail(canvas, keyX(1, 3), keyY, keyX(1, 3), keyY - swipe * 1.7f * keyR, 1 - seg(.30f, .36f))
+        drawTrail(canvas, keyX(1, 3), keyY, keyX(1, 3), keyY - swipe * 1.7f * keyR, 1 - seg(.30f, .36f), arrow = true)
 
         // The emoji panel covers the keys, like on the keyboard
         val panel = seg(.30f, .36f) * (1 - seg(.80f, .86f))
@@ -295,7 +362,7 @@ class TutorialDemoView @JvmOverloads constructor(
         if (panel > 0) {
             fill.color = ColorUtils.setAlphaComponent(bg, (panel * 255).toInt())
             canvas.drawRoundRect(board, 16f.dpF(this), 16f.dpF(this), fill)
-            text.textSize = 24f.dpF(this)
+            text.textSize = sized(24f)
             text.alpha = (panel * 255).toInt()
             emoji.forEachIndexed { i, e -> canvas.drawText(e, emojiX(i), centerY(emojiY(i)), text) }
             text.alpha = 255
@@ -342,9 +409,9 @@ class TutorialDemoView @JvmOverloads constructor(
         fill.color = accent
         val bx = x + keyR * .8f
         val by = keyY - keyR * .8f
-        canvas.drawCircle(bx, by, 9f.dpF(this), fill)
+        canvas.drawCircle(bx, by, sized(9f), fill)
         text.color = accentText
-        text.textSize = 11f.dpF(this)
+        text.textSize = sized(11f)
         canvas.drawText(count.toString(), bx, centerY(by), text)
 
         // Phase 1: the picker, tap 🔥, it flies onto the key
@@ -354,7 +421,7 @@ class TutorialDemoView @JvmOverloads constructor(
         if (pickerAlpha > 0) drawPopup(canvas, picker, pickerXs, selected = if (t in .12f..0.36f) 3 else -1, alpha = pickerAlpha)
         val fly = ease(seg(.16f, .32f))
         if (t in .16f..0.32f) {
-            text.textSize = lerp(20f, 12f, fly).dpF(this)
+            text.textSize = sized(lerp(20f, 12f, fly))
             canvas.drawText("🔥", lerp(pickerXs[3], bx, fly), centerY(lerp(popupY, by, fly)), text)
         }
 
@@ -461,10 +528,10 @@ class TutorialDemoView @JvmOverloads constructor(
         canvas.drawPath(path, hexPaint)
 
         text.color = textColor
-        text.textSize = (r / keyR) * 18f.dpF(this)
+        text.textSize = (r / keyR) * sized(18f)
         canvas.drawText(label, cx, centerY(cy), text)
         if (sub != null) {
-            text.textSize = (if (subHighlighted) 14f else 10f).dpF(this)
+            text.textSize = sized(if (subHighlighted) 14f else 10f)
             text.color = if (subHighlighted) accent else ColorUtils.setAlphaComponent(textColor, 0xAA)
             canvas.drawText(sub, cx + r * .42f, centerY(cy - r * .5f), text)
         }
@@ -507,12 +574,16 @@ class TutorialDemoView @JvmOverloads constructor(
             fill.color = ColorUtils.setAlphaComponent(if (i == selected) accent else keyFill, a)
             canvas.drawRoundRect(rect, 8f.dpF(this), 8f.dpF(this), fill)
             text.color = ColorUtils.setAlphaComponent(if (i == selected) accentText else keyText, a)
-            text.textSize = 18f.dpF(this)
+            text.textSize = sized(18f)
             canvas.drawText(c, xs[i], centerY(popupY), text)
         }
     }
 
-    private fun drawField(canvas: Canvas, value: String) {
+    /**
+     * The text field with [value] in it; [textOffset] / [textAlpha] slide and fade the text
+     * (a letter being deleted or restored), the caret follows it.
+     */
+    private fun drawField(canvas: Canvas, value: String, textOffset: Float = 0f, textAlpha: Float = 1f) {
         fill.color = fieldBg
         canvas.drawRoundRect(field, 10f.dpF(this), 10f.dpF(this), fill)
         stroke.color = fieldBorder
@@ -523,18 +594,41 @@ class TutorialDemoView @JvmOverloads constructor(
         text.color = fieldText
         text.textSize = 16f.dpF(this)
         val x = field.left + 12f.dpF(this)
-        canvas.drawText(value, x, centerY(field.centerY()), text)
+        canvas.withClip(field) {
+            text.alpha = (textAlpha * 255).toInt()
+            drawText(value, x + textOffset, centerY(field.centerY()), text)
+            text.alpha = 255
+        }
+        // Caret after the text that is there
+        val cx = x + text.measureText(value) * textAlpha + 2f.dpF(this)
         text.textAlign = Paint.Align.CENTER
-        // Caret
-        val cx = x + text.measureText(value) + 2f.dpF(this)
         stroke.color = accent
         stroke.strokeWidth = 2f.dpF(this)
         canvas.drawLine(cx, field.top + 9f.dpF(this), cx, field.bottom - 9f.dpF(this), stroke)
     }
 
+    /** Restore step: one dot per needed round at the end of the field, [done] of them filled. */
+    private fun drawRoundDots(canvas: Canvas, done: Int) {
+        val n = TutorialChecks.RESTORE_ROUNDS
+        val r = 4f.dpF(this)
+        val gap = 14f.dpF(this)
+        val y = field.centerY()
+        for (i in 0 until n) {
+            val x = field.right - 14f.dpF(this) - (n - 1 - i) * gap
+            if (i < done) {
+                fill.color = accent
+                canvas.drawCircle(x, y, r, fill)
+            } else {
+                stroke.color = ColorUtils.setAlphaComponent(fieldText, 0x66)
+                stroke.strokeWidth = 1.5f.dpF(this)
+                canvas.drawCircle(x, y, r, stroke)
+            }
+        }
+    }
+
     private fun drawFinger(canvas: Canvas, x: Float, y: Float, alpha: Float, pressed: Boolean) {
         if (alpha <= 0f) return
-        val r = (if (pressed) 12f else 15f).dpF(this)
+        val r = sized(if (pressed) 12f else 15f)
         fill.color = ColorUtils.setAlphaComponent(fieldText, (alpha * 0x55).toInt())
         canvas.drawCircle(x, y, r, fill)
         stroke.color = ColorUtils.setAlphaComponent(fieldText, (alpha * 0xDD).toInt())
@@ -542,26 +636,38 @@ class TutorialDemoView @JvmOverloads constructor(
         canvas.drawCircle(x, y, r, stroke)
     }
 
-    /** Path of a swipe behind the finger. */
-    private fun drawTrail(canvas: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, alpha: Float) {
+    /** Path of a swipe behind the finger; [arrow] adds an arrowhead at the finger's end showing the direction. */
+    private fun drawTrail(canvas: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, alpha: Float, arrow: Boolean = false) {
         if (alpha <= 0f || (x0 == x1 && y0 == y1)) return
         stroke.color = ColorUtils.setAlphaComponent(accent, (alpha * 0x99).toInt())
         stroke.strokeWidth = 4f.dpF(this)
         stroke.strokeCap = Paint.Cap.ROUND
         canvas.drawLine(x0, y0, x1, y1, stroke)
+        if (!arrow) return
+        // Two short lines back from the tip, 35° to each side of the direction
+        val dir = atan2(y1 - y0, x1 - x0)
+        val len = sized(9f)
+        for (side in listOf(-1, 1)) {
+            val a = dir + side * (PI - 0.6).toFloat()
+            canvas.drawLine(x1, y1, x1 + len * cos(a), y1 + len * sin(a), stroke)
+        }
     }
 
     /** Arc that fills while a key is held (long press timeout). */
     private fun drawHoldRing(canvas: Canvas, x: Float, y: Float, progress: Float, visible: Boolean) {
         if (!visible || progress <= 0f) return
-        val r = 20f.dpF(this)
+        val r = sized(20f)
         rect.set(x - r, y - r, x + r, y + r)
         stroke.color = accent
         stroke.strokeWidth = 3f.dpF(this)
         canvas.drawArc(rect, -90f, 360f * progress, false, stroke)
     }
 
-    private fun keyX(i: Int, n: Int) = width / 2f + (i - (n - 1) / 2f) * 2.3f * keyR
+    /** Center of key [i] of [n] in a row; the keys move closer when the row would not fit. */
+    private fun keyX(i: Int, n: Int): Float {
+        val step = if (n > 1) min(2.3f * keyR, (width - 2 * pad - 2 * keyR) / (n - 1)) else 0f
+        return width / 2f + (i - (n - 1) / 2f) * step
+    }
 
     private fun cellXs(center: Float, n: Int): List<Float> {
         val step = keyR * 1.75f

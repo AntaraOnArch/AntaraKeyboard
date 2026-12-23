@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara-näppäimistö</string>
     <string name="main_enable">Ota käyttöön</string>
     <string name="main_choose">Valitse</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Eleet näppäimistöllä</string>
     <string name="help_enable">Ottaa Antara-näppäimistön käyttöön Androidin näppäimistöluettelossa. Tarvitaan kerran asennuksen jälkeen.</string>
     <string name="help_choose">Tekee Antarasta näppäimistön, jolla kirjoitat. Voit vaihtaa näppäimistöä myös navigointipalkin näppäimistökuvakkeesta.</string>
-    <string name="help_key_shape">Kuusikulmio-, kolmio-, ympyrä- tai kuutionäppäimet. Alla oleva esikatselu näyttää valitun muodon. Klassinen ja Klassinen + numerot ovat puhelimen näppäimistö, jossa on aina 4 tai 5 riviä.</string>
+    <string name="help_key_shape">Kuusikulmio-, kolmio-, ympyrä- tai kuutionäppäimet. Alla oleva esikatselu näyttää valitun muodon. Klassinen-1 ja Klassinen-2 ovat puhelimen näppäimistöjä; niiden numerorivin voi kytkeä päälle tai pois.</string>
     <string name="help_rows">3, 4 tai 5 näppäinriviä. Asettelut, sivupainikkeet ja pitkän painalluksen merkit seuraavat rivimäärää.</string>
     <string name="help_key_height">Tekee näppäimistä korkeampia tai matalampia. Vain korkeus muuttuu, ei koskaan leveys tai näppäinten välit.</string>
     <string name="help_row_spacing">Lisää tai vähentää tilaa näppäinrivien välillä. Mikään muu ei muutu.</string>
     <string name="help_side_offsets">Siirtää sivupainikkeita hieman vasemmalle tai oikealle, esim. pois pyöristetyltä näytön reunalta, erikseen pysty- ja vaakasuunnassa.</string>
-    <string name="help_layout_keys">Valitse valmis asettelu (QWERTZ, QWERTY, AZERTY, Dvorak…) tai järjestä kirjaimet itse: napauta kahta näppäintä tai vedä yksi toisen päälle vaihtaaksesi ne. Alla on numeroasettelu; 0–9, ABC ja Enter voi vain siirtää.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Valitse valmis asettelu (QWERTZ, QWERTY, AZERTY, Dvorak…) tai järjestä kirjaimet itse: napauta kahta näppäintä tai vedä yksi toisen päälle vaihtaaksesi ne. Alla ovat numeroasettelu ja symbolisivut, jotka sen 1/2-näppäin avaa – siellä sivuja lisätään ja poistetaan; 0–9, ABC, sivunäppäin ja Enter voi vain siirtää. Klassinen-1:ssä ja Klassinen-2:ssa välilyönti on neljä osaa (␣), jotka vierekkäin ovat yksi näppäin.</string>
     <string name="help_layout_side">Näytön reunojen painikkeet. Napauta painiketta antaaksesi sille toiminnon (Shift, askelpalautin, Enter, välilyönti, merkki tai emojivalitsin), vedä niitä muuttaaksesi järjestystä.</string>
     <string name="help_layout_horizontal">Näppäimistön puolikkaiden väliset symbolit vaakasuunnassa. Jokaisen voi vaihtaa tai jättää tyhjäksi.</string>
     <string name="help_layout_emoji">Missä emojiluokat näkyvät sekä sulje-, poista- ja välilyöntipainikkeiden järjestys ja puoli.</string>
     <string name="help_saved_layouts">Tallennetut asettelusi ja palautuksen ja tuonnin tekemät varmuuskopiot. Esikatsele, palauta asettelu ja/tai värit, nimeä uudelleen tai poista.</string>
     <string name="help_lp_alphabet">Kirjaimen pitäminen näyttää lisämerkit. Napauta tässä näppäintä lisätäksesi siihen erikoiskirjaimia, symboleja tai emojeja.</string>
-    <string name="help_lp_numeric">Sama numeroasettelun näppäimille.</string>
+    <string name="help_lp_numeric">Sama numeroasettelun ja symbolisivujen näppäimille.</string>
     <string name="help_lp_my_binds">Kaikki näppäimet, joilla on pitkän painalluksen merkkejä, yhdessä luettelossa. Napauta näppäintä muuttaaksesi sitä.</string>
     <string name="help_lp_custom">Lisää minkä tahansa tekstin näppäimen pitkään painallukseen, esim. sähköpostiosoitteesi tai kokonaisen viestin. Se kirjoitetaan täsmälleen sellaisenaan.</string>
     <string name="help_colors_space">Välilyöntinäppäinten väri: teeman väri, molemmat samat tai kummallakin oma.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Lyhyt värinä jokaisella näppäinpainalluksella.</string>
     <string name="help_suggestions">Enintään kolme sanaa näppäinten yläpuolella; napauta sanaa käyttääksesi sitä. Ei automaattista korjausta, eikä mitään kirjoittamaasi tallenneta.</string>
     <string name="help_double_space_period">Kaksi välilyöntiä sanan jälkeen kirjoittaa pisteen ja välilyönnin. Ei salasanoissa, sähköpostiosoitteissa tai linkeissä.</string>
-    <string name="help_number_row">Vain Klassinen + numerot: näyttää tai piilottaa kirjainten yläpuolella olevan numerorivin.</string>
+    <string name="help_number_row">Klassinen-1 ja Klassinen-2: näyttää tai piilottaa kirjainten yläpuolella olevan numerorivin, kummallekin erikseen. Kun se on pois päältä, symbolisivu, jossa on enemmän rivejä kuin kirjaimissa, näytetään kahtena sivuna.</string>
     <string name="help_reset">Värit, asettelu tai molemmat oletuksiin. Nykyinen tila tallennetaan ensin Tallennettuihin asetteluihin; pitkän painalluksen merkit ja näppäinten muoto säilyvät.</string>
     <string name="help_export">Tallentaa kaikki asetukset tiedostoon, esim. siirtoa varten uuteen puhelimeen. Viimeisimmät emojit eivät ole mukana.</string>
     <string name="help_import">Lataa asetukset viedystä tiedostosta. Nykyiset asetuksesi säilyvät varmuuskopiona Tallennetuissa asetteluissa.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Tekstin poisto ja palautus</string>
     <string name="help_delete">Pyyhkäise vasemmalle näppäinten tai niiden ympärillä olevan tilan päällä poistaaksesi, oikealle palauttaaksesi tekstin. Mitä pidempi pyyhkäisy, sitä nopeammin. Askelpalauttimen pitäminen poistaa myös.</string>
     <string name="help_q_special">Erikoismerkit</string>
-    <string name="help_special">Pidä näppäintä, liu\'uta merkin kohdalle ja nosta sormi.</string>
+    <string name="help_special">Pidä näppäintä, liu\'uta merkin kohdalle ja nosta sormi. Saat ison kirjaimen pyyhkäisemällä ylös ennen pitämistä tai liu\'uttamalla ponnahdusikkunan yläpuolelle.</string>
+    <string name="help_q_symbols">Lisää symboleita</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Numeronäppäimistöllä 1/2 avaa seuraavan symbolisivun (viimeiseltä taas ensimmäisen); pyyhkäise sitä ylöspäin edelliseen. Lisää sivuja lisätään kohdassa ”Muokkaa asettelua”.</string>
     <string name="help_q_punctuation">Pilkku ja huutomerkki</string>
     <string name="help_punctuation">Pyyhkäise ylös . -näppäimellä pilkkua ja ? -näppäimellä huutomerkkiä varten.</string>
     <string name="help_q_emoji">Emojit</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Kolmio</string>
     <string name="shape_circle">Ympyrä</string>
     <string name="shape_cube">Kuutio</string>
-    <string name="shape_classic">Klassinen</string>
-    <string name="shape_classic_numbers">Klassinen + numerot</string>
+    <string name="shape_classic">Klassinen-2</string>
+    <string name="shape_classic_numbers">Klassinen-1</string>
     <string name="theme_light">Vaalea</string>
     <string name="theme_dark">Tumma</string>
     <string name="theme_transparent">Läpinäkyvä</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Omat määritykset</string>
     <string name="lp_title_alphabet">Pitkä painallus – kirjaimet</string>
     <string name="lp_title_numeric">Pitkä painallus – numerot</string>
+    <string name="lp_title_symbols">Pitkä painallus – symbolisivu</string>
     <string name="lp_group_alphabet">Kirjaimet</string>
     <string name="lp_group_numeric">Numerot</string>
+    <string name="lp_group_symbols">Symbolit</string>
+    <string name="lp_group_symbols_page">Symbolit %1$s</string>
     <string name="lp_no_binds">Ei vielä määrityksiä</string>
     <string name="lp_section_custom">Oma teksti</string>
     <string name="lp_custom_choose_key">Napauta näppäintä</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Kirjainasettelu</string>
     <string name="layout_section_numeric">Numeroasettelu</string>
+    <string name="layout_section_symbols">Symbolisivut</string>
+    <string name="symbols_page_add">Lisää sivu</string>
+    <string name="symbols_page_delete">Poista sivu</string>
+    <string name="symbols_page_previous">Edellinen sivu</string>
+    <string name="symbols_page_next">Seuraava sivu</string>
+    <string name="symbols_page_delete_confirm">Poistetaanko symbolisivu %1$s? Sen symbolit poistuvat näppäimistöltä.</string>
     <string name="layout_section_keys">Kirjaimet ja numerot</string>
     <string name="layout_preset_label">Malli:</string>
     <string name="layout_preset_custom">Oma asettelu</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Askelpalautin</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Numerot</string>
+    <string name="a11y_more_symbols">Lisää symboleita</string>
     <string name="a11y_letters">Kirjaimet</string>
     <string name="a11y_space">Välilyönti</string>
     <string name="a11y_period">Piste</string>

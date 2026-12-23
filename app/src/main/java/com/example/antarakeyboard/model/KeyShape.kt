@@ -9,10 +9,16 @@ enum class KeyShape {
     CIRCLE,
     CUBE,
 
-    /** Classic phone keyboard: 3 letter rows + a bottom row, keys of different widths (4 rows). */
+    /**
+     * Classic-2 (shown under that name; the stored name stays): iPhone-like phone keyboard,
+     * keys of different widths, side buttons, number row off by default.
+     */
     CLASSIC,
 
-    /** Classic phone keyboard with a number row on top (5 rows). */
+    /**
+     * Classic-1 (shown under that name; the stored name stays): Samsung-like phone keyboard,
+     * `?` next to the space, number row on by default. The default shape of a new install.
+     */
     CLASSIC_NUMBERS;
 
     /** A classic layout (fixed rows, full-width rows, keys of different widths, see ClassicLayouts). */

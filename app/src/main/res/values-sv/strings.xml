@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara tangentbord</string>
     <string name="main_enable">Aktivera</string>
     <string name="main_choose">Välj</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gester på tangentbordet</string>
     <string name="help_enable">Slår på Antara-tangentbordet i Androids lista över tangentbord. Behövs en gång efter installationen.</string>
     <string name="help_choose">Gör Antara till tangentbordet du skriver med. Du kan också byta tangentbord med tangentbordsikonen i navigeringsfältet.</string>
-    <string name="help_key_shape">Sexkantiga, trekantiga, runda eller kubformade tangenter. Förhandsvisningen nedan visar vald form. Klassisk och Klassisk + siffror är ett telefontangentbord med fasta 4 eller 5 rader.</string>
+    <string name="help_key_shape">Sexkantiga, trekantiga, runda eller kubformade tangenter. Förhandsvisningen nedan visar vald form. Klassisk-1 och Klassisk-2 är telefontangentbord; deras sifferrad kan slås på eller av.</string>
     <string name="help_rows">3, 4 eller 5 rader tangenter. Layouter, sidoknappar och tecken vid långt tryck följer antalet rader.</string>
     <string name="help_key_height">Gör tangenterna högre eller lägre. Bara höjden ändras, aldrig bredden eller avstånden mellan tangenterna.</string>
     <string name="help_row_spacing">Lägger till eller tar bort utrymme mellan tangentraderna. Inget annat ändras.</string>
     <string name="help_side_offsets">Flyttar sidoknapparna lite åt vänster eller höger, t.ex. bort från en rundad skärmkant, separat för stående och liggande läge.</string>
-    <string name="help_layout_keys">Välj en mall (QWERTZ, QWERTY, AZERTY, Dvorak…) eller placera bokstäverna själv: tryck på två tangenter eller dra en till en annan för att byta plats på dem. Sifferlayouten finns nedanför; 0–9, ABC och Enter kan bara flyttas.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Välj en mall (QWERTZ, QWERTY, AZERTY, Dvorak…) eller placera bokstäverna själv: tryck på två tangenter eller dra en till en annan för att byta plats på dem. Nedanför finns sifferlayouten och symbolsidorna som dess tangent 1/2 öppnar – där läggs sidor till och tas bort; 0–9, ABC, sidtangenten och Enter kan bara flyttas. På Klassisk-1 och Klassisk-2 består blanksteget av fyra delar (␣) som bildar en tangent när de står bredvid varandra.</string>
     <string name="help_layout_side">Knapparna vid skärmkanterna. Tryck på en för att ge den en åtgärd (Shift, Backsteg, Enter, mellanslag, ett tecken eller emojiväljaren), dra dem för att ändra ordningen.</string>
     <string name="help_layout_horizontal">Symbolerna mellan tangentbordets två halvor i liggande läge. Var och en kan ändras eller lämnas tom.</string>
     <string name="help_layout_emoji">Var emojikategorierna visas, och ordning och sida för knapparna för stäng, radera och mellanslag.</string>
     <string name="help_saved_layouts">Dina sparade layouter och säkerhetskopiorna från återställning och import. Förhandsgranska, återställ layout och/eller färger, byt namn eller radera.</string>
     <string name="help_lp_alphabet">När du håller en bokstav visas fler tecken. Tryck på en tangent här för att lägga till specialbokstäver, symboler eller emoji.</string>
-    <string name="help_lp_numeric">Samma sak för tangenterna i sifferlayouten.</string>
+    <string name="help_lp_numeric">Samma sak för tangenterna i sifferlayouten och på symbolsidorna.</string>
     <string name="help_lp_my_binds">Alla tangenter med tecken vid långt tryck i en lista. Tryck på en för att ändra den.</string>
     <string name="help_lp_custom">Lägger valfri text på en tangents långa tryck, t.ex. din e-postadress eller ett helt meddelande. Den skrivs exakt som den står.</string>
     <string name="help_colors_space">Färgen på mellanslagstangenterna: temafärgen, båda lika eller var sin.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">En kort vibration vid varje tangenttryck.</string>
     <string name="help_suggestions">Upp till tre ord ovanför tangenterna; tryck på ett för att använda det. Ingen autokorrigering, och inget du skriver sparas.</string>
     <string name="help_double_space_period">Två blanksteg efter ett ord skriver punkt och blanksteg. Inte i lösenord, e-postadresser eller länkar.</string>
-    <string name="help_number_row">Endast Klassisk + siffror: visar eller döljer sifferraden ovanför bokstäverna.</string>
+    <string name="help_number_row">Klassisk-1 och Klassisk-2: visar eller döljer sifferraden ovanför bokstäverna, för var och en för sig. När den är av visas en symbolsida med fler rader än bokstäverna som två sidor.</string>
     <string name="help_reset">Färger, layout eller båda till standard. Det aktuella läget sparas först i Sparade layouter; tecken vid långt tryck och tangentformen behålls.</string>
     <string name="help_export">Sparar alla inställningar i en fil, t.ex. för att flytta dem till en ny telefon. Senaste emoji ingår inte.</string>
     <string name="help_import">Läser in inställningar från en exporterad fil. Dina nuvarande inställningar sparas som säkerhetskopia i Sparade layouter.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Radera och återställ text</string>
     <string name="help_delete">Svep åt vänster på tangenterna eller utrymmet runt dem för att radera, åt höger för att få tillbaka texten. Ju längre svep, desto snabbare. Att hålla Backsteg raderar också.</string>
     <string name="help_q_special">Specialtecken</string>
-    <string name="help_special">Håll en tangent, glid till ett tecken och lyft fingret.</string>
+    <string name="help_special">Håll en tangent, glid till ett tecken och lyft fingret. För versal sveper du uppåt innan du håller, eller glider ovanför popup-fönstret.</string>
+    <string name="help_q_symbols">Fler symboler</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">På siffertangentbordet öppnar 1/2 nästa symbolsida (från den sista tillbaka till den första); svep uppåt på den för den föregående. Fler sidor läggs till under ”Redigera layout”.</string>
     <string name="help_q_punctuation">Komma och utropstecken</string>
     <string name="help_punctuation">Svep uppåt på . för komma och på ? för utropstecken.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Triangel</string>
     <string name="shape_circle">Cirkel</string>
     <string name="shape_cube">Kub</string>
-    <string name="shape_classic">Klassisk</string>
-    <string name="shape_classic_numbers">Klassisk + siffror</string>
+    <string name="shape_classic">Klassisk-2</string>
+    <string name="shape_classic_numbers">Klassisk-1</string>
     <string name="theme_light">Ljust</string>
     <string name="theme_dark">Mörkt</string>
     <string name="theme_transparent">Genomskinligt</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Mina kopplingar</string>
     <string name="lp_title_alphabet">Långt tryck – bokstäver</string>
     <string name="lp_title_numeric">Långt tryck – siffror</string>
+    <string name="lp_title_symbols">Långt tryck – symbolsida</string>
     <string name="lp_group_alphabet">Bokstäver</string>
     <string name="lp_group_numeric">Siffror</string>
+    <string name="lp_group_symbols">Symboler</string>
+    <string name="lp_group_symbols_page">Symboler %1$s</string>
     <string name="lp_no_binds">Inga kopplingar än</string>
     <string name="lp_section_custom">Egen text</string>
     <string name="lp_custom_choose_key">Tryck på en tangent</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Bokstavslayout</string>
     <string name="layout_section_numeric">Sifferlayout</string>
+    <string name="layout_section_symbols">Symbolsidor</string>
+    <string name="symbols_page_add">Lägg till sida</string>
+    <string name="symbols_page_delete">Ta bort sida</string>
+    <string name="symbols_page_previous">Föregående sida</string>
+    <string name="symbols_page_next">Nästa sida</string>
+    <string name="symbols_page_delete_confirm">Ta bort symbolsida %1$s? Dess symboler försvinner från tangentbordet.</string>
     <string name="layout_section_keys">Bokstäver och siffror</string>
     <string name="layout_preset_label">Mall:</string>
     <string name="layout_preset_custom">Egen layout</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Backsteg</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Siffror</string>
+    <string name="a11y_more_symbols">Fler symboler</string>
     <string name="a11y_letters">Bokstäver</string>
     <string name="a11y_space">Mellanslag</string>
     <string name="a11y_period">Punkt</string>

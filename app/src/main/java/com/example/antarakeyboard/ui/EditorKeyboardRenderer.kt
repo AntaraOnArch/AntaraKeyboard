@@ -7,9 +7,20 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyboardConfig
+
+/**
+ * A key's label in the editors: the page switch shows [pageKeyText] (`2/3`); on a classic shape
+ * each space piece shows ␣, so the pieces of the space key can be told from empty places.
+ */
+fun editorLabel(label: String, pageKeyText: String?, classic: Boolean): String = when {
+    label in NumericPages.PAGE_SWITCH -> pageKeyText ?: label
+    label == " " && classic -> "␣"
+    else -> label.ifBlank { "" }
+}
 
 /**
  * Lays out keyboard rows for editor previews (Set layout, Bind long press),
@@ -23,9 +34,14 @@ class EditorKeyboardRenderer(private val context: Context) {
         val col: Int
     )
 
+    /**
+     * [slots]: the default layout of the edited page; classic keys are as wide as its key in
+     * their place, like on the keyboard ([ClassicLayouts.slotLabels]).
+     */
     fun render(
         container: LinearLayout,
         cfg: KeyboardConfig,
+        slots: KeyboardConfig? = null,
         createKey: (key: KeyConfig, row: Int, col: Int) -> View
     ) {
         container.removeAllViews()
@@ -149,7 +165,7 @@ class EditorKeyboardRenderer(private val context: Context) {
             val maxKeysInAnyRow = cfg.rows.maxOfOrNull { it.keys.size }
                 ?: keys.size
 
-            val dialogW = (context.resources.displayMetrics.widthPixels * 0.92f).toInt()
+            val dialogW = context.popupWidthPx()
             val availableW = dialogW - 28.dp(context) - 8.dp(context)
 
             val gap = 1.dp(context)
@@ -193,10 +209,12 @@ class EditorKeyboardRenderer(private val context: Context) {
         ) {
             if (keys.isEmpty()) return
 
+            // The key box is only a little taller than the square key it holds (the width sets
+            // the key size), so the rows sit close together like on the keyboard
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(0, 4.dp(context), 0, 4.dp(context))
+                setPadding(0, 2.dp(context), 0, 2.dp(context))
             }
 
             keys.forEachIndexed { keyIndex, key ->
@@ -204,7 +222,7 @@ class EditorKeyboardRenderer(private val context: Context) {
 
                 row.addView(
                     keyItem,
-                    LinearLayout.LayoutParams(0, 56.dp(context), 1f).apply {
+                    LinearLayout.LayoutParams(0, 42.dp(context), 1f).apply {
                         marginStart = 1.dp(context)
                         marginEnd = 1.dp(context)
                     }
@@ -215,9 +233,10 @@ class EditorKeyboardRenderer(private val context: Context) {
         }
 
         // Classic shapes: full rows, every key as wide as on the keyboard
+        val placeLabels = ClassicLayouts.slotLabels(cfg.rows.map { row -> row.keys.map { it.label } }, slots)
         fun buildClassicRow(rowIndex: Int, keys: MutableList<KeyConfig>) {
             if (keys.isEmpty()) return
-            val widths = ClassicLayouts.keyWidths(shape, keys.map { it.label })
+            val widths = ClassicLayouts.keyWidths(shape, placeLabels[rowIndex])
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_HORIZONTAL

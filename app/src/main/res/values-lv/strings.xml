@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara tastatūra</string>
     <string name="main_enable">Iespējot</string>
     <string name="main_choose">Izvēlēties</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Žesti uz tastatūras</string>
     <string name="help_enable">Ieslēdz Antara tastatūru Android tastatūru sarakstā. Vajadzīgs vienreiz pēc instalēšanas.</string>
     <string name="help_choose">Padara Antara par tastatūru, ar kuru rakstāt. Tastatūru var mainīt arī ar tastatūras ikonu navigācijas joslā.</string>
-    <string name="help_key_shape">Sešstūra, trīsstūra, apļa vai kuba formas taustiņi. Priekšskatījums zemāk rāda izvēlēto formu. Klasiskā un Klasiskā + cipari ir tālruņa tastatūra ar nemainīgām 4 vai 5 rindām.</string>
+    <string name="help_key_shape">Sešstūra, trīsstūra, apļa vai kuba formas taustiņi. Priekšskatījums zemāk rāda izvēlēto formu. Klasiskā-1 un Klasiskā-2 ir tālruņa tastatūras; to ciparu rindu var ieslēgt vai izslēgt.</string>
     <string name="help_rows">3, 4 vai 5 taustiņu rindas. Izkārtojumi, sānu pogas un ilgās nospiešanas rakstzīmes seko rindu skaitam.</string>
     <string name="help_key_height">Padara taustiņus augstākus vai zemākus. Mainās tikai augstums, nekad platums vai atstarpes starp taustiņiem.</string>
     <string name="help_row_spacing">Palielina vai samazina atstarpi starp taustiņu rindām. Nekas cits nemainās.</string>
     <string name="help_side_offsets">Pabīda sānu pogas nedaudz pa kreisi vai pa labi, piem., prom no noapaļotas ekrāna malas, atsevišķi vertikālajam un horizontālajam skatam.</string>
-    <string name="help_layout_keys">Izvēlieties sagatavi (QWERTZ, QWERTY, AZERTY, Dvorak…) vai sakārtojiet burtus paši: pieskarieties diviem taustiņiem vai velciet vienu uz otru, lai tos samainītu. Zemāk ir ciparu izkārtojums; 0–9, ABC un Enter var tikai pārvietot.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Izvēlieties sagatavi (QWERTZ, QWERTY, AZERTY, Dvorak…) vai sakārtojiet burtus paši: pieskarieties diviem taustiņiem vai velciet vienu uz otru, lai tos samainītu. Zemāk ir ciparu izkārtojums un simbolu lapas, ko atver tā taustiņš 1/2, – tur lapas var pievienot un dzēst; 0–9, ABC, lapas taustiņu un Enter var tikai pārvietot. Klasiskajā-1 un Klasiskajā-2 atstarpe sastāv no četrām daļām (␣), kas blakus veido vienu taustiņu.</string>
     <string name="help_layout_side">Pogas ekrāna malās. Pieskarieties pogai, lai piešķirtu tai darbību (Shift, Backspace, Enter, atstarpe, rakstzīme vai emocijzīmju atlasītājs), velciet, lai mainītu secību.</string>
     <string name="help_layout_horizontal">Simboli starp abām tastatūras pusēm horizontālajā skatā. Jebkuru var mainīt vai atstāt tukšu.</string>
     <string name="help_layout_emoji">Kur rāda emocijzīmju kategorijas, kā arī aizvēršanas, dzēšanas un atstarpes pogu secība un puse.</string>
     <string name="help_saved_layouts">Jūsu saglabātie izkārtojumi un rezerves kopijas no atiestatīšanas un importa. Priekšskatiet, atjaunojiet izkārtojumu un/vai krāsas, pārdēvējiet vai dzēsiet.</string>
     <string name="help_lp_alphabet">Turot burtu, tiek parādītas papildu rakstzīmes. Šeit pieskarieties taustiņam, lai pievienotu tam īpašus burtus, simbolus vai emocijzīmes.</string>
-    <string name="help_lp_numeric">Tas pats ciparu izkārtojuma taustiņiem.</string>
+    <string name="help_lp_numeric">Tas pats ciparu izkārtojuma un simbolu lapu taustiņiem.</string>
     <string name="help_lp_my_binds">Visi taustiņi ar ilgās nospiešanas rakstzīmēm vienā sarakstā. Pieskarieties taustiņam, lai to mainītu.</string>
     <string name="help_lp_custom">Piešķir taustiņa ilgajai nospiešanai jebkuru tekstu, piem., e-pasta adresi vai visu ziņu. Tas tiek ievadīts tieši tā, kā uzrakstīts.</string>
     <string name="help_colors_space">Atstarpes taustiņu krāsa: motīva krāsa, abi vienādi vai katram sava.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Īsa vibrācija katrā taustiņa nospiešanā.</string>
     <string name="help_suggestions">Līdz trim vārdiem virs taustiņiem; pieskarieties vārdam, lai to izmantotu. Bez automātiskās labošanas, un nekas rakstītais netiek saglabāts.</string>
     <string name="help_double_space_period">Divas atstarpes pēc vārda ieraksta punktu un atstarpi. Ne parolēs, e-pasta adresēs vai saitēs.</string>
-    <string name="help_number_row">Tikai Klasiskā + cipari: rāda vai paslēpj ciparu rindu virs burtiem.</string>
+    <string name="help_number_row">Klasiskā-1 un Klasiskā-2: rāda vai paslēpj ciparu rindu virs burtiem, katrai atsevišķi. Kad tā ir izslēgta, simbolu lapa, kurā ir vairāk rindu nekā burtiem, tiek rādīta kā divas lapas.</string>
     <string name="help_reset">Krāsas, izkārtojums vai abi uz noklusējumu. Pašreizējais stāvoklis vispirms tiek saglabāts Saglabātajos izkārtojumos; ilgās nospiešanas rakstzīmes un taustiņu forma paliek.</string>
     <string name="help_export">Saglabā visus iestatījumus failā, piem., lai pārnestu uz jaunu tālruni. Nesenās emocijzīmes netiek iekļautas.</string>
     <string name="help_import">Ielādē iestatījumus no eksportēta faila. Pašreizējie iestatījumi paliek kā rezerves kopija Saglabātajos izkārtojumos.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Teksta dzēšana un atjaunošana</string>
     <string name="help_delete">Pavelciet pa kreisi pa taustiņiem vai vietu ap tiem, lai dzēstu, pa labi, lai atgrieztu tekstu. Jo garāks vilciens, jo ātrāk. Arī turot Backspace, teksts tiek dzēsts.</string>
     <string name="help_q_special">Īpašās rakstzīmes</string>
-    <string name="help_special">Turiet taustiņu, aizslidiniet līdz rakstzīmei un paceliet pirkstu.</string>
+    <string name="help_special">Turiet taustiņu, aizslidiniet līdz rakstzīmei un paceliet pirkstu. Lielajam burtam pirms turēšanas pavelciet uz augšu vai aizslidiniet virs uznirstošā loga.</string>
+    <string name="help_q_symbols">Vairāk simbolu</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Ciparu tastatūrā 1/2 atver nākamo simbolu lapu (no pēdējās atkal pirmo); pavelciet uz augšu pa to, lai atvērtu iepriekšējo. Vairāk lapu pievieno sadaļā “Rediģēt izkārtojumu”.</string>
     <string name="help_q_punctuation">Komats un izsaukuma zīme</string>
     <string name="help_punctuation">Pavelciet uz augšu pa . komatam un pa ? izsaukuma zīmei.</string>
     <string name="help_q_emoji">Emocijzīmes</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Trijstūris</string>
     <string name="shape_circle">Aplis</string>
     <string name="shape_cube">Kubs</string>
-    <string name="shape_classic">Klasiskā</string>
-    <string name="shape_classic_numbers">Klasiskā + cipari</string>
+    <string name="shape_classic">Klasiskā-2</string>
+    <string name="shape_classic_numbers">Klasiskā-1</string>
     <string name="theme_light">Gaišs</string>
     <string name="theme_dark">Tumšs</string>
     <string name="theme_transparent">Caurspīdīgs</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Manas piesaistes</string>
     <string name="lp_title_alphabet">Ilgā nospiešana – burti</string>
     <string name="lp_title_numeric">Ilgā nospiešana – cipari</string>
+    <string name="lp_title_symbols">Ilgs spiediens – simbolu lapa</string>
     <string name="lp_group_alphabet">Burti</string>
     <string name="lp_group_numeric">Cipari</string>
+    <string name="lp_group_symbols">Simboli</string>
+    <string name="lp_group_symbols_page">Simboli %1$s</string>
     <string name="lp_no_binds">Vēl nav piesaistu</string>
     <string name="lp_section_custom">Savs teksts</string>
     <string name="lp_custom_choose_key">Pieskarieties taustiņam</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Burtu izkārtojums</string>
     <string name="layout_section_numeric">Ciparu izkārtojums</string>
+    <string name="layout_section_symbols">Simbolu lapas</string>
+    <string name="symbols_page_add">Pievienot lapu</string>
+    <string name="symbols_page_delete">Dzēst lapu</string>
+    <string name="symbols_page_previous">Iepriekšējā lapa</string>
+    <string name="symbols_page_next">Nākamā lapa</string>
+    <string name="symbols_page_delete_confirm">Dzēst simbolu lapu %1$s? Tās simboli pazudīs no tastatūras.</string>
     <string name="layout_section_keys">Burti un cipari</string>
     <string name="layout_preset_label">Veidne:</string>
     <string name="layout_preset_custom">Savs izkārtojums</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Atpakaļatkāpe</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Cipari</string>
+    <string name="a11y_more_symbols">Vairāk simbolu</string>
     <string name="a11y_letters">Burti</string>
     <string name="a11y_space">Atstarpe</string>
     <string name="a11y_period">Punkts</string>

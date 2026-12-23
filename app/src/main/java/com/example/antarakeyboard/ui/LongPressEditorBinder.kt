@@ -22,7 +22,9 @@ import com.example.antarakeyboard.SpecialChars
 import com.example.antarakeyboard.data.KeyboardPrefs
 import com.example.antarakeyboard.data.LongPressPresets
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.model.KeyConfig
+import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyboardConfig
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.MAX_LONG_PRESS_BINDINGS
@@ -33,9 +35,20 @@ class LongPressEditorBinder(
     private val context: Context,
     initial: KeyboardConfig,
     private val titleText: String,
-    private val lockedLabels: Set<String> = setOf("⇧", "⌫", "↵", "123", "ABC", "abc", " "),
+    private val lockedLabels: Set<String> = setOf("⇧", "⌫", "↵", " ") + KeyMarkers.PAGE_KEYS,
+    /** Default layout of the shown page: classic keys take the width of its key in their place. */
+    private val slots: KeyboardConfig? = null,
+    /** What the page switch shows here (`2/3`), like on the keyboard. */
+    pageKeyText: String? = null,
     private val onChanged: (KeyboardConfig) -> Unit = {}
 ) {
+    var pageKeyText: String? = pageKeyText
+        set(value) {
+            if (field == value) return
+            field = value
+            buildKeyboardUI()
+        }
+
     private val cfg: KeyboardConfig = deepCopy(initial)
 
     private var keyboardContainer: LinearLayout? = null
@@ -63,15 +76,17 @@ class LongPressEditorBinder(
             .map { PickerCategory(it.icon, context.getString(it.nameRes), it.emojisProvider) }
     }
 
-    /** Symbols used in the default numeric / horizontal layouts that SpecialChars doesn't list. */
+    /** Symbols used in the default numeric / symbols / horizontal layouts that SpecialChars doesn't list. */
     private fun extraLayoutSymbols(): List<String> {
-        val controls = setOf("⇧", "⌫", "↵", "ABC", "abc", "123", "😊")
+        val controls = setOf("⇧", "⌫", "↵", "😊") + KeyMarkers.PAGE_KEYS
         val known = SpecialChars.ALL.toSet()
-        return listOf(
+        val classicIds = listOf(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS, ClassicLayouts.LAYOUT_CLASSIC)
+        return (listOf(
             defaultKeyboardLayout, defaultFourRowKeyboardLayout, defaultThreeRowKeyboardLayoutQwertz,
             defaultNumericLayout, defaultFourRowNumericLayout, defaultThreeRowNumericLayout,
+            defaultSymbolsLayout, defaultFourRowSymbolsLayout, defaultThreeRowSymbolsLayout,
             defaultHorizontalCenterLayout
-        )
+        ) + classicIds.flatMap { listOf(ClassicLayouts.defaultNumeric(it), ClassicLayouts.defaultSymbols(it)) })
             .flatMap { layout -> layout.rows.flatMap { it.keys } }
             .flatMap { listOf(it.label) + it.longPressBindings }
             .filter { s ->
@@ -86,7 +101,7 @@ class LongPressEditorBinder(
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(14.dp(context), 14.dp(context), 14.dp(context), 10.dp(context))
+            setPadding(4.dp(context), 4.dp(context), 4.dp(context), 4.dp(context))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -97,7 +112,7 @@ class LongPressEditorBinder(
             text = titleText
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 0, 0, 10.dp(context))
+            setPadding(0, 0, 0, 6.dp(context))
         })
 
         val scroll = ScrollView(context).apply {
@@ -150,6 +165,18 @@ class LongPressEditorBinder(
     /** Re-renders this binder's own preview (badges) after bindings changed elsewhere. */
     fun refresh() = buildKeyboardUI()
 
+    /**
+     * Takes over the binds another binder saved (both symbols pages share the numeric binds, per
+     * key label), so this one never saves its older copy of them back.
+     */
+    fun syncBinds(binds: Map<String, List<String>>) {
+        (cfg.rows.flatMap { it.keys } + cfg.specialLeft + cfg.specialRight).forEach { key ->
+            if (key.label.isBlank()) return@forEach
+            binds[key.label]?.let { key.longPressBindings = it.toMutableList() }
+        }
+        buildKeyboardUI()
+    }
+
     /** Keys that can get long-press bindings (not locked, not empty, not space). */
     fun isBindable(key: KeyConfig): Boolean = key.label !in lockedLabels && key.label.isNotBlank()
 
@@ -159,7 +186,7 @@ class LongPressEditorBinder(
      */
     fun renderKeyChooser(container: LinearLayout, selected: KeyConfig?, onKeyClick: (KeyConfig) -> Unit) {
         val userShape = KeyboardPrefs.getShape(context).drawShape
-        EditorKeyboardRenderer(context).render(container, cfg) { key, _, _ ->
+        EditorKeyboardRenderer(context).render(container, cfg, slots) { key, _, _ ->
             createKeyView(key, userShape, selected = key === selected, onClick = onKeyClick)
         }
     }
@@ -195,7 +222,7 @@ class LongPressEditorBinder(
         val container = keyboardContainer ?: return
 
         // Same layout as the Set layout editor
-        EditorKeyboardRenderer(context).render(container, cfg) { key, _, _ ->
+        EditorKeyboardRenderer(context).render(container, cfg, slots) { key, _, _ ->
             createKeyView(key, userShape)
         }
     }
@@ -214,7 +241,7 @@ class LongPressEditorBinder(
 
         // Same look as the Set layout editor keys
         val keyView = KeyView(context).apply {
-            text = key.label.ifBlank { "" }
+            text = editorLabel(key.label, pageKeyText, KeyboardPrefs.getShape(context).isClassic)
             gravity = Gravity.CENTER
             textSize = 16f
             includeFontPadding = false
@@ -361,10 +388,10 @@ class LongPressEditorBinder(
         gridScroll.addView(grid)
         root.addView(gridScroll, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            (context.resources.displayMetrics.heightPixels * 0.42f).toInt()
+            (context.usableScreenHeightPx() * 0.42f).toInt()
         ))
 
-        val dialogW = (context.resources.displayMetrics.widthPixels * 0.92f).toInt()
+        val dialogW = context.popupWidthPx()
         val columns = 8
         val cellSize = (dialogW - 16.dp(context)) / columns
 

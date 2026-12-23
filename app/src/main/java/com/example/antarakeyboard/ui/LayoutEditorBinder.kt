@@ -28,8 +28,20 @@ class LayoutEditorBinder(
     private val onEmptyKeyClick: ((KeyConfig) -> Unit)? = null,
     private val allowClearKeys: Boolean = false,
     /** The "Set layout" heading above the keys; off where the page already has its own titles. */
-    private val showHeader: Boolean = true
+    private val showHeader: Boolean = true,
+    /** Default layout of the edited page: classic keys take the width of its key in their place. */
+    private val slots: KeyboardConfig? = null,
+    /** What the page switch shows here (`2/3`), like on the keyboard. */
+    pageKeyText: String? = null
 ) {
+    var pageKeyText: String? = pageKeyText
+        set(value) {
+            if (field == value) return
+            field = value
+            buildKeyboardUI()
+            startIdleShake()
+        }
+
     private fun isLocked(key: KeyConfig): Boolean = key.label in lockedLabels
     private fun isEmptyKey(key: KeyConfig): Boolean = key.label == ""
 
@@ -56,7 +68,7 @@ class LayoutEditorBinder(
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(14.dp(context), 14.dp(context), 14.dp(context), 10.dp(context))
+            setPadding(4.dp(context), 4.dp(context), 4.dp(context), 4.dp(context))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -115,7 +127,7 @@ class LayoutEditorBinder(
 
         selectedA = null
 
-        EditorKeyboardRenderer(context).render(container, cfg) { key, row, col ->
+        EditorKeyboardRenderer(context).render(container, cfg, slots) { key, row, col ->
             createKeyView(key = key, pos = KeyPos(row, col), userShape = userShape)
         }
     }
@@ -136,7 +148,7 @@ class LayoutEditorBinder(
         }
 
         val keyView = KeyView(context).apply {
-            text = key.label.ifBlank { "" }
+            text = editorLabel(key.label, pageKeyText, KeyboardPrefs.getShape(context).isClassic)
             gravity = Gravity.CENTER
             textSize = 16f
             includeFontPadding = false

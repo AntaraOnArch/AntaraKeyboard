@@ -55,6 +55,10 @@ import com.example.antarakeyboard.ui.LongPressEditorDialog
 import com.example.antarakeyboard.ui.HelpDialog
 import com.example.antarakeyboard.ui.tutorial.SetupGuide
 import com.example.antarakeyboard.ui.flashHighlight
+import com.example.antarakeyboard.ui.fitPopupWidth
+import com.example.antarakeyboard.ui.OpenPopup
+import com.example.antarakeyboard.ui.mainButton
+import androidx.core.view.doOnLayout
 import com.example.antarakeyboard.ui.ReselectSpinner
 import com.example.antarakeyboard.ui.RgbSettingsDialog
 import com.example.antarakeyboard.ui.SideOffsetsDialog
@@ -92,14 +96,24 @@ class MainActivity : AppCompatActivity() {
     // Autosaving popups (Set layout, Bind long press): section whose "saved" toast is pending
     private var autosaveDirtySection: String? = null
 
+    /**
+     * The popup open on this screen (id → its window and section). A plain Dialog dies with the
+     * activity on a rotation; the id and section are saved, the popup closed quietly and opened
+     * again on the same section by the recreated screen.
+     */
+    private var openPopup: Pair<String, OpenPopup>? = null
+    /** True while a popup is closed only because the screen is being recreated (no "saved" toast). */
+    private var quietDismiss = false
+
     // Shape options for dropdown
     private val shapeOptions = listOf(
         KeyShape.HEX to R.string.shape_hexagon,
         KeyShape.TRIANGLE to R.string.shape_triangle,
         KeyShape.CIRCLE to R.string.shape_circle,
         KeyShape.CUBE to R.string.shape_cube,
-        KeyShape.CLASSIC to R.string.shape_classic,
-        KeyShape.CLASSIC_NUMBERS to R.string.shape_classic_numbers
+        // Classic-1 (the default shape) and Classic-2; their stored names stay
+        KeyShape.CLASSIC_NUMBERS to R.string.shape_classic_numbers,
+        KeyShape.CLASSIC to R.string.shape_classic
     )
 
     // Row count options for dropdown
@@ -123,7 +137,18 @@ class MainActivity : AppCompatActivity() {
         // Help speed link to a main-screen control: time for the smooth scroll before it flashes
         private const val JUMP_SCROLL_MS = 300L
 
-        // The setup guide was showing when the screen was recreated (rotation, language)
+        // Popup open when the screen was recreated (rotation), reopened on the same section
+        private const val KEY_POPUP = "open_popup"
+        private const val KEY_POPUP_SECTION = "open_popup_section"
+        private const val KEY_DIRTY = "autosave_dirty"
+        private const val POPUP_LAYOUT = "layout"
+        private const val POPUP_LONG_PRESS = "long_press"
+        private const val POPUP_COLORS = "colors"
+        private const val POPUP_SIDE_OFFSETS = "side_offsets"
+        private const val POPUP_THEME_SETTINGS = "theme_settings"
+        private const val POPUP_SAVED_LAYOUTS = "saved_layouts"
+        private const val POPUP_ABOUT = "about"
+        private const val POPUP_HELP = "help"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -158,14 +183,14 @@ class MainActivity : AppCompatActivity() {
         mainScroll = findViewById(R.id.mainScroll)
         val mainRoot = findViewById<LinearLayout>(R.id.mainRoot)
 
+        // Edge to edge: the screen's own padding grows by the bars on every side – in landscape
+        // the navigation bar (three-button navigation) sits at a side, the camera cutout at the other
         ViewCompat.setOnApplyWindowInsetsListener(mainScroll) { _, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            mainRoot.setPadding(
-                16.dp(this),
-                16.dp(this) + systemBars.top,
-                16.dp(this),
-                16.dp(this) + systemBars.bottom
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+            val pad = 16.dp(this)
+            mainRoot.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, pad + bars.bottom)
             insets
         }
 
@@ -269,11 +294,13 @@ class MainActivity : AppCompatActivity() {
             isChecked = KeyboardPrefs.isSuggestionsEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, on -> KeyboardPrefs.setSuggestionsEnabled(this@MainActivity, on) }
         }
-        // Classic + numbers: number row on / off (shown only for that shape)
+        // Classic-1 / Classic-2: number row on / off, for each of them (shown only for those shapes)
         findViewById<SwitchCompat>(R.id.switchNumberRow).apply {
-            isChecked = KeyboardPrefs.isClassicNumberRowEnabled(this@MainActivity)
+            isChecked = KeyboardPrefs.isNumberRowEnabled(this@MainActivity, KeyboardPrefs.getShape(this@MainActivity))
             setOnCheckedChangeListener { _, on ->
-                KeyboardPrefs.setClassicNumberRowEnabled(this@MainActivity, on)
+                val shape = KeyboardPrefs.getShape(this@MainActivity)
+                if (on == KeyboardPrefs.isNumberRowEnabled(this@MainActivity, shape)) return@setOnCheckedChangeListener
+                KeyboardPrefs.setNumberRowEnabled(this@MainActivity, shape, on)
                 preview.numberRow = on
                 syncRowCountSpinner()
             }
@@ -330,6 +357,37 @@ class MainActivity : AppCompatActivity() {
                 spinnerReset.setSelection(0)
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        // A popup that was open before the rotation comes back on its section (once the screen is
+        // laid out: popups take their width from the screen between the system bars)
+        savedInstanceState?.getString(KEY_POPUP)?.let { id ->
+            val section = savedInstanceState.getInt(KEY_POPUP_SECTION)
+            val dirty = savedInstanceState.getString(KEY_DIRTY)
+            mainRoot.doOnLayout {
+                reopenPopup(id, section)
+                autosaveDirtySection = dirty
+            }
+        }
+    }
+
+    /** Remembers the popup that is open, so [onSaveInstanceState] / [reopenPopup] can bring it back. */
+    private fun track(id: String, popup: OpenPopup) {
+        openPopup = id to popup
+    }
+
+    private fun track(id: String, dialog: Dialog) = track(id, OpenPopup(dialog))
+
+    private fun reopenPopup(id: String, section: Int) {
+        when (id) {
+            POPUP_LAYOUT -> openLayoutEditorDialog(section)
+            POPUP_LONG_PRESS -> openLongPressEditorDialog(section)
+            POPUP_COLORS -> openColorsDialog(section)
+            POPUP_SIDE_OFFSETS -> showSideOffsetsDialog()
+            POPUP_THEME_SETTINGS -> openThemeSettings()
+            POPUP_SAVED_LAYOUTS -> openSavedLayouts()
+            POPUP_ABOUT -> showAboutDialog()
+            POPUP_HELP -> showHelp()
         }
     }
 
@@ -506,9 +564,7 @@ class MainActivity : AppCompatActivity() {
         })
 
         OpenSourceLicenses.ENTRIES.forEach { entry ->
-            root.addView(Button(this).apply {
-                text = "${entry.name}\n${entry.licenseName}"
-                isAllCaps = false
+            root.addView(mainButton("${entry.name}\n${entry.licenseName}").apply {
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 setOnClickListener { showLicenseDialog(entry) }
             }, LinearLayout.LayoutParams(
@@ -519,10 +575,8 @@ class MainActivity : AppCompatActivity() {
         // Scrolls only when the screen is too short (wrap content like every popup)
         dialog.setContentView(ScrollView(this).apply { addView(root) })
         dialog.show()
-        dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(this)
+        track(POPUP_ABOUT, dialog)
     }
 
     /** Full license text of one component (from assets/licenses/). */
@@ -558,9 +612,7 @@ class MainActivity : AppCompatActivity() {
             typeface = android.graphics.Typeface.MONOSPACE
             setTextIsSelectable(true)
         })
-        root.addView(Button(this).apply {
-            text = getString(R.string.action_close)
-            isAllCaps = false
+        root.addView(mainButton(getString(R.string.action_close)).apply {
             setOnClickListener { dialog.dismiss() }
         }, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -568,10 +620,7 @@ class MainActivity : AppCompatActivity() {
 
         dialog.setContentView(ScrollView(this).apply { addView(root) })
         dialog.show()
-        dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        dialog.fitPopupWidth(this)
     }
 
     private fun appVersionName(): String = runCatching {
@@ -665,6 +714,7 @@ class MainActivity : AppCompatActivity() {
             // Main layouts back to default, but KEEP the global binds
             KeyboardPrefs.clearAlphabetLayoutForRowCount(this, currentRowCount)
             KeyboardPrefs.clearNumericLayoutForRowCount(this, currentRowCount)
+            KeyboardPrefs.clearSymbolPages(this, currentRowCount)
 
             val alphabetWithBinds = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(this, currentRowCount)
             val numericWithBinds = KeyboardPrefs.loadNumericLayoutWithGlobalBinds(this, currentRowCount)
@@ -797,36 +847,36 @@ class MainActivity : AppCompatActivity() {
 
     private fun openColorsDialog(section: Int = ColorsDialog.SECTION_SPACE) {
         autosaveDirtySection = null
-        ColorsDialog(
+        track(POPUP_COLORS, ColorsDialog(
             this,
             markDirty = { autosaveDirtySection = it },
             flushSavedToast = ::showSavedToastIfDirty,
             // Background changes can leave the Transparent theme
             onDismiss = ::setupThemeSpinner
-        ).show(section)
+        ).show(section))
     }
 
     /** RGB Smooth / RGB Wild settings: autosaving popup with a live preview. */
     private fun showRgbSettingsDialog(wild: Boolean) {
         autosaveDirtySection = null
         val section = getString(if (wild) R.string.theme_rgb_wild else R.string.theme_rgb_smooth)
-        RgbSettingsDialog.show(
+        track(POPUP_THEME_SETTINGS, RgbSettingsDialog.show(
             this,
             wild,
             onChanged = { autosaveDirtySection = section },
             onDismiss = { showSavedToastIfDirty() }
-        )
+        ))
     }
 
     /** Side button positions: autosaving popup with four offset sliders. */
     private fun showSideOffsetsDialog() {
         autosaveDirtySection = null
         val section = getString(R.string.main_side_offsets)
-        SideOffsetsDialog.show(
+        track(POPUP_SIDE_OFFSETS, SideOffsetsDialog.show(
             this,
             onChanged = { autosaveDirtySection = section },
             onDismiss = { showSavedToastIfDirty() }
-        )
+        ))
     }
 
     private fun resetSideButtonsForRowCount(rowCount: Int) {
@@ -885,14 +935,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun openLongPressEditorDialog(section: Int = LongPressEditorDialog.SECTION_ALPHABET) {
         autosaveDirtySection = null
-        LongPressEditorDialog(
+        track(POPUP_LONG_PRESS, LongPressEditorDialog(
             this,
             markDirty = { autosaveDirtySection = it },
             flushSavedToast = ::showSavedToastIfDirty
-        ).show(section)
+        ).show(section))
     }
 
     private fun showSavedToastIfDirty() {
+        // Closed only for the rotation: the popup comes back, the toast waits for the real close
+        if (quietDismiss) return
         val section = autosaveDirtySection ?: return
         autosaveDirtySection = null
         Toast.makeText(this, getString(R.string.section_saved, section), Toast.LENGTH_SHORT).show()
@@ -919,11 +971,30 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         setupGuide.save(outState)
+        openPopup?.takeIf { it.second.dialog.isShowing }?.let { (id, popup) ->
+            outState.putString(KEY_POPUP, id)
+            outState.putInt(KEY_POPUP_SECTION, popup.section())
+            outState.putString(KEY_DIRTY, autosaveDirtySection)
+        }
+    }
+
+    override fun onDestroy() {
+        // A plain Dialog would leak with the destroyed activity: close it quietly, the recreated
+        // screen opens it again (onSaveInstanceState has already kept its id and section)
+        if (isChangingConfigurations) {
+            openPopup?.second?.dialog?.takeIf { it.isShowing }?.let {
+                quietDismiss = true
+                it.dismiss()
+                quietDismiss = false
+            }
+        }
+        openPopup = null
+        super.onDestroy()
     }
 
     private fun openLayoutEditorDialog(section: Int = LayoutEditorDialog.SECTION_KEYS) {
         autosaveDirtySection = null
-        LayoutEditorDialog(this, LayoutEditorHost()).show(section)
+        track(POPUP_LAYOUT, LayoutEditorDialog(this, LayoutEditorHost()).show(section))
     }
 
     /**
@@ -951,7 +1022,7 @@ class MainActivity : AppCompatActivity() {
         }
         fun switch(id: Int): () -> Unit = { jumpTo(findViewById(id)) }
 
-        HelpDialog.show(this, listOf(
+        val help = HelpDialog.show(this, listOf(
             HelpDialog.Group(getString(R.string.help_group_keyboard), listOfNotNull(
                 entry(R.string.main_enable, R.string.help_enable, button(R.id.btnEnableKeyboard)),
                 entry(R.string.main_choose, R.string.help_choose, button(R.id.btnChooseKeyboard)),
@@ -1036,9 +1107,11 @@ class MainActivity : AppCompatActivity() {
                 entry(R.string.help_q_delete, R.string.help_delete),
                 entry(R.string.help_q_special, R.string.help_special),
                 entry(R.string.help_q_punctuation, R.string.help_punctuation),
+                entry(R.string.help_q_symbols, R.string.help_symbols),
                 entry(R.string.help_q_emoji, R.string.help_emoji)
             ))
         ), footer = HelpDialog.Footer(getString(R.string.help_tutorial)) { setupGuide.start() })
+        track(POPUP_HELP, help)
     }
 
     /**
@@ -1062,8 +1135,6 @@ class MainActivity : AppCompatActivity() {
         preview.invalidate()
 
         KeyboardPrefs.setShape(this, shape)
-        // No ? key on the classic layouts: ? and ! go on the period's long press
-        if (shape.isClassic) KeyboardPrefs.ensureClassicPunctuation(this)
         syncRowCountSpinner()
     }
 
@@ -1079,9 +1150,14 @@ class MainActivity : AppCompatActivity() {
         )
         spinnerRowCount.isEnabled = !classic
         spinnerRowCount.alpha = if (classic) 0.5f else 1f
-        findViewById<View>(R.id.switchNumberRow).isVisible =
-            KeyboardPrefs.getShape(this) == KeyShape.CLASSIC_NUMBERS
-        preview.numberRow = KeyboardPrefs.isClassicNumberRowEnabled(this)
+        // The number row switch shows the setting of the classic shape in use
+        val shape = KeyboardPrefs.getShape(this)
+        val numberRow = KeyboardPrefs.isNumberRowEnabled(this, shape)
+        findViewById<SwitchCompat>(R.id.switchNumberRow).apply {
+            isVisible = shape.isClassic
+            if (shape.isClassic && isChecked != numberRow) isChecked = numberRow
+        }
+        preview.numberRow = numberRow
     }
 
     private fun setupThemeSpinner() {
@@ -1131,7 +1207,7 @@ class MainActivity : AppCompatActivity() {
 
                 if (themeOptions[position] == THEME_CUSTOM) {
                     // Custom = pick one of the saved layouts; nothing picked → back to previous theme
-                    savedLayoutsDialog.showSavedLayoutsPopup { applied ->
+                    track(POPUP_SAVED_LAYOUTS, savedLayoutsDialog.showSavedLayoutsPopup { applied ->
                         if (applied) {
                             selectCustomTheme()
                         } else {
@@ -1139,7 +1215,7 @@ class MainActivity : AppCompatActivity() {
                             spinnerTheme.setSelection(previousPosition)
                         }
                         updateThemeSettingsButton()
-                    }
+                    })
                     return
                 }
 
@@ -1187,11 +1263,11 @@ class MainActivity : AppCompatActivity() {
 
     /** Saved layouts popup; applied colors make Custom the active theme. */
     private fun openSavedLayouts() {
-        savedLayoutsDialog.showSavedLayoutsPopup { applied ->
+        track(POPUP_SAVED_LAYOUTS, savedLayoutsDialog.showSavedLayoutsPopup { applied ->
             if (applied) selectCustomTheme()
             // Colors applied, or entries deleted: dropdown and buttons follow
             setupThemeSpinner()
-        }
+        })
     }
 
     /** Mark the custom theme active (the colors themselves were applied by the saved-layouts popup). */

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Tastatura Antara</string>
     <string name="main_enable">Activează</string>
     <string name="main_choose">Alege</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gesturi pe tastatură</string>
     <string name="help_enable">Activează Tastatura Antara în lista de tastaturi Android. E nevoie o dată după instalare.</string>
     <string name="help_choose">Face din Antara tastatura cu care scrii. Poți schimba tastatura și din pictograma de tastatură din bara de navigare.</string>
-    <string name="help_key_shape">Taste hexagonale, triunghiulare, rotunde sau cub. Previzualizarea de dedesubt arată forma aleasă. Clasic și Clasic + cifre sunt o tastatură de telefon cu 4 sau 5 rânduri fixe.</string>
+    <string name="help_key_shape">Taste hexagonale, triunghiulare, rotunde sau cub. Previzualizarea de dedesubt arată forma aleasă. Clasic-1 și Clasic-2 sunt tastaturi de telefon; rândul lor de cifre poate fi activat sau dezactivat.</string>
     <string name="help_rows">3, 4 sau 5 rânduri de taste. Aranjamentele, butoanele laterale și caracterele la apăsare lungă urmează numărul de rânduri.</string>
     <string name="help_key_height">Face tastele mai înalte sau mai joase. Se schimbă doar înălțimea, niciodată lățimea sau spațiile dintre taste.</string>
     <string name="help_row_spacing">Adaugă sau reduce spațiul dintre rândurile de taste. Nimic altceva nu se schimbă.</string>
     <string name="help_side_offsets">Mută puțin butoanele laterale la stânga sau la dreapta, de ex. departe de o margine rotunjită a ecranului, separat pentru portret și peisaj.</string>
-    <string name="help_layout_keys">Alege un șablon (QWERTZ, QWERTY, AZERTY, Dvorak…) sau aranjează literele singur: atinge două taste sau trage una peste alta pentru a le schimba. Dedesubt este aranjamentul numeric; 0–9, ABC și Enter pot fi doar mutate.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Alege un șablon (QWERTZ, QWERTY, AZERTY, Dvorak…) sau aranjează literele singur: atinge două taste sau trage una peste alta pentru a le schimba. Dedesubt sunt aranjamentul numeric și paginile de simboluri deschise de tasta sa 1/2 – acolo se adaugă și se șterg pagini; 0–9, ABC, tasta de pagină și Enter pot fi doar mutate. La Clasic-1 și Clasic-2 spațiul are patru bucăți (␣) care, una lângă alta, formează o singură tastă.</string>
     <string name="help_layout_side">Butoanele de la marginile ecranului. Atinge unul pentru a-i da o acțiune (Shift, Backspace, Enter, spațiu, un caracter sau selectorul de emoji), trage-le pentru a schimba ordinea.</string>
     <string name="help_layout_horizontal">Simbolurile dintre cele două jumătăți ale tastaturii în peisaj. Oricare poate fi schimbat sau lăsat gol.</string>
     <string name="help_layout_emoji">Unde apar categoriile de emoji, plus ordinea și partea butoanelor de închidere, ștergere și spațiu.</string>
     <string name="help_saved_layouts">Aranjamentele tale salvate și copiile de rezervă făcute la resetare și import. Previzualizează, restabilește aranjamentul și/sau culorile, redenumește sau șterge.</string>
     <string name="help_lp_alphabet">Ținând apăsată o literă apar caractere suplimentare. Atinge aici o tastă pentru a-i adăuga litere speciale, simboluri sau emoji.</string>
-    <string name="help_lp_numeric">La fel pentru tastele aranjamentului numeric.</string>
+    <string name="help_lp_numeric">La fel pentru tastele aranjamentului numeric și ale paginilor de simboluri.</string>
     <string name="help_lp_my_binds">Toate tastele cu caractere la apăsare lungă, într-o listă. Atinge una pentru a o modifica.</string>
     <string name="help_lp_custom">Pune orice text pe apăsarea lungă a unei taste, de ex. adresa ta de e-mail sau un mesaj întreg. Se introduce exact cum a fost scris.</string>
     <string name="help_colors_space">Culoarea tastelor de spațiu: culoarea temei, ambele la fel sau fiecare a sa.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">O vibrație scurtă la fiecare apăsare de tastă.</string>
     <string name="help_suggestions">Până la trei cuvinte deasupra tastelor; atinge unul pentru a-l folosi. Fără corectare automată și nimic din ce scrii nu se salvează.</string>
     <string name="help_double_space_period">Două spații după un cuvânt scriu un punct și un spațiu. Nu în parole, adrese de e-mail sau linkuri.</string>
-    <string name="help_number_row">Doar Clasic + cifre: afișează sau ascunde rândul de cifre de deasupra literelor.</string>
+    <string name="help_number_row">Clasic-1 și Clasic-2: afișează sau ascunde rândul de cifre de deasupra literelor, separat pentru fiecare. Când este dezactivat, o pagină de simboluri cu mai multe rânduri decât literele este afișată ca două pagini.</string>
     <string name="help_reset">Culori, aranjament sau ambele la valorile implicite. Starea curentă se salvează întâi în Aranjamente salvate; caracterele la apăsare lungă și forma tastelor rămân.</string>
     <string name="help_export">Salvează toate setările într-un fișier, de ex. pentru a le muta pe un telefon nou. Emoji-urile recente nu sunt incluse.</string>
     <string name="help_import">Încarcă setările dintr-un fișier exportat. Setările curente rămân ca rezervă în Aranjamente salvate.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Ștergerea și restabilirea textului</string>
     <string name="help_delete">Glisează la stânga pe taste sau pe spațiul din jurul lor pentru a șterge, la dreapta pentru a aduce textul înapoi. Cu cât glisarea e mai lungă, cu atât mai repede. Și ținerea apăsată a tastei Backspace șterge.</string>
     <string name="help_q_special">Caractere speciale</string>
-    <string name="help_special">Ține apăsată o tastă, glisează până la un caracter și ridică degetul.</string>
+    <string name="help_special">Ține apăsată o tastă, glisează până la un caracter și ridică degetul. Pentru o majusculă, glisează în sus înainte de a ține apăsat sau glisează deasupra ferestrei.</string>
+    <string name="help_q_symbols">Mai multe simboluri</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Pe tastatura numerică, 1/2 deschide pagina de simboluri următoare (de pe ultima revine la prima); glisează în sus pe ea pentru cea anterioară. „Editează aranjamentul” adaugă mai multe pagini.</string>
     <string name="help_q_punctuation">Virgulă și semnul exclamării</string>
     <string name="help_punctuation">Glisează în sus pe . pentru virgulă și pe ? pentru semnul exclamării.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Triunghi</string>
     <string name="shape_circle">Cerc</string>
     <string name="shape_cube">Cub</string>
-    <string name="shape_classic">Clasic</string>
-    <string name="shape_classic_numbers">Clasic + cifre</string>
+    <string name="shape_classic">Clasic-2</string>
+    <string name="shape_classic_numbers">Clasic-1</string>
     <string name="theme_light">Luminoasă</string>
     <string name="theme_dark">Întunecată</string>
     <string name="theme_transparent">Transparentă</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Asocierile mele</string>
     <string name="lp_title_alphabet">Apăsare lungă – litere</string>
     <string name="lp_title_numeric">Apăsare lungă – cifre</string>
+    <string name="lp_title_symbols">Apăsare lungă – pagină de simboluri</string>
     <string name="lp_group_alphabet">Litere</string>
     <string name="lp_group_numeric">Cifre</string>
+    <string name="lp_group_symbols">Simboluri</string>
+    <string name="lp_group_symbols_page">Simboluri %1$s</string>
     <string name="lp_no_binds">Încă nu există asocieri</string>
     <string name="lp_section_custom">Text personalizat</string>
     <string name="lp_custom_choose_key">Atinge o tastă</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Aranjamentul literelor</string>
     <string name="layout_section_numeric">Aranjament numeric</string>
+    <string name="layout_section_symbols">Pagini de simboluri</string>
+    <string name="symbols_page_add">Adaugă pagină</string>
+    <string name="symbols_page_delete">Șterge pagina</string>
+    <string name="symbols_page_previous">Pagina anterioară</string>
+    <string name="symbols_page_next">Pagina următoare</string>
+    <string name="symbols_page_delete_confirm">Ștergi pagina de simboluri %1$s? Simbolurile ei dispar de pe tastatură.</string>
     <string name="layout_section_keys">Litere și cifre</string>
     <string name="layout_preset_label">Șablon:</string>
     <string name="layout_preset_custom">Aranjament propriu</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Ștergere</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Cifre</string>
+    <string name="a11y_more_symbols">Mai multe simboluri</string>
     <string name="a11y_letters">Litere</string>
     <string name="a11y_space">Spațiu</string>
     <string name="a11y_period">Punct</string>

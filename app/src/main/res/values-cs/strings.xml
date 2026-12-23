@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Klávesnice Antara</string>
     <string name="main_enable">Povolit</string>
     <string name="main_choose">Vybrat</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gesta na klávesnici</string>
     <string name="help_enable">Zapne klávesnici Antara v seznamu klávesnic Androidu. Stačí jednou po instalaci.</string>
     <string name="help_choose">Nastaví Antaru jako klávesnici, kterou píšete. Klávesnici můžete přepnout i ikonou klávesnice na navigační liště.</string>
-    <string name="help_key_shape">Klávesy ve tvaru šestiúhelníku, trojúhelníku, kruhu nebo krychle. Náhled níže ukazuje zvolený tvar. Klasická a Klasická + čísla jsou klávesnice jako v telefonu s pevnými 4 nebo 5 řadami.</string>
+    <string name="help_key_shape">Klávesy ve tvaru šestiúhelníku, trojúhelníku, kruhu nebo krychle. Náhled níže ukazuje zvolený tvar. Klasická-1 a Klasická-2 jsou klávesnice jako v telefonu; jejich řadu čísel lze zapnout nebo vypnout.</string>
     <string name="help_rows">3, 4 nebo 5 řad kláves. Rozložení, boční tlačítka a znaky dlouhého stisku se řídí počtem řad.</string>
     <string name="help_key_height">Zvýší nebo sníží klávesy. Mění se jen výška, nikdy šířka ani mezery mezi klávesami.</string>
     <string name="help_row_spacing">Přidá nebo ubere místo mezi řadami kláves. Nic jiného se nemění.</string>
     <string name="help_side_offsets">Posune boční tlačítka trochu doleva nebo doprava, např. od zaobleného okraje displeje, zvlášť pro výšku a šířku.</string>
-    <string name="help_layout_keys">Vyberte předvolbu (QWERTZ, QWERTY, AZERTY, Dvorak…) nebo si písmena rozmístěte sami: klepněte na dvě klávesy nebo přetáhněte jednu na druhou a prohodíte je. Níže je číselné rozložení; 0–9, ABC a Enter lze jen přesouvat.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Vyberte předvolbu (QWERTZ, QWERTY, AZERTY, Dvorak…) nebo si písmena rozmístěte sami: klepněte na dvě klávesy nebo přetáhněte jednu na druhou a prohodíte je. Níže je číselné rozložení a stránky symbolů, které otevírá jeho klávesa 1/2 – tam se stránky přidávají a mažou; 0–9, ABC, klávesu stránky a Enter lze jen přesouvat. U Klasické-1 a Klasické-2 má mezerník čtyři části (␣), které vedle sebe tvoří jednu klávesu.</string>
     <string name="help_layout_side">Tlačítka u okrajů displeje. Klepnutím tlačítku přiřadíte akci (Shift, Backspace, Enter, mezera, znak nebo emoji), přetažením změníte pořadí.</string>
     <string name="help_layout_horizontal">Symboly mezi oběma polovinami klávesnice na šířku. Každý lze změnit nebo nechat prázdný.</string>
     <string name="help_layout_emoji">Kde se zobrazují kategorie emoji a pořadí a strana tlačítek pro zavření, mazání a mezeru.</string>
     <string name="help_saved_layouts">Vaše uložená rozložení a zálohy vytvořené obnovením a importem. Náhled, obnovení rozložení a/nebo barev, přejmenování nebo smazání.</string>
     <string name="help_lp_alphabet">Podržením písmena se zobrazí další znaky. Klepnutím na klávesu jí sem přidáte zvláštní písmena, symboly nebo emoji.</string>
-    <string name="help_lp_numeric">Totéž pro klávesy číselného rozložení.</string>
+    <string name="help_lp_numeric">Totéž pro klávesy číselného rozložení a stránek symbolů.</string>
     <string name="help_lp_my_binds">Všechny klávesy se znaky dlouhého stisku v jednom seznamu. Klepnutím klávesu upravíte.</string>
     <string name="help_lp_custom">Přiřadí dlouhému stisku klávesy libovolný text, např. vaši e-mailovou adresu nebo celou zprávu. Napíše se přesně tak, jak je zadán.</string>
     <string name="help_colors_space">Barva mezerníků: barva motivu, oba stejně, nebo každý svou.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Krátká vibrace při každém stisku klávesy.</string>
     <string name="help_suggestions">Až tři slova nad klávesami; klepnutím slovo použijete. Žádné automatické opravy a nic z napsaného se neukládá.</string>
     <string name="help_double_space_period">Dvě mezery za slovem napíšou tečku a mezeru. Ne v heslech, e-mailových adresách ani odkazech.</string>
-    <string name="help_number_row">Jen Klasická + čísla: zobrazí nebo skryje řadu čísel nad písmeny.</string>
+    <string name="help_number_row">Klasická-1 a Klasická-2: zobrazí nebo skryje řadu čísel nad písmeny, pro každou zvlášť. Když je vypnutá, stránka symbolů s více řadami než písmena se zobrazí jako dvě stránky.</string>
     <string name="help_reset">Barvy, rozložení nebo obojí na výchozí. Aktuální stav se nejdřív uloží do Uložených rozložení; znaky dlouhého stisku a tvar kláves zůstanou.</string>
     <string name="help_export">Uloží všechna nastavení do souboru, např. pro přenos do nového telefonu. Nedávné emoji nejsou zahrnuty.</string>
     <string name="help_import">Načte nastavení z exportovaného souboru. Aktuální nastavení zůstane jako záloha v Uložených rozloženích.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Mazání a obnovení textu</string>
     <string name="help_delete">Přejetím doleva po klávesách nebo prostoru kolem nich mažete, doprava text vrátíte. Čím delší tah, tím rychleji. Mazat lze i podržením klávesy Backspace.</string>
     <string name="help_q_special">Zvláštní znaky</string>
-    <string name="help_special">Podržte klávesu, přejeďte na znak a zvedněte prst.</string>
+    <string name="help_special">Podržte klávesu, přejeďte na znak a zvedněte prst. Pro velké písmeno přejeďte před podržením nahoru, nebo přejeďte nad vyskakovací okno.</string>
+    <string name="help_q_symbols">Další symboly</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Na číselné klávesnici otevře 1/2 další stránku symbolů (z poslední opět první); přejetím nahoru po ní se vrátíte na předchozí. Další stránky přidáte v „Upravit rozložení“.</string>
     <string name="help_q_punctuation">Čárka a vykřičník</string>
     <string name="help_punctuation">Přejeďte nahoru po . pro čárku a po ? pro vykřičník.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Trojúhelník</string>
     <string name="shape_circle">Kruh</string>
     <string name="shape_cube">Krychle</string>
-    <string name="shape_classic">Klasická</string>
-    <string name="shape_classic_numbers">Klasická + čísla</string>
+    <string name="shape_classic">Klasická-2</string>
+    <string name="shape_classic_numbers">Klasická-1</string>
     <string name="theme_light">Světlý</string>
     <string name="theme_dark">Tmavý</string>
     <string name="theme_transparent">Průhledný</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Moje přiřazení</string>
     <string name="lp_title_alphabet">Dlouhé stisknutí – písmena</string>
     <string name="lp_title_numeric">Dlouhé stisknutí – čísla</string>
+    <string name="lp_title_symbols">Dlouhé stisknutí – stránka symbolů</string>
     <string name="lp_group_alphabet">Písmena</string>
     <string name="lp_group_numeric">Čísla</string>
+    <string name="lp_group_symbols">Symboly</string>
+    <string name="lp_group_symbols_page">Symboly %1$s</string>
     <string name="lp_no_binds">Zatím žádná přiřazení</string>
     <string name="lp_section_custom">Vlastní text</string>
     <string name="lp_custom_choose_key">Klepněte na klávesu</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Rozložení písmen</string>
     <string name="layout_section_numeric">Rozložení čísel</string>
+    <string name="layout_section_symbols">Stránky symbolů</string>
+    <string name="symbols_page_add">Přidat stránku</string>
+    <string name="symbols_page_delete">Smazat stránku</string>
+    <string name="symbols_page_previous">Předchozí stránka</string>
+    <string name="symbols_page_next">Další stránka</string>
+    <string name="symbols_page_delete_confirm">Smazat stránku symbolů %1$s? Její symboly z klávesnice zmizí.</string>
     <string name="layout_section_keys">Písmena a číslice</string>
     <string name="layout_preset_label">Předloha:</string>
     <string name="layout_preset_custom">Vlastní rozložení</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Backspace</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Čísla</string>
+    <string name="a11y_more_symbols">Další symboly</string>
     <string name="a11y_letters">Písmena</string>
     <string name="a11y_space">Mezerník</string>
     <string name="a11y_period">Tečka</string>

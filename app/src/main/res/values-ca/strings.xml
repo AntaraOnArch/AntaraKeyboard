@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gestos al teclat</string>
     <string name="help_enable">Activa el Teclat Antara a la llista de teclats d\'Android. Cal fer-ho un cop després d\'instal·lar-lo.</string>
     <string name="help_choose">Fa d\'Antara el teclat amb què escrius. També pots canviar de teclat amb la icona de teclat de la barra de navegació.</string>
-    <string name="help_key_shape">Tecles hexagonals, triangulars, rodones o de cub. La previsualització de sota mostra la forma triada. Clàssic i Clàssic + números són un teclat de mòbil amb 4 o 5 files fixes.</string>
+    <string name="help_key_shape">Tecles hexagonals, triangulars, rodones o de cub. La previsualització de sota mostra la forma triada. Clàssic-1 i Clàssic-2 són teclats de mòbil; la seva fila de números es pot activar o desactivar.</string>
     <string name="help_rows">3, 4 o 5 files de tecles. Les disposicions, els botons laterals i els caràcters de pulsació llarga segueixen el nombre de files.</string>
     <string name="help_key_height">Fa les tecles més altes o més baixes. Només canvia l\'alçada, mai l\'amplada ni l\'espai entre tecles.</string>
     <string name="help_row_spacing">Afegeix o treu espai entre les files de tecles. No canvia res més.</string>
     <string name="help_side_offsets">Mou una mica els botons laterals a l\'esquerra o a la dreta, p. ex. lluny d\'una vora de pantalla arrodonida, per separat en vertical i horitzontal.</string>
-    <string name="help_layout_keys">Tria una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) o ordena tu les lletres: toca dues tecles o arrossega\'n una sobre l\'altra per intercanviar-les. A sota hi ha la disposició numèrica; 0–9, ABC i Retorn només es poden moure.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Tria una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) o ordena tu les lletres: toca dues tecles o arrossega\'n una sobre l\'altra per intercanviar-les. A sota hi ha la disposició numèrica i les pàgines de símbols que obre la seva tecla 1/2 (s\'hi poden afegir i suprimir pàgines); 0–9, ABC, la tecla de pàgina i Retorn només es poden moure. A Clàssic-1 i Clàssic-2 l\'espai té quatre peces (␣) que, juntes, formen una sola tecla.</string>
     <string name="help_layout_side">Els botons de les vores de la pantalla. Toca\'n un per donar-li una acció (Maj, Retrocés, Retorn, espai, un caràcter o el selector d\'emojis), arrossega\'ls per canviar l\'ordre.</string>
     <string name="help_layout_horizontal">Els símbols entre les dues meitats del teclat en horitzontal. Qualsevol es pot canviar o deixar buit.</string>
     <string name="help_layout_emoji">On apareixen les categories d\'emojis, i l\'ordre i el costat dels botons de tancar, esborrar i espai.</string>
     <string name="help_saved_layouts">Les teves disposicions desades i les còpies de seguretat de Restableix i Importa. Previsualitza, restaura la disposició i/o els colors, canvia el nom o suprimeix.</string>
     <string name="help_lp_alphabet">Mantenir premuda una lletra mostra caràcters extra. Toca aquí una tecla per afegir-hi lletres especials, símbols o emojis.</string>
-    <string name="help_lp_numeric">El mateix per a les tecles de la disposició numèrica.</string>
+    <string name="help_lp_numeric">El mateix per a les tecles de la disposició numèrica i de les pàgines de símbols.</string>
     <string name="help_lp_my_binds">Totes les tecles amb caràcters de pulsació llarga, en una llista. Toca\'n una per canviar-la.</string>
     <string name="help_lp_custom">Posa qualsevol text a la pulsació llarga d\'una tecla, p. ex. la teva adreça electrònica o un missatge sencer. S\'escriu exactament com està.</string>
     <string name="help_colors_space">El color de les tecles d\'espai: el del tema, les dues iguals o cadascuna el seu.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Una vibració curta a cada pulsació.</string>
     <string name="help_suggestions">Fins a tres paraules sobre les tecles; toca\'n una per fer-la servir. Sense correcció automàtica, i no es desa res del que escrius.</string>
     <string name="help_double_space_period">Dos espais després d\'una paraula escriuen un punt i un espai. No en contrasenyes, adreces electròniques ni enllaços.</string>
-    <string name="help_number_row">Només Clàssic + números: mostra o amaga la fila de números sobre les lletres.</string>
+    <string name="help_number_row">Clàssic-1 i Clàssic-2: mostra o amaga la fila de números sobre les lletres, per a cadascun per separat. Si està desactivada, una pàgina de símbols amb més files que les lletres es mostra com a dues pàgines.</string>
     <string name="help_reset">Colors, disposició o tots dos als valors predeterminats. L\'estat actual es desa abans a Disposicions desades; els caràcters de pulsació llarga i la forma de les tecles es mantenen.</string>
     <string name="help_export">Desa tots els ajustos en un fitxer, p. ex. per passar-los a un mòbil nou. Els emojis recents no s\'hi inclouen.</string>
     <string name="help_import">Carrega els ajustos d\'un fitxer exportat. Els ajustos actuals queden com a còpia de seguretat a Disposicions desades.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Esborrar i recuperar text</string>
     <string name="help_delete">Llisca cap a l\'esquerra sobre les tecles o l\'espai que les envolta per esborrar, cap a la dreta per recuperar el text. Com més llarg el gest, més ràpid. Mantenir premut Retrocés també esborra.</string>
     <string name="help_q_special">Caràcters especials</string>
-    <string name="help_special">Mantén premuda una tecla, llisca fins a un caràcter i aixeca el dit.</string>
+    <string name="help_special">Mantén premuda una tecla, llisca fins a un caràcter i aixeca el dit. Per a una majúscula, llisca cap amunt abans de mantenir premut o llisca per sobre de la finestra emergent.</string>
+    <string name="help_q_symbols">Més símbols</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Al teclat numèric, 1/2 obre la pàgina de símbols següent (de l\'última es torna a la primera); llisqueu-hi cap amunt per a l\'anterior. «Edita la disposició» afegeix més pàgines.</string>
     <string name="help_q_punctuation">Coma i signe d\'exclamació</string>
     <string name="help_punctuation">Llisca cap amunt sobre . per a una coma i sobre ? per a un signe d\'exclamació.</string>
     <string name="help_q_emoji">Emojis</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Triangle</string>
     <string name="shape_circle">Cercle</string>
     <string name="shape_cube">Cub</string>
-    <string name="shape_classic">Clàssic</string>
-    <string name="shape_classic_numbers">Clàssic + números</string>
+    <string name="shape_classic">Clàssic-2</string>
+    <string name="shape_classic_numbers">Clàssic-1</string>
     <string name="theme_light">Clar</string>
     <string name="theme_dark">Fosc</string>
     <string name="theme_transparent">Transparent</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Les meves assignacions</string>
     <string name="lp_title_alphabet">Pulsació llarga – lletres</string>
     <string name="lp_title_numeric">Pulsació llarga – números</string>
+    <string name="lp_title_symbols">Pulsació llarga – pàgina de símbols</string>
     <string name="lp_group_alphabet">Lletres</string>
     <string name="lp_group_numeric">Números</string>
+    <string name="lp_group_symbols">Símbols</string>
+    <string name="lp_group_symbols_page">Símbols %1$s</string>
     <string name="lp_no_binds">Encara no hi ha assignacions</string>
     <string name="lp_section_custom">Text personalitzat</string>
     <string name="lp_custom_choose_key">Toca una tecla</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Disposició de lletres</string>
     <string name="layout_section_numeric">Disposició numèrica</string>
+    <string name="layout_section_symbols">Pàgines de símbols</string>
+    <string name="symbols_page_add">Afegeix una pàgina</string>
+    <string name="symbols_page_delete">Suprimeix la pàgina</string>
+    <string name="symbols_page_previous">Pàgina anterior</string>
+    <string name="symbols_page_next">Pàgina següent</string>
+    <string name="symbols_page_delete_confirm">Voleu suprimir la pàgina de símbols %1$s? Els seus símbols deixen el teclat.</string>
     <string name="layout_section_keys">Lletres i números</string>
     <string name="layout_preset_label">Plantilla:</string>
     <string name="layout_preset_custom">Distribució pròpia</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Retrocés</string>
     <string name="a11y_enter">Retorn</string>
     <string name="a11y_numbers">Números</string>
+    <string name="a11y_more_symbols">Més símbols</string>
     <string name="a11y_letters">Lletres</string>
     <string name="a11y_space">Espai</string>
     <string name="a11y_period">Punt</string>

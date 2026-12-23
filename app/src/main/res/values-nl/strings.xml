@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara Toetsenbord</string>
     <string name="main_enable">Inschakelen</string>
     <string name="main_choose">Kiezen</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Gebaren op het toetsenbord</string>
     <string name="help_enable">Zet Antara-toetsenbord aan in de lijst met toetsenborden van Android. Eenmalig nodig na installatie.</string>
     <string name="help_choose">Maakt Antara het toetsenbord waarmee je typt. Je kunt ook wisselen via het toetsenbordpictogram in de navigatiebalk.</string>
-    <string name="help_key_shape">Zeshoekige, driehoekige, ronde of kubusvormige toetsen. Het voorbeeld eronder toont de gekozen vorm. Klassiek en Klassiek + cijfers zijn een telefoontoetsenbord met vaste 4 of 5 rijen.</string>
+    <string name="help_key_shape">Zeshoekige, driehoekige, ronde of kubusvormige toetsen. Het voorbeeld eronder toont de gekozen vorm. Klassiek-1 en Klassiek-2 zijn telefoontoetsenborden; hun cijferrij kan aan- of uitgezet worden.</string>
     <string name="help_rows">3, 4 of 5 rijen toetsen. Indelingen, zijknoppen en tekens voor lang indrukken volgen het aantal rijen.</string>
     <string name="help_key_height">Maakt de toetsen hoger of lager. Alleen de hoogte verandert, nooit de breedte of de ruimte tussen toetsen.</string>
     <string name="help_row_spacing">Voegt ruimte toe tussen de toetsenrijen of haalt die weg. Verder verandert er niets.</string>
     <string name="help_side_offsets">Verschuift de zijknoppen een beetje naar links of rechts, bijv. weg van een afgeronde schermrand, apart voor staand en liggend.</string>
-    <string name="help_layout_keys">Kies een voorinstelling (QWERTZ, QWERTY, AZERTY, Dvorak…) of zet de letters zelf neer: tik op twee toetsen of sleep er één op een andere om ze te wisselen. Daaronder staat de cijferindeling; 0–9, ABC en Enter kunnen alleen verplaatst worden.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Kies een voorinstelling (QWERTZ, QWERTY, AZERTY, Dvorak…) of zet de letters zelf neer: tik op twee toetsen of sleep er één op een andere om ze te wisselen. Daaronder staan de cijferindeling en de symbolenpagina\'s die de toets 1/2 opent – daar voeg je pagina\'s toe en verwijder je ze; 0–9, ABC, de paginatoets en Enter kunnen alleen verplaatst worden. Bij Klassiek-1 en Klassiek-2 bestaat de spatie uit vier stukken (␣) die naast elkaar één toets vormen.</string>
     <string name="help_layout_side">De knoppen aan de schermranden. Tik op een knop om er een actie aan te geven (Shift, Backspace, Enter, spatie, een teken of de emojikiezer), sleep ze om de volgorde te wijzigen.</string>
     <string name="help_layout_horizontal">De symbolen tussen de twee helften van het toetsenbord in liggende stand. Elk ervan kan worden gewijzigd of leeg gelaten.</string>
     <string name="help_layout_emoji">Waar de emojicategorieën staan, en de volgorde en kant van de knoppen voor sluiten, wissen en spatie.</string>
     <string name="help_saved_layouts">Je opgeslagen indelingen en de back-ups van Resetten en Importeren. Bekijk er één, zet de indeling en/of kleuren terug, wijzig de naam of verwijder.</string>
     <string name="help_lp_alphabet">Een letter vasthouden toont extra tekens. Tik hier op een toets om er speciale letters, symbolen of emoji aan toe te voegen.</string>
-    <string name="help_lp_numeric">Hetzelfde voor de toetsen van de cijferindeling.</string>
+    <string name="help_lp_numeric">Hetzelfde voor de toetsen van de cijferindeling en de symbolenpagina\'s.</string>
     <string name="help_lp_my_binds">Alle toetsen met tekens voor lang indrukken in één lijst. Tik erop om ze te wijzigen.</string>
     <string name="help_lp_custom">Zet willekeurige tekst onder lang indrukken van een toets, bijv. je e-mailadres of een heel bericht. Die wordt precies zo getypt als geschreven.</string>
     <string name="help_colors_space">De kleur van de spatietoetsen: themakleur, beide gelijk of elk een eigen kleur.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Een korte trilling bij elke toetsaanslag.</string>
     <string name="help_suggestions">Tot drie woorden boven de toetsen; tik op een woord om het te gebruiken. Geen autocorrectie en niets wat je typt wordt opgeslagen.</string>
     <string name="help_double_space_period">Twee spaties na een woord typen een punt en een spatie. Niet in wachtwoorden, e-mailadressen of links.</string>
-    <string name="help_number_row">Alleen Klassiek + cijfers: toont of verbergt de cijferrij boven de letters.</string>
+    <string name="help_number_row">Klassiek-1 en Klassiek-2: toont of verbergt de cijferrij boven de letters, voor elk apart. Als die uit staat, wordt een symbolenpagina met meer rijen dan de letters als twee pagina\'s getoond.</string>
     <string name="help_reset">Kleuren, indeling of beide terug naar standaard. De huidige staat wordt eerst bewaard in Opgeslagen indelingen; tekens voor lang indrukken en de toetsvorm blijven.</string>
     <string name="help_export">Slaat alle instellingen op in een bestand, bijv. voor een nieuwe telefoon. Recente emoji worden niet meegenomen.</string>
     <string name="help_import">Laadt instellingen uit een geëxporteerd bestand. Je huidige instellingen blijven als back-up in Opgeslagen indelingen.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Tekst wissen en terugzetten</string>
     <string name="help_delete">Veeg naar links over de toetsen of de ruimte eromheen om te wissen, naar rechts om de tekst terug te halen. Hoe langer de veeg, hoe sneller. Backspace vasthouden wist ook.</string>
     <string name="help_q_special">Speciale tekens</string>
-    <string name="help_special">Houd een toets vast, schuif naar een teken en til je vinger op.</string>
+    <string name="help_special">Houd een toets vast, schuif naar een teken en til je vinger op. Voor een hoofdletter veeg je omhoog voordat je vasthoudt, of schuif je boven de pop-up.</string>
+    <string name="help_q_symbols">Meer symbolen</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Op het cijfertoetsenbord opent 1/2 de volgende symbolenpagina (van de laatste terug naar de eerste); veeg erop omhoog voor de vorige. Meer pagina\'s voeg je toe via ‘Indeling bewerken’.</string>
     <string name="help_q_punctuation">Komma en uitroepteken</string>
     <string name="help_punctuation">Veeg omhoog over . voor een komma en over ? voor een uitroepteken.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Driehoek</string>
     <string name="shape_circle">Cirkel</string>
     <string name="shape_cube">Kubus</string>
-    <string name="shape_classic">Klassiek</string>
-    <string name="shape_classic_numbers">Klassiek + cijfers</string>
+    <string name="shape_classic">Klassiek-2</string>
+    <string name="shape_classic_numbers">Klassiek-1</string>
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
     <string name="theme_transparent">Transparant</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Mijn koppelingen</string>
     <string name="lp_title_alphabet">Lang indrukken – letters</string>
     <string name="lp_title_numeric">Lang indrukken – cijfers</string>
+    <string name="lp_title_symbols">Lang indrukken – symbolenpagina</string>
     <string name="lp_group_alphabet">Letters</string>
     <string name="lp_group_numeric">Cijfers</string>
+    <string name="lp_group_symbols">Symbolen</string>
+    <string name="lp_group_symbols_page">Symbolen %1$s</string>
     <string name="lp_no_binds">Nog geen koppelingen</string>
     <string name="lp_section_custom">Eigen tekst</string>
     <string name="lp_custom_choose_key">Tik op een toets</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Letterindeling</string>
     <string name="layout_section_numeric">Cijferindeling</string>
+    <string name="layout_section_symbols">Symbolenpagina\'s</string>
+    <string name="symbols_page_add">Pagina toevoegen</string>
+    <string name="symbols_page_delete">Pagina verwijderen</string>
+    <string name="symbols_page_previous">Vorige pagina</string>
+    <string name="symbols_page_next">Volgende pagina</string>
+    <string name="symbols_page_delete_confirm">Symbolenpagina %1$s verwijderen? De symbolen ervan verdwijnen van het toetsenbord.</string>
     <string name="layout_section_keys">Letters en cijfers</string>
     <string name="layout_preset_label">Sjabloon:</string>
     <string name="layout_preset_custom">Eigen indeling</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Backspace</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Cijfers</string>
+    <string name="a11y_more_symbols">Meer symbolen</string>
     <string name="a11y_letters">Letters</string>
     <string name="a11y_space">Spatie</string>
     <string name="a11y_period">Punt</string>

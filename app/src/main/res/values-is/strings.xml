@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Antara lyklaborð</string>
     <string name="main_enable">Virkja</string>
     <string name="main_choose">Velja</string>
@@ -74,18 +74,18 @@
     <string name="help_group_gestures">Bendingar á lyklaborðinu</string>
     <string name="help_enable">Kveikir á Antara-lyklaborðinu í lyklaborðalista Android. Þarf einu sinni eftir uppsetningu.</string>
     <string name="help_choose">Gerir Antara að lyklaborðinu sem þú skrifar með. Þú getur líka skipt um lyklaborð með lyklaborðstákninu á yfirlitsstikunni.</string>
-    <string name="help_key_shape">Sexhyrndir, þríhyrndir, kringlóttir eða teningslaga lyklar. Forskoðunin fyrir neðan sýnir valið form. Klassískt og Klassískt + tölur eru símalyklaborð með föstum 4 eða 5 röðum.</string>
+    <string name="help_key_shape">Sexhyrndir, þríhyrndir, kringlóttir eða teningslaga lyklar. Forskoðunin fyrir neðan sýnir valið form. Klassískt-1 og Klassískt-2 eru símalyklaborð; hægt er að kveikja eða slökkva á talnaröð þeirra.</string>
     <string name="help_rows">3, 4 eða 5 lyklaraðir. Uppsetningar, hliðarhnappar og stafir við langt ýt fylgja fjölda raða.</string>
     <string name="help_key_height">Gerir lyklana hærri eða lægri. Aðeins hæðin breytist, aldrei breiddin eða bilið milli lykla.</string>
     <string name="help_row_spacing">Bætir við eða minnkar bilið milli lyklaraða. Ekkert annað breytist.</string>
     <string name="help_side_offsets">Færir hliðarhnappana aðeins til vinstri eða hægri, t.d. frá ávölum skjábrún, sér fyrir lóðrétta og lárétta stöðu.</string>
-    <string name="help_layout_keys">Veldu forstillingu (QWERTZ, QWERTY, AZERTY, Dvorak…) eða raðaðu stöfunum sjálf(ur): ýttu á tvo lykla eða dragðu einn á annan til að víxla þeim. Talnauppsetningin er fyrir neðan; 0–9, ABC og Enter er aðeins hægt að færa.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Veldu forstillingu (QWERTZ, QWERTY, AZERTY, Dvorak…) eða raðaðu stöfunum sjálf(ur): ýttu á tvo lykla eða dragðu einn á annan til að víxla þeim. Fyrir neðan eru talnauppsetningin og táknasíðurnar sem lykill hennar 1/2 opnar – þar er síðum bætt við og þeim eytt; 0–9, ABC, síðulykilinn og Enter er aðeins hægt að færa. Í Klassískt-1 og Klassískt-2 er bilstöngin úr fjórum hlutum (␣) sem mynda einn lykil þegar þeir eru hlið við hlið.</string>
     <string name="help_layout_side">Hnapparnir við skjábrúnirnar. Ýttu á einn til að gefa honum aðgerð (Shift, Backspace, Enter, bil, staf eða emoji-valið), dragðu þá til að breyta röðinni.</string>
     <string name="help_layout_horizontal">Táknin á milli lyklaborðshelminganna í láréttri stöðu. Hverju þeirra má breyta eða skilja eftir autt.</string>
     <string name="help_layout_emoji">Hvar emoji-flokkarnir birtast, og röð og hlið hnappanna fyrir loka, eyða og bil.</string>
     <string name="help_saved_layouts">Vistaðar uppsetningar og afritin sem verða til við endurstillingu og innflutning. Forskoðaðu, endurheimtu uppsetningu og/eða liti, endurnefndu eða eyddu.</string>
     <string name="help_lp_alphabet">Ef haldið er á staf birtast fleiri stafir. Ýttu hér á lykil til að bæta við hann sérstöfum, táknum eða emoji.</string>
-    <string name="help_lp_numeric">Það sama fyrir lykla talnauppsetningarinnar.</string>
+    <string name="help_lp_numeric">Sama fyrir lyklana í talnauppsetningunni og á táknasíðunum.</string>
     <string name="help_lp_my_binds">Allir lyklar með stafi við langt ýt á einum lista. Ýttu á einn til að breyta honum.</string>
     <string name="help_lp_custom">Setur hvaða texta sem er á langt ýt lykils, t.d. netfangið þitt eða heil skilaboð. Hann er sleginn inn nákvæmlega eins og hann er skrifaður.</string>
     <string name="help_colors_space">Litur bilstanganna: litur þemans, báðar eins eða hvor með sinn.</string>
@@ -100,7 +100,7 @@
     <string name="help_vibration">Stuttur titringur við hvert lyklaýt.</string>
     <string name="help_suggestions">Allt að þrjú orð fyrir ofan lyklana; ýttu á eitt til að nota það. Engin sjálfvirk leiðrétting og ekkert sem þú skrifar er vistað.</string>
     <string name="help_double_space_period">Tvö bil á eftir orði skrifa punkt og bil. Ekki í lykilorðum, netföngum eða tenglum.</string>
-    <string name="help_number_row">Aðeins Klassískt + tölur: sýnir eða felur talnaröðina fyrir ofan stafina.</string>
+    <string name="help_number_row">Klassískt-1 og Klassískt-2: sýnir eða felur talnaröðina fyrir ofan stafina, fyrir hvort um sig. Þegar slökkt er á henni birtist táknasíða með fleiri röðum en stafirnir sem tvær síður.</string>
     <string name="help_reset">Litir, uppsetning eða hvort tveggja í sjálfgefið. Núverandi staða er fyrst vistuð í Vistaðar uppsetningar; stafir við langt ýt og lögun lykla haldast.</string>
     <string name="help_export">Vistar allar stillingar í skrá, t.d. til að flytja þær í nýjan síma. Nýleg emoji fylgja ekki.</string>
     <string name="help_import">Hleður stillingum úr útfluttri skrá. Núverandi stillingar eru geymdar sem afrit í Vistaðar uppsetningar.</string>
@@ -110,7 +110,9 @@
     <string name="help_q_delete">Eyða og endurheimta texta</string>
     <string name="help_delete">Strjúktu til vinstri á lyklunum eða bilinu í kringum þá til að eyða, til hægri til að fá textann aftur. Því lengri stroka, því hraðar. Að halda Backspace eyðir líka.</string>
     <string name="help_q_special">Sérstafir</string>
-    <string name="help_special">Haltu lykli, renndu að staf og lyftu fingrinum.</string>
+    <string name="help_special">Haltu lykli, renndu að staf og lyftu fingrinum. Fyrir hástaf skaltu strjúka upp áður en þú heldur, eða renna fyrir ofan sprettigluggann.</string>
+    <string name="help_q_symbols">Fleiri tákn</string>
+    <string name="help_symbols" tools:ignore="TypographyFractions">Á talnalyklaborðinu opnar 1/2 næstu táknasíðu (frá þeirri síðustu aftur á þá fyrstu); strjúktu upp á honum fyrir síðuna á undan. „Breyta uppsetningu“ bætir við fleiri síðum.</string>
     <string name="help_q_punctuation">Komma og upphrópunarmerki</string>
     <string name="help_punctuation">Strjúktu upp á . fyrir kommu og á ? fyrir upphrópunarmerki.</string>
     <string name="help_q_emoji">Emoji</string>
@@ -126,8 +128,8 @@
     <string name="shape_triangle">Þríhyrningur</string>
     <string name="shape_circle">Hringur</string>
     <string name="shape_cube">Teningur</string>
-    <string name="shape_classic">Klassískt</string>
-    <string name="shape_classic_numbers">Klassískt + tölur</string>
+    <string name="shape_classic">Klassískt-2</string>
+    <string name="shape_classic_numbers">Klassískt-1</string>
     <string name="theme_light">Ljóst</string>
     <string name="theme_dark">Dökkt</string>
     <string name="theme_transparent">Gegnsætt</string>
@@ -197,8 +199,11 @@
     <string name="lp_section_my_binds">Mínar tengingar</string>
     <string name="lp_title_alphabet">Langt ýtt – stafir</string>
     <string name="lp_title_numeric">Langt ýtt – tölur</string>
+    <string name="lp_title_symbols">Langt ýtt – táknasíða</string>
     <string name="lp_group_alphabet">Stafir</string>
     <string name="lp_group_numeric">Tölur</string>
+    <string name="lp_group_symbols">Tákn</string>
+    <string name="lp_group_symbols_page">Tákn %1$s</string>
     <string name="lp_no_binds">Engar tengingar enn</string>
     <string name="lp_section_custom">Eigin texti</string>
     <string name="lp_custom_choose_key">Ýttu á lykil</string>
@@ -237,6 +242,12 @@
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Uppsetning stafa</string>
     <string name="layout_section_numeric">Uppsetning talna</string>
+    <string name="layout_section_symbols">Táknasíður</string>
+    <string name="symbols_page_add">Bæta við síðu</string>
+    <string name="symbols_page_delete">Eyða síðu</string>
+    <string name="symbols_page_previous">Fyrri síða</string>
+    <string name="symbols_page_next">Næsta síða</string>
+    <string name="symbols_page_delete_confirm">Eyða táknasíðu %1$s? Tákn hennar hverfa af lyklaborðinu.</string>
     <string name="layout_section_keys">Stafir og tölur</string>
     <string name="layout_preset_label">Sniðmát:</string>
     <string name="layout_preset_custom">Eigin uppsetning</string>
@@ -298,6 +309,7 @@
     <string name="a11y_backspace">Bakklykill</string>
     <string name="a11y_enter">Enter</string>
     <string name="a11y_numbers">Tölur</string>
+    <string name="a11y_more_symbols">Fleiri tákn</string>
     <string name="a11y_letters">Stafir</string>
     <string name="a11y_space">Bil</string>
     <string name="a11y_period">Punktur</string>
