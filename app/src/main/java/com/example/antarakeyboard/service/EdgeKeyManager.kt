@@ -6,6 +6,7 @@ import com.example.antarakeyboard.model.EdgeActionType
 import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.deepCopy
 
 /**
  * Manages edge key configuration for the keyboard layout.
@@ -19,21 +20,7 @@ class EdgeKeyManager(private val context: Context) {
      * Keys that are configured as edge buttons are replaced with ghost placeholders.
      */
     fun applyEdgeKeys(cfg: KeyboardConfig): KeyboardConfig {
-        val copy = cfg.copy(
-            rows = cfg.rows.map { row ->
-                row.copy(
-                    keys = row.keys.map { key ->
-                        key.copy(longPressBindings = key.longPressBindings.toMutableList())
-                    }.toMutableList()
-                )
-            }.toMutableList(),
-            specialLeft = cfg.specialLeft.map {
-                it.copy(longPressBindings = it.longPressBindings.toMutableList())
-            }.toMutableList(),
-            specialRight = cfg.specialRight.map {
-                it.copy(longPressBindings = it.longPressBindings.toMutableList())
-            }.toMutableList()
-        )
+        val copy = cfg.deepCopy()
 
         val slots = EdgeSlotsStorage.load(context).filter { it.type != EdgeActionType.NONE }
         if (slots.isEmpty()) return copy

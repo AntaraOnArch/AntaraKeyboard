@@ -19,15 +19,15 @@ class NumericPagesTest {
         KeyboardConfig(rows.map { row -> RowConfig(row.map { KeyConfig(it) }.toMutableList()) }.toMutableList())
 
     private fun upToDate(id: Int, stored: KeyboardConfig) =
-        NumericPages.upgradeNumeric(id, stored) { KeyboardPrefs.defaultNumericLayoutForRowCount(id) }
+        NumericPages.upgradeNumeric(id, stored) { LayoutStorage.defaultNumeric(id) }
 
     @Test
     fun everyNumericPageOpensTheSecondOne() {
         ids.forEach { id ->
-            val numeric = labels(KeyboardPrefs.defaultNumericLayoutForRowCount(id)).flatten()
+            val numeric = labels(LayoutStorage.defaultNumeric(id)).flatten()
             assertEquals("$id", 1, numeric.count { it == KeyMarkers.PAGE_1 })
             NumericPages.PROTECTED_NUMERIC.filter { it != "ABC" }.forEach { assertTrue("$id $it", it in numeric) }
-            val symbols = KeyboardPrefs.defaultSymbolsLayoutForRowCount(id)
+            val symbols = LayoutStorage.defaultSymbols(id)
             NumericPages.PROTECTED_SYMBOLS.filter { it != "ABC" }.forEach {
                 assertEquals("$id $it", 1, labels(symbols).flatten().count { k -> k == it })
             }
@@ -38,8 +38,8 @@ class NumericPagesTest {
     fun secondPageHasTheShapeOfTheFirst() {
         // The other shapes: the same keys per row, 2/2 where 1/2 is, spaces, abc and Enter in place
         listOf(3, 4, 5).forEach { id ->
-            val numeric = labels(KeyboardPrefs.defaultNumericLayoutForRowCount(id))
-            val symbols = labels(KeyboardPrefs.defaultSymbolsLayoutForRowCount(id))
+            val numeric = labels(LayoutStorage.defaultNumeric(id))
+            val symbols = labels(LayoutStorage.defaultSymbols(id))
             assertEquals("$id", numeric.map { it.size }, symbols.map { it.size })
             numeric.forEachIndexed { r, row ->
                 row.forEachIndexed { c, label ->
@@ -67,7 +67,7 @@ class NumericPagesTest {
             listOf(">", "-", "_", "0", "*", "/", "!"),
             listOf("&", "%", "@", "#", "abc", "↵")
         )
-        assertEquals(labels(KeyboardPrefs.defaultNumericLayoutForRowCount(5)), labels(upToDate(5, old5)))
+        assertEquals(labels(LayoutStorage.defaultNumeric(5)), labels(upToDate(5, old5)))
         val oldClassic1 = layout(
             (1..9).map { it.toString() } + "0",
             listOf("+", "×", "÷", "=", "/", "_", "<", ">", "[", "]"),
@@ -76,7 +76,7 @@ class NumericPagesTest {
             listOf("abc", "😊", " ", ".", "↵")
         )
         val id = ClassicLayouts.LAYOUT_CLASSIC_NUMBERS
-        assertEquals(labels(KeyboardPrefs.defaultNumericLayoutForRowCount(id)), labels(upToDate(id, oldClassic1)))
+        assertEquals(labels(LayoutStorage.defaultNumeric(id)), labels(upToDate(id, oldClassic1)))
         // Classic-2 before its rows had the alphabet's key counts, with Shift or with 1/2
         listOf("⇧", KeyMarkers.PAGE_1).forEach { switch ->
             val oldClassic2 = layout(
@@ -86,7 +86,7 @@ class NumericPagesTest {
                 listOf("abc", "😊", " ", "_", "↵")
             )
             val classic2 = ClassicLayouts.LAYOUT_CLASSIC
-            assertEquals(labels(KeyboardPrefs.defaultNumericLayoutForRowCount(classic2)), labels(upToDate(classic2, oldClassic2)))
+            assertEquals(labels(LayoutStorage.defaultNumeric(classic2)), labels(upToDate(classic2, oldClassic2)))
         }
     }
 
@@ -109,7 +109,7 @@ class NumericPagesTest {
         val full = layout(listOf("1", "+"), listOf("abc", "2", "%", "↵"))
         assertEquals(listOf("abc", "2", KeyMarkers.PAGE_1, "↵"), labels(upToDate(4, full))[1])
         // Already up to date: untouched
-        val current = KeyboardPrefs.defaultNumericLayoutForRowCount(3)
+        val current = LayoutStorage.defaultNumeric(3)
         assertSame(current, upToDate(3, current))
     }
 

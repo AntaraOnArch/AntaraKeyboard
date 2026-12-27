@@ -1,6 +1,7 @@
 package com.example.antarakeyboard.service
 
 import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +26,16 @@ class InputTypesTest {
         assertFalse(InputTypes.isPassword(text or InputType.TYPE_TEXT_FLAG_MULTI_LINE))
         assertFalse(InputTypes.isPassword(number))
         assertFalse(InputTypes.isPassword(InputType.TYPE_NULL))
+    }
+
+    @Test
+    fun incognitoFieldsAreDetected() {
+        val noLearning = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        assertTrue(InputTypes.isIncognito(noLearning))
+        assertTrue(InputTypes.isIncognito(EditorInfo.IME_ACTION_GO or noLearning))
+        assertFalse(InputTypes.isIncognito(EditorInfo.IME_ACTION_GO))
+        assertFalse(InputTypes.isIncognito(EditorInfo.IME_FLAG_NO_EXTRACT_UI))
+        assertFalse(InputTypes.isIncognito(0))
     }
 
     @Test

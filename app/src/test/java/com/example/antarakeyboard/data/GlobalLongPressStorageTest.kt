@@ -62,4 +62,40 @@ class GlobalLongPressStorageTest {
         )
         assertEquals(mapOf("." to emptyList(), "a" to listOf("á")), merged)
     }
+
+    @Test
+    fun theOldNumericBindsJoinTheLetters() {
+        // ? had its own binds on the numeric layout: they join the letters' ones, nothing is lost
+        val merged = GlobalLongPressStorage.mergeBinds(
+            alphabet = mapOf("?" to listOf("!", "("), "c" to listOf("č"), "." to emptyList()),
+            numeric = mapOf("?" to listOf("(", "¿"), "1" to listOf("¹"), "." to listOf("…"))
+        )
+        assertEquals(
+            mapOf("?" to listOf("!", "(", "¿"), "c" to listOf("č"), "." to listOf("…"), "1" to listOf("¹")),
+            merged
+        )
+    }
+
+    @Test
+    fun aLabelOnSeveralPagesGetsTheFactoryBindsOfTheFirstThatHasAny() {
+        val factory = layout("." to emptyList(), "?" to listOf("!"), "." to listOf(",", ":"))
+        val result = GlobalLongPressStorage.applyBindsToLayout(layout("." to emptyList()), emptyMap(), factory)
+        assertEquals(listOf(",", ":"), result.binds("."))
+    }
+
+    @Test
+    fun keysOnTheLettersAndTheSymbolsPagesHaveTheSameFactoryBinds() {
+        listOf(3, 4, 5, ClassicLayouts.LAYOUT_CLASSIC, ClassicLayouts.LAYOUT_CLASSIC_NUMBERS).forEach { id ->
+            val pages = listOf(
+                LayoutStorage.defaultAlphabet(id),
+                LayoutStorage.defaultNumeric(id),
+                LayoutStorage.defaultSymbols(id)
+            ).map { GlobalLongPressStorage.extractBindsFromLayout(it).filterValues { binds -> binds.isNotEmpty() } }
+            pages.forEach { page ->
+                pages.forEach { other ->
+                    page.keys.intersect(other.keys).forEach { label -> assertEquals("$id $label", page[label], other[label]) }
+                }
+            }
+        }
+    }
 }

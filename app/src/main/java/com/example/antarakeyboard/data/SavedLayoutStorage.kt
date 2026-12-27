@@ -19,7 +19,7 @@ object SavedLayoutStorage {
     private const val KEY_SAVED_LAYOUTS = "saved_layouts"
     private const val MAX_SAVED_LAYOUTS = 5
 
-    private val gson = Gson()
+    private val gson get() = Json.gson
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -65,7 +65,9 @@ object SavedLayoutStorage {
         val sideOffsetRightLandscapeDp: Int? = null,
         // Symbols pages after the numeric layout (JSON list); null in layouts saved before they
         // existed (the current ones then stay)
-        val symbolPagesJson: String? = null
+        val symbolPagesJson: String? = null,
+        // Landscape key height; null in layouts saved before it had its own (keyScale was both)
+        val keyScaleLandscape: Float? = null
     ) {
         /** Whether the color fields hold colors worth restoring. */
         val includesColors: Boolean get() = hasColors != false
@@ -101,9 +103,9 @@ object SavedLayoutStorage {
             name = name,
             rowCount = rowCount,
             keyShape = KeyboardPrefs.getShape(context).name,
-            alphabetLayoutJson = gson.toJson(KeyboardPrefs.loadAlphabetLayoutForRowCount(context, layoutId)),
-            numericLayoutJson = gson.toJson(KeyboardPrefs.loadNumericLayoutForRowCount(context, layoutId)),
-            horizontalCenterLayoutJson = gson.toJson(KeyboardPrefs.loadHorizontalCenterLayoutForRowCount(context, layoutId)),
+            alphabetLayoutJson = gson.toJson(LayoutStorage.loadAlphabet(context, layoutId)),
+            numericLayoutJson = gson.toJson(LayoutStorage.loadNumeric(context, layoutId)),
+            horizontalCenterLayoutJson = gson.toJson(LayoutStorage.loadHorizontal(context, layoutId)),
             edgeSlotsJson = gson.toJson(EdgeSlotsStorage.load(context)),
             keyFill = keyFill,
             keyText = keyText,
@@ -118,14 +120,15 @@ object SavedLayoutStorage {
             sideBg = KeyboardPrefs.getSideButtonsBg(context),
             sideText = KeyboardPrefs.getSideButtonsTextColor(context),
             sideUseTheme = KeyboardPrefs.getSideButtonsUseThemeBg(context),
-            keyScale = KeyboardPrefs.getKeyScale(context),
+            keyScale = KeyboardPrefs.getKeyScale(context, landscape = false),
             rowSpacingDp = KeyboardPrefs.getRowSpacingDp(context),
             hasColors = includeColors,
             sideOffsetLeftDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.LEFT, landscape = false),
             sideOffsetLeftLandscapeDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.LEFT, landscape = true),
             sideOffsetRightDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.RIGHT, landscape = false),
             sideOffsetRightLandscapeDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.RIGHT, landscape = true),
-            symbolPagesJson = KeyboardPrefs.symbolPagesJson(context, layoutId)
+            symbolPagesJson = LayoutStorage.symbolPagesJson(context, layoutId),
+            keyScaleLandscape = KeyboardPrefs.getKeyScale(context, landscape = true)
         )
 
         addLayout(context, savedLayout)
@@ -172,13 +175,16 @@ object SavedLayoutStorage {
             KeyboardConfig::class.java
         )
 
-        KeyboardPrefs.saveAlphabetLayoutForRowCount(context, layoutId, alphabetLayout)
-        KeyboardPrefs.saveNumericLayoutForRowCount(context, layoutId, numericLayout)
-        KeyboardPrefs.saveHorizontalCenterLayoutForRowCount(context, layoutId, horizontalCenterLayout)
-        savedLayout.symbolPagesJson?.let { KeyboardPrefs.restoreSymbolPagesJson(context, layoutId, it) }
+        LayoutStorage.saveAlphabet(context, layoutId, alphabetLayout)
+        LayoutStorage.saveNumeric(context, layoutId, numericLayout)
+        LayoutStorage.saveHorizontal(context, layoutId, horizontalCenterLayout)
+        savedLayout.symbolPagesJson?.let { LayoutStorage.restoreSymbolPagesJson(context, layoutId, it) }
 
         // Key height and row spacing sliders (absent in layouts saved before they existed)
-        savedLayout.keyScale?.let { KeyboardPrefs.setKeyScale(context, it) }
+        savedLayout.keyScale?.let { KeyboardPrefs.setKeyScale(context, landscape = false, it) }
+        (savedLayout.keyScaleLandscape ?: savedLayout.keyScale)?.let {
+            KeyboardPrefs.setKeyScale(context, landscape = true, it)
+        }
         savedLayout.rowSpacingDp?.let { KeyboardPrefs.setRowSpacingDp(context, it) }
         savedLayout.sideOffsetLeftDp?.let { KeyboardPrefs.setSideOffsetDp(context, EdgePos.Side.LEFT, false, it) }
         savedLayout.sideOffsetLeftLandscapeDp?.let { KeyboardPrefs.setSideOffsetDp(context, EdgePos.Side.LEFT, true, it) }

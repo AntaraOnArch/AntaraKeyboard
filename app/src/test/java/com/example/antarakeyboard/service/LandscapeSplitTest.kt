@@ -35,6 +35,19 @@ class LandscapeSplitTest {
     }
 
     @Test
+    fun theRightHalfStartsWhereItsFirstKeyIsInTheRow() {
+        // The triangles' up / down order follows that place, as if the row were not split
+        for (rowCount in 3..5) for (rowIndex in 0..4) for (labels in listOf("abcdefg", "abcdefgh", "qwertzuiop.")) {
+            val row = keys(labels)
+            val right = LandscapeSplit.rightKeys(row, rowIndex, rowCount)
+            val start = LandscapeSplit.rightStart(row, rowIndex, rowCount)
+            assertEquals("$rowCount rows, row $rowIndex, $labels", right, row.drop(start).take(right.size))
+        }
+        // 4-row rows 1 and 3 with 8 keys: the right half starts at the fifth key
+        assertEquals(4, LandscapeSplit.rightStart(keys("abcdefgh"), 0, 4))
+    }
+
+    @Test
     fun edgeGhostsAreSkipped() {
         val row = keys("abcdefg").toMutableList()
         row[0] = KeyConfig("⇧", mutableListOf(KeyMarkers.EDGE_GHOST))

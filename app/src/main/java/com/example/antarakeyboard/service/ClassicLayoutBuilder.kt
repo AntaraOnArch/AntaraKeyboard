@@ -130,7 +130,7 @@ internal class ClassicLayoutBuilder(
             line.left?.let(::addSide)
             ClassicLayouts.mergedKeys(line.keys.map { it.label }, widths[rowIndex]).forEach { (i, width) ->
                 val key = line.keys[i]
-                val kv = prepare(host.createKey(key), key)
+                val kv = prepare(host.createKey(key))
                 spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
                 // Shift and ⌫ in the row look like side buttons, outlined so the key stays visible;
                 // Classic-1's page switch sits in Shift's place and looks like it
@@ -153,14 +153,10 @@ internal class ClassicLayoutBuilder(
         }
     }
 
-    /**
-     * Classic keys fill their box: no square forcing, the slider sets the height itself.
-     * The thin Shift arrow is drawn bigger, as on a side button.
-     */
-    private fun prepare(kv: KeyView, key: KeyConfig): KeyView = kv.apply {
+    /** Classic keys fill their box: no square forcing, the slider sets the height itself. */
+    private fun prepare(kv: KeyView): KeyView = kv.apply {
         forceSquare = false
         heightStretch = 1f
-        if (key.label == "⇧") textSize = if (host.landscape) SHIFT_TEXT_SP_LANDSCAPE else SHIFT_TEXT_SP
     }
 
     private companion object {
@@ -169,7 +165,5 @@ internal class ClassicLayoutBuilder(
         /** Extra space between rows; the rounded keys already leave a small gap. */
         const val ROW_GAP_DP = 2
         val SIDE_LOOK_LABELS = setOf("⇧", "⌫")
-        const val SHIFT_TEXT_SP = 22f
-        const val SHIFT_TEXT_SP_LANDSCAPE = 18f
     }
 }

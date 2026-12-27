@@ -4,7 +4,6 @@ import androidx.core.content.edit
 import com.example.antarakeyboard.R
 import androidx.annotation.StringRes
 import android.content.Context
-import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
 /**
@@ -42,7 +41,7 @@ object EmojiPickerStorage {
         RIGHT(R.string.emoji_pos_right)
     }
 
-    private val gson = Gson()
+    private val gson get() = Json.gson
 
     /* ───────── RECENT EMOJIS ───────── */
 

@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isNotEmpty
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
@@ -22,8 +23,8 @@ import kotlin.math.roundToInt
  */
 internal object LandscapeSplit {
 
-    /** Rows 1, 3, 5 (index 0, 2, 4) are the "odd" rows of the honeycomb. */
-    fun isOddRow(rowIndex: Int): Boolean = rowIndex % 2 == 0
+    /** Rows 1, 3, 5 counted from 1 (index 0, 2, 4): the "odd" rows of the honeycomb. */
+    fun isOddNumberedRow(rowIndex: Int): Boolean = rowIndex % 2 == 0
 
     fun leftKeys(rowKeys: List<KeyConfig>, rowIndex: Int, rowCount: Int): List<KeyConfig> {
         val visible = visible(rowKeys)
@@ -38,14 +39,25 @@ internal object LandscapeSplit {
 
     fun rightKeys(rowKeys: List<KeyConfig>, rowIndex: Int, rowCount: Int): List<KeyConfig> {
         val visible = visible(rowKeys)
+        val start = rightStart(rowKeys, rowIndex, rowCount)
         if (rowCount == 3) {
             return when (rowIndex) {
-                0, 2 -> visible.drop(6).take(5)
-                1 -> visible.drop(5).take(6)
-                else -> visible.drop(6)
+                0, 2 -> visible.drop(start).take(5)
+                1 -> visible.drop(start).take(6)
+                else -> visible.drop(start)
             }
         }
-        return visible.takeLast(sideCount(visible, rowIndex, rowCount))
+        return visible.drop(start)
+    }
+
+    /**
+     * Place of the right half's first key among the row's keys (edge ghosts skipped): triangles
+     * alternate up and down by it, as if the row were not split.
+     */
+    fun rightStart(rowKeys: List<KeyConfig>, rowIndex: Int, rowCount: Int): Int {
+        val visible = visible(rowKeys)
+        if (rowCount == 3) return (if (rowIndex == 1) 5 else 6).coerceAtMost(visible.size)
+        return (visible.size - sideCount(visible, rowIndex, rowCount)).coerceAtLeast(0)
     }
 
     private fun visible(rowKeys: List<KeyConfig>) =
@@ -54,7 +66,7 @@ internal object LandscapeSplit {
     /** 4 and 5 rows: 3 keys on rows 1, 3, 5 and 4 on the others; 4-row rows 1 and 3 with ≥ 8 keys get 4. */
     private fun sideCount(visible: List<KeyConfig>, rowIndex: Int, rowCount: Int): Int =
         if (rowCount == 4 && rowIndex in setOf(0, 2) && visible.size >= 8) 4
-        else if (isOddRow(rowIndex)) 3 else 4
+        else if (isOddNumberedRow(rowIndex)) 3 else 4
 }
 
 /**
@@ -73,7 +85,6 @@ internal class LandscapeLayoutBuilder(
         /** Rows of the active layout (alphabet or numeric, with edge keys applied). */
         val currentRows: List<RowConfig>
         fun effectiveShape(): KeyShape
-        fun landscapeShape(): KeyShape
         fun keyHeightStretch(): Float
         /** Sizing of the widest portrait row (landscape triangles copy its box and overlap). */
         fun portraitRowSizing(): KeySizing.RowSizing
@@ -85,6 +96,10 @@ internal class LandscapeLayoutBuilder(
         /** Colors special keys; returns the next space index (left / right space). */
         fun applySpecialKeyColors(kv: KeyView, key: KeyConfig, spaceIndex: Int): Int
         fun hidePopups()
+        /** Vibration of a touched island symbol (the same click as a key). */
+        fun keyFeedback()
+        /** Fill of the island's cells ([com.example.antarakeyboard.data.KeyboardPrefs.resolveQuietFill]). */
+        fun quietFill(): Int
         fun commitText(text: String)
     }
 
@@ -96,7 +111,7 @@ internal class LandscapeLayoutBuilder(
      */
     private fun portraitTriangles(): Boolean = host.currentShape == KeyShape.TRIANGLE
 
-    private fun keyGapPx(): Int = when (host.landscapeShape()) {
+    private fun keyGapPx(): Int = when (host.effectiveShape()) {
         KeyShape.TRIANGLE -> if (portraitTriangles()) -host.portraitRowSizing().triOverlapX else 0
         KeyShape.CIRCLE -> 2.dp(context)
         KeyShape.CUBE -> 2.dp(context)
@@ -200,15 +215,15 @@ internal class LandscapeLayoutBuilder(
         buildCenter(centerContainer)
         buildRightLetters(rightContainer)
     }
+    /** A cell of the island: a quiet rounded square behind the symbol, pressed like a key. */
     private fun createCenterTextKey(label: String): KeyView {
         return KeyView(host.themedContext).apply {
             text = label
             isAllCaps = false
 
-            shape = host.effectiveShape()
-            hideFill = true
+            shape = KeyShape.CUBE
             hideStroke = true
-            customBgColor = Color.TRANSPARENT
+            customBgColor = host.quietFill()
             forceSquare = false
 
             gravity = Gravity.CENTER
@@ -239,6 +254,7 @@ internal class LandscapeLayoutBuilder(
                     MotionEvent.ACTION_DOWN -> {
                         v.isPressed = true
                         host.hidePopups()
+                        host.keyFeedback()
                         true
                     }
 
@@ -373,191 +389,115 @@ internal class LandscapeLayoutBuilder(
         }
     }
     private fun buildLeftLetters(container: LinearLayout) {
-        val keySize = keySizePx()
-        val rowOverlap = rowOverlapScaled(keySize)
-        val keyGap = keyGapPx()
-        val keyBoxH = keyBoxHeightPx()
-        // Overlapping triangles step by their width minus the overlap
-        val halfStep = ((keySize + minOf(keyGap, 0)) / 2f).toInt()
-
-        host.currentRows.forEachIndexed { rowIndex, row ->
-            val keys = LandscapeSplit.leftKeys(row.keys, rowIndex, KeyboardPrefs.getRowCount(context))
-            if (keys.isEmpty()) return@forEachIndexed
-
-            val rowLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                clipChildren = false
-                clipToPadding = false
-            }
-
-            val savedRowCount = KeyboardPrefs.getRowCount(context)
-
-            val baseLeftInset = when (savedRowCount) {
-                3 -> 18.dp(context)    // all 3 rows right of the side button
-                4 -> 12.dp(context)
-                else -> 0
-            }
-
-            val middleRowExtraRight = when (savedRowCount) {
-                3 -> 9.dp(context)    // only row 2 a bit further right, for centering
-                else -> 0
-            }
-
-            val rowLp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                if (rowIndex > 0) topMargin = -rowOverlap
-
-                leftMargin = when {
-                    // 3-row: rows 1 and 3 keep the honeycomb, but all move a little right
-                    savedRowCount == 3 && rowIndex in setOf(0, 2) ->
-                        -(halfStep / 2) + baseLeftInset
-
-                    // 3-row: row 2 goes right + extra centering
-                    savedRowCount == 3 ->
-                        baseLeftInset + middleRowExtraRight
-
-                    savedRowCount == 4 && rowIndex in setOf(0, 2) ->
-                        -halfStep + baseLeftInset
-                    savedRowCount == 4 ->
-                        baseLeftInset
-
-                    LandscapeSplit.isOddRow(rowIndex) -> halfStep
-
-                    else -> 0
-                }
-            }
-
-            val startIndex = 0
-
-            keys.forEachIndexed { i, key ->
-                val kv = host.createKey(key)
-
-                spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
-
-                if (kv.shape == KeyShape.TRIANGLE) {
-                    // 4/5 rows alternate like portrait (row index included), so the tips interlock
-                    val rowFlip = if (portraitTriangles()) rowIndex else 0
-                    kv.triangleFlipped = ((rowFlip + startIndex + i) % 2 == 1)
-                }
-
-                val lp = LinearLayout.LayoutParams(keySize, keyBoxH).apply {
-                    if (i > 0) leftMargin = keyGap
-                }
-
-                rowLayout.addView(kv, lp)
-            }
-
-            container.addView(rowLayout, rowLp)
-        }
-    }
-    private fun buildRightLetters(container: LinearLayout) {
-        val keySize = keySizePx()
-        val rowOverlap = rowOverlapScaled(keySize)
-        val keyGap = keyGapPx()
-        val keyBoxH = keyBoxHeightPx()
-        // Overlapping triangles step by their width minus the overlap
-        val halfStep = ((keySize + minOf(keyGap, 0)) / 2f).toInt()
-        val savedRowCount = KeyboardPrefs.getRowCount(context)
-        val baseRightInset = when (savedRowCount) {
-            3 -> 14.dp(context)    // all 3 right rows left of the side button
+        val rowCount = KeyboardPrefs.getRowCount(context)
+        val dims = halfRowDims()
+        val baseLeftInset = when (rowCount) {
+            3 -> 18.dp(context)    // all 3 rows right of the side button
+            4 -> 12.dp(context)
             else -> 0
         }
+        // 3 rows: only row 2 a bit further right, for centering
+        val middleRowExtraRight = if (rowCount == 3) 9.dp(context) else 0
 
         host.currentRows.forEachIndexed { rowIndex, row ->
-            val visibleRow = row.keys.filterNot {
-                it.longPressBindings.contains(KeyMarkers.EDGE_GHOST)
-            }
-
-            val keys = LandscapeSplit.rightKeys(row.keys, rowIndex, KeyboardPrefs.getRowCount(context))
+            val keys = LandscapeSplit.leftKeys(row.keys, rowIndex, rowCount)
             if (keys.isEmpty()) return@forEachIndexed
 
-            val rowShiftX = 0
+            val rowLp = dims.rowParams(rowIndex).apply {
+                leftMargin = when {
+                    // 3-row: rows 1 and 3 keep the honeycomb, but all move a little right
+                    rowCount == 3 && rowIndex in setOf(0, 2) -> -(dims.halfStep / 2) + baseLeftInset
 
-            val rowLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.END or Gravity.CENTER_VERTICAL
-                clipChildren = false
-                clipToPadding = false
-                translationX = rowShiftX.toFloat()
-            }
+                    // 3-row: row 2 goes right + extra centering
+                    rowCount == 3 -> baseLeftInset + middleRowExtraRight
 
-            val takeCount = when (savedRowCount) {
-                3 -> {
-                    when (rowIndex) {
-                        0 -> 5
-                        1 -> 6
-                        2 -> 5
-                        else -> keys.size
-                    }
-                }
+                    rowCount == 4 && rowIndex in setOf(0, 2) -> -dims.halfStep + baseLeftInset
+                    rowCount == 4 -> baseLeftInset
 
-                else -> {
-                    if (LandscapeSplit.isOddRow(rowIndex)) 3 else 4
-                }
-            }
-
-            val startIndex = (visibleRow.size - takeCount).coerceAtLeast(0)
-
-            keys.forEachIndexed { i, key ->
-                val kv = host.createKey(key)
-
-                spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
-
-                if (kv.shape == KeyShape.TRIANGLE) {
-                    // 4/5 rows alternate like portrait (row index included), so the tips interlock
-                    val rowFlip = if (portraitTriangles()) rowIndex else 0
-                    kv.triangleFlipped = ((rowFlip + startIndex + i) % 2 == 1)
-                }
-
-                val lp = LinearLayout.LayoutParams(keySize, keyBoxH).apply {
-                    if (i > 0) leftMargin = keyGap
-                }
-
-                rowLayout.addView(kv, lp)
-            }
-
-            val rowLp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                if (rowIndex > 0) {
-                    topMargin = -rowOverlap
-                }
-
-                rightMargin = when {
-                    // 3-row: all 3 rows to the left, on top of the honeycomb shift
-                    savedRowCount == 3 && LandscapeSplit.isOddRow(rowIndex) ->
-                        halfStep + baseRightInset
-
-                    savedRowCount == 3 ->
-                        baseRightInset
-
-                    savedRowCount == 5 && LandscapeSplit.isOddRow(rowIndex) ->
-                        halfStep
-
-                    savedRowCount == 5 ->
-                        0
-
-                    LandscapeSplit.isOddRow(rowIndex) ->
-                        halfStep
+                    LandscapeSplit.isOddNumberedRow(rowIndex) -> dims.halfStep
 
                     else -> 0
                 }
             }
-
-            container.addView(rowLayout, rowLp)
+            container.addView(halfRow(keys, rowIndex, startIndex = 0, Gravity.START, dims), rowLp)
         }
     }
 
+    private fun buildRightLetters(container: LinearLayout) {
+        val rowCount = KeyboardPrefs.getRowCount(context)
+        val dims = halfRowDims()
+        // 3 rows: all right rows left of the side button
+        val baseRightInset = if (rowCount == 3) 14.dp(context) else 0
 
+        host.currentRows.forEachIndexed { rowIndex, row ->
+            val keys = LandscapeSplit.rightKeys(row.keys, rowIndex, rowCount)
+            if (keys.isEmpty()) return@forEachIndexed
+
+            val rowLp = dims.rowParams(rowIndex).apply {
+                rightMargin = when {
+                    // 3-row: all 3 rows to the left, on top of the honeycomb shift
+                    rowCount == 3 && LandscapeSplit.isOddNumberedRow(rowIndex) -> dims.halfStep + baseRightInset
+                    rowCount == 3 -> baseRightInset
+                    LandscapeSplit.isOddNumberedRow(rowIndex) -> dims.halfStep
+                    else -> 0
+                }
+            }
+            val start = LandscapeSplit.rightStart(row.keys, rowIndex, rowCount)
+            container.addView(halfRow(keys, rowIndex, start, Gravity.END, dims), rowLp)
+        }
+    }
+
+    /** Sizes every half row of one drawing shares. */
+    private inner class HalfRowDims(val keySize: Int, val keyGap: Int, val keyBoxH: Int) {
+        /** Overlapping triangles step by their width minus the overlap. */
+        val halfStep = ((keySize + minOf(keyGap, 0)) / 2f).toInt()
+        private val rowOverlap = rowOverlapScaled(keySize)
+
+        /** Rows after the first overlap the one above. */
+        fun rowParams(rowIndex: Int) = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            if (rowIndex > 0) topMargin = -rowOverlap
+        }
+    }
+
+    private fun halfRowDims() = HalfRowDims(keySizePx(), keyGapPx(), keyBoxHeightPx())
+
+    /**
+     * One half of a letter row. [startIndex] is the first key's place in the whole row, so the
+     * triangles alternate up and down as if the row were not split.
+     */
+    private fun halfRow(
+        keys: List<KeyConfig>, rowIndex: Int, startIndex: Int, gravity: Int, dims: HalfRowDims
+    ): LinearLayout {
+        val rowLayout = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            this.gravity = gravity or Gravity.CENTER_VERTICAL
+            clipChildren = false
+            clipToPadding = false
+        }
+        keys.forEachIndexed { i, key ->
+            val kv = host.createKey(key)
+            spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
+
+            if (kv.shape == KeyShape.TRIANGLE) {
+                // 4/5 rows alternate like portrait (row index included), so the tips interlock
+                val rowFlip = if (portraitTriangles()) rowIndex else 0
+                kv.triangleFlipped = ((rowFlip + startIndex + i) % 2 == 1)
+            }
+
+            rowLayout.addView(kv, LinearLayout.LayoutParams(dims.keySize, dims.keyBoxH).apply {
+                if (i > 0) leftMargin = dims.keyGap
+            })
+        }
+        return rowLayout
+    }
 
     private fun buildCenter(container: LinearLayout) {
         val savedRowCount = KeyboardPrefs.getRowCount(context)
 
-        val cfg = KeyboardPrefs.loadHorizontalCenterLayoutForRowCount(
+        val cfg = LayoutStorage.loadHorizontal(
             context,
             savedRowCount
         )
@@ -596,14 +536,8 @@ internal class LandscapeLayoutBuilder(
             }
 
             rowKeys.forEachIndexed { i, key ->
+                // The text in the regular key colors (createCenterTextKey), on the quiet fill
                 val kv = createCenterTextKey(key.label)
-
-                // Same colors as the regular keys of the main layout
-                if (key.label !in setOf("↵", " ", "⇧", "⌫", "😊")) {
-                    val (fill, text) = host.keyColors(key.label)
-                    kv.customBgColor = fill
-                    kv.setTextColor(text)
-                }
 
                 val lp = LinearLayout.LayoutParams(
                     keySize,

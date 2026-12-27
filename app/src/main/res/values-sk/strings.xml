@@ -7,6 +7,7 @@
     <string name="main_key_shape">Tvar klávesov</string>
     <string name="main_keyboard_rows">Rady klávesnice</string>
     <string name="main_key_height">Výška klávesov: %1$d %%</string>
+    <string name="main_key_height_landscape">Výška klávesov (na šírku): %1$d %%</string>
     <string name="main_row_spacing">Medzera medzi radmi: %1$s</string>
     <string name="main_bind_long_press">Dlhé stlačenie</string>
     <string name="main_colors">Farby</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Nastaví Antaru ako klávesnicu, ktorou píšete. Klávesnicu môžete prepnúť aj ikonou klávesnice na navigačnom paneli.</string>
     <string name="help_key_shape">Klávesy v tvare šesťuholníka, trojuholníka, kruhu alebo kocky. Ukážka nižšie zobrazuje zvolený tvar. Klasická-1 a Klasická-2 sú klávesnice ako v telefóne; ich rad čísel sa dá zapnúť alebo vypnúť.</string>
     <string name="help_rows">3, 4 alebo 5 radov kláves. Rozloženia, bočné tlačidlá a znaky dlhého stlačenia sa riadia počtom radov.</string>
-    <string name="help_key_height">Zvýši alebo zníži klávesy. Mení sa len výška, nikdy šírka ani medzery medzi klávesmi.</string>
+    <string name="help_key_height">Zvýši alebo zníži klávesy. Mení sa len výška, nikdy šírka ani medzery medzi klávesmi. Na výšku aj na šírku má každá orientácia vlastnú výšku; mení ju aj malá úchytka hore na klávesnici.</string>
     <string name="help_row_spacing">Pridá alebo uberie miesto medzi radmi kláves. Nič iné sa nemení.</string>
     <string name="help_side_offsets">Posunie bočné tlačidlá trochu doľava alebo doprava, napr. od zaobleného okraja displeja, zvlášť pre výšku a šírku.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Vyberte predvoľbu (QWERTZ, QWERTY, AZERTY, Dvorak…) alebo si písmená rozmiestnite sami: ťuknite na dve klávesy alebo presuňte jednu na druhú a vymeníte ich. Nižšie je číselné rozloženie a stránky symbolov, ktoré otvára jeho kláves 1/2 – tam sa stránky pridávajú a mažú; 0–9, ABC, kláves stránky a Enter sa dajú len presúvať. Pri Klasickej-1 a Klasickej-2 má medzerník štyri časti (␣), ktoré vedľa seba tvoria jeden kláves.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Kde sa zobrazujú kategórie emoji a poradie a strana tlačidiel na zatvorenie, mazanie a medzeru.</string>
     <string name="help_saved_layouts">Vaše uložené rozloženia a zálohy vytvorené obnovením a importom. Ukážka, obnovenie rozloženia a/alebo farieb, premenovanie alebo odstránenie.</string>
     <string name="help_lp_alphabet">Podržaním písmena sa zobrazia ďalšie znaky. Ťuknutím na kláves mu sem pridáte špeciálne písmená, symboly alebo emoji.</string>
-    <string name="help_lp_numeric">To isté pre klávesy číselného rozloženia a stránok symbolov.</string>
+    <string name="help_lp_numeric">To isté pre klávesy číselného rozloženia a stránok symbolov. Kláves, ktorý je aj na inej stránke alebo medzi písmenami (napr. ? alebo .), má všade rovnaké znaky.</string>
     <string name="help_lp_my_binds">Všetky klávesy so znakmi dlhého stlačenia v jednom zozname. Ťuknutím kláves upravíte.</string>
     <string name="help_lp_custom">Priradí dlhému stlačeniu klávesu ľubovoľný text, napr. vašu e-mailovú adresu alebo celú správu. Napíše sa presne tak, ako je zadaný.</string>
     <string name="help_colors_space">Farba medzerníkov: farba motívu, oba rovnako, alebo každý svoju.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Potiahnite nahor po . pre čiarku a po ? pre výkričník.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Ťuknite na 😊 alebo potiahnite nahor po 123 (pri 4 a 5 radoch).</string>
+    <string name="help_q_height">Výška klávesnice</string>
+    <string name="help_height">Potiahnite malú úchytku s dvoma bodkami hore na klávesnici nahor alebo nadol a klávesy budú vyššie alebo nižšie. Mení výšku pre aktuálnu orientáciu (na výšku alebo na šírku) a hneď ju uloží, rovnako ako posúvače výšky klávesov.</string>
     <string name="about_version">Verzia %1$s</string>
     <string name="about_privacy">Klávesnica Antara nemá prístup na internet a nič nezhromažďuje. Všetko, čo napíšete, a všetky nastavenia zostávajú vo vašom zariadení, pokiaľ ich sami neexportujete.</string>
     <string name="about_licenses">Licencie open source</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Jazyk</string>
     <string name="language_system_default">Jazyk systému</string>
     <string name="main_theme">Motív</string>
+    <string name="main_section_keyboard">Klávesnica</string>
+    <string name="main_section_layout">Rozloženie</string>
+    <string name="main_section_shape">Tvar a veľkosť</string>
+    <string name="main_section_customize">Prispôsobenie</string>
+    <string name="main_section_language_theme">Jazyk a motív</string>
+    <string name="main_section_typing">Písanie</string>
     <string name="shape_hexagon">Šesťuholník</string>
     <string name="shape_triangle">Trojuholník</string>
     <string name="shape_circle">Kruh</string>

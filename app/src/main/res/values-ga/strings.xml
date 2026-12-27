@@ -7,6 +7,7 @@
     <string name="main_key_shape">Cruth na n-eochracha</string>
     <string name="main_keyboard_rows">Sraitheanna an mhéarchláir</string>
     <string name="main_key_height">Airde na n-eochracha: %1$d%%</string>
+    <string name="main_key_height_landscape">Airde na n-eochracha (tírdhreach): %1$d%%</string>
     <string name="main_row_spacing">Spás idir sraitheanna: %1$s</string>
     <string name="main_bind_long_press">Brú fada</string>
     <string name="main_colors">Dathanna</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Déanann sé Antara an méarchlár a scríobhann tú leis. Is féidir méarchlár a athrú freisin leis an deilbhín méarchláir sa bharra nascleanúna.</string>
     <string name="help_key_shape">Eochracha heicseagánacha, triantánacha, cruinne nó ciúbacha. Taispeánann an réamhamharc thíos an cruth roghnaithe. Is méarchláir fóin iad Clasaiceach-1 agus Clasaiceach-2; is féidir a sraith uimhreacha a chur ar siúl nó as.</string>
     <string name="help_rows">3, 4 nó 5 shraith eochracha. Leanann leaganacha amach, cnaipí taoibh agus carachtair brú fada líon na sraitheanna.</string>
-    <string name="help_key_height">Déanann sé na heochracha níos airde nó níos ísle. Ní athraíonn ach an airde, riamh an leithead ná na bearnaí idir eochracha.</string>
+    <string name="help_key_height">Déanann sé na heochracha níos airde nó níos ísle. Ní athraíonn ach an airde, riamh an leithead ná na bearnaí idir eochracha. Tá a hairde féin ag an gceartingearach agus ag an gcothrománach; athraíonn an hanla beag ag barr an mhéarchláir í freisin.</string>
     <string name="help_row_spacing">Cuireann sé spás leis nó baineann sé spás idir na sraitheanna eochracha. Ní athraíonn aon rud eile.</string>
     <string name="help_side_offsets">Bogann sé na cnaipí taoibh beagán ar chlé nó ar dheis, m.sh. ó imeall scáileáin cruinn, ar leith don cheartingearach agus don chothrománach.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Roghnaigh réamhshocrú (QWERTZ, QWERTY, AZERTY, Dvorak…) nó socraigh na litreacha tú féin: tapáil dhá eochair nó tarraing ceann amháin ar cheann eile chun iad a mhalartú. Tá an leagan amach uimhriúil thíos agus na leathanaigh siombailí a osclaíonn a eochair 1/2 – cuirtear leathanaigh leis agus scriostar iad ansin; ní féidir 0–9, ABC, eochair an leathanaigh agus Enter ach a bhogadh. Ar Clasaiceach-1 agus Clasaiceach-2 tá ceithre phíosa (␣) sa spás a dhéanann eochair amháin nuair atá siad taobh le taobh.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Cá dtaispeántar catagóirí emoji, agus ord agus taobh na gcnaipí dúnta, scriosta agus spáis.</string>
     <string name="help_saved_layouts">Do leaganacha amach sábháilte agus na cúltacaí ó athshocrú agus iompórtáil. Réamhamharc, athchóirigh leagan amach agus/nó dathanna, athainmnigh nó scrios.</string>
     <string name="help_lp_alphabet">Má choinnítear litir síos taispeántar carachtair bhreise. Tapáil eochair anseo chun litreacha speisialta, siombailí nó emoji a chur léi.</string>
-    <string name="help_lp_numeric">Mar an gcéanna d\'eochracha an leagain amach uimhriúil agus na leathanach siombailí.</string>
+    <string name="help_lp_numeric">Mar an gcéanna d\'eochracha an leagain amach uimhriúil agus na leathanach siombailí. Tá na carachtair chéanna i ngach áit ag eochair atá ar leathanach eile nó i measc na litreacha freisin (mar ? nó .).</string>
     <string name="help_lp_my_binds">Gach eochair a bhfuil carachtair brú fada aici, i liosta amháin. Tapáil ceann chun é a athrú.</string>
     <string name="help_lp_custom">Cuireann sé téacs ar bith ar bhrú fada eochrach, m.sh. do sheoladh ríomhphoist nó teachtaireacht iomlán. Clóscríobhtar é díreach mar atá sé scríofa.</string>
     <string name="help_colors_space">Dath na n-eochracha spáis: dath an téama, an dá cheann mar an gcéanna nó a dath féin ag gach ceann.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Svaidhpeáil suas ar . le haghaidh camóige agus ar ? le haghaidh comhartha uaillbhreasa.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Tapáil 😊 nó svaidhpeáil suas ar 123 (le 4 agus 5 shraith).</string>
+    <string name="help_q_height">Airde an mhéarchláir</string>
+    <string name="help_height">Tarraing an hanla beag le dhá phonc ag barr an mhéarchláir suas nó síos chun na heochracha a dhéanamh níos airde nó níos ísle. Athraíonn sé airde an treoshuímh reatha (ceartingearach nó cothrománach) agus sábhálann sé láithreach í, cosúil leis na sleamhnáin airde eochrach.</string>
     <string name="about_version">Leagan %1$s</string>
     <string name="about_privacy">Níl rochtain idirlín ag Méarchlár Antara agus ní bhailíonn sé faic. Fanann gach rud a chlóscríobhann tú agus gach socrú ar do ghléas, mura n-easpórtálann tú féin iad.</string>
     <string name="about_licenses">Ceadúnais foinse oscailte</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Teanga</string>
     <string name="language_system_default">Teanga an chórais</string>
     <string name="main_theme">Téama</string>
+    <string name="main_section_keyboard">Méarchlár</string>
+    <string name="main_section_layout">Leagan amach</string>
+    <string name="main_section_shape">Cruth agus méid</string>
+    <string name="main_section_customize">Saincheapadh</string>
+    <string name="main_section_language_theme">Teanga agus téama</string>
+    <string name="main_section_typing">Clóscríobh</string>
     <string name="shape_hexagon">Heicseagán</string>
     <string name="shape_triangle">Triantán</string>
     <string name="shape_circle">Ciorcal</string>

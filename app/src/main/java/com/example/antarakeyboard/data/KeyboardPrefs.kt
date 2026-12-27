@@ -3,22 +3,16 @@ package com.example.antarakeyboard.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.extensions.blend
+import com.example.antarakeyboard.extensions.luminance
 import com.example.antarakeyboard.model.KeyShape
-import com.example.antarakeyboard.model.MAX_LONG_PRESS_BINDINGS
-import com.example.antarakeyboard.ui.defaultFourRowKeyboardLayout
-import com.example.antarakeyboard.ui.defaultFourRowNumericLayout
-import com.example.antarakeyboard.ui.defaultFourRowSymbolsLayout
-import com.example.antarakeyboard.ui.defaultHorizontalCenterLayout
-import com.example.antarakeyboard.ui.defaultKeyboardLayout
-import com.example.antarakeyboard.ui.defaultNumericLayout
-import com.example.antarakeyboard.ui.defaultSymbolsLayout
-import com.example.antarakeyboard.ui.defaultThreeRowKeyboardLayoutQwertz
-import com.example.antarakeyboard.ui.defaultThreeRowNumericLayout
-import com.example.antarakeyboard.ui.defaultThreeRowSymbolsLayout
-import com.google.gson.Gson
-import kotlin.math.pow
 
+/**
+ * The settings in `keyboard_prefs`: key height, row spacing, side button positions, shape, row
+ * count and number row, colors (keys, space, Enter, side buttons, background, theme defaults),
+ * RGB themes, the switches and the default long-press letters of the language. The layouts kept in
+ * the same file are [LayoutStorage]'s.
+ */
 object KeyboardPrefs {
 
     const val PREFS_NAME = "keyboard_prefs"
@@ -28,22 +22,6 @@ object KeyboardPrefs {
     private const val LONG_PRESS_DEFAULTS_VERSION = 6
     private const val KEY_LONG_PRESS_DEFAULTS_LANGUAGE = "long_press_defaults_language"
     private const val KEY_LONG_PRESS_DEFAULTS_VERSION = "long_press_defaults_version"
-
-    // Each row count has its own alphabet layout key
-    private const val KEY_ALPHABET_LAYOUT_3 = "alphabet_layout_3"
-    private const val KEY_ALPHABET_LAYOUT_4 = "alphabet_layout_4"
-    private const val KEY_ALPHABET_LAYOUT_5 = "alphabet_layout_5"
-
-    // Each row count has its own numeric layout key
-    private const val KEY_NUMERIC_LAYOUT_3 = "numeric_layout_3"
-    private const val KEY_NUMERIC_LAYOUT_4 = "numeric_layout_4"
-    private const val KEY_NUMERIC_LAYOUT_5 = "numeric_layout_5"
-
-    // Horizontal center layout keys
-    private const val KEY_HORIZONTAL_CENTER_LAYOUT_3 = "horizontal_center_layout_3"
-    private const val KEY_HORIZONTAL_CENTER_LAYOUT_4 = "horizontal_center_layout_4"
-    private const val KEY_HORIZONTAL_CENTER_LAYOUT_5 = "horizontal_center_layout_5"
-
 
     private const val SPACE_LINKED = "space_linked"
     private const val SPACE1_BG = "space1_bg"
@@ -56,22 +34,43 @@ object KeyboardPrefs {
 
     private const val KEY_SELECTED_LONG_PRESS_PRESET = "selected_long_press_preset"
 
-    private val gson = Gson()
-
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /* ───────── KEY SIZE ───────── */
 
     private const val KEY_SCALE = "key_scale"
+    private const val KEY_SCALE_LANDSCAPE = "key_scale_landscape"
 
-    /** Key size factor from the main app slider (1.0 = default size). */
-    fun getKeyScale(context: Context): Float =
-        prefs(context).getFloat(KEY_SCALE, 1f)
-
-    fun setKeyScale(context: Context, scale: Float) {
-        prefs(context).edit { putFloat(KEY_SCALE, scale) }
+    /**
+     * Key height factor of portrait or [landscape] (1.0 = default), from the main app sliders or
+     * the keyboard's height handle. Landscape uses the portrait value until it has its own (both
+     * orientations shared `key_scale` before).
+     */
+    fun getKeyScale(context: Context, landscape: Boolean): Float {
+        val sp = prefs(context)
+        val portrait = sp.getFloat(KEY_SCALE, 1f)
+        return if (landscape) sp.getFloat(KEY_SCALE_LANDSCAPE, portrait) else portrait
     }
+
+    fun setKeyScale(context: Context, landscape: Boolean, scale: Float) {
+        val sp = prefs(context)
+        // Landscape keeps the height it had while it followed portrait
+        val inherited = getKeyScale(context, landscape = true)
+        sp.edit {
+            if (!landscape && !sp.contains(KEY_SCALE_LANDSCAPE)) putFloat(KEY_SCALE_LANDSCAPE, inherited)
+            putFloat(if (landscape) KEY_SCALE_LANDSCAPE else KEY_SCALE, scale)
+        }
+    }
+
+    /** Prefs keys of the key height (the main app follows changes made on the keyboard). */
+    val KEY_SCALE_KEYS = setOf(KEY_SCALE, KEY_SCALE_LANDSCAPE)
+
+    fun registerListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs(context).registerOnSharedPreferenceChangeListener(listener)
+
+    fun unregisterListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs(context).unregisterOnSharedPreferenceChangeListener(listener)
 
     /* ───────── ROW SPACING ───────── */
 
@@ -109,6 +108,7 @@ object KeyboardPrefs {
     fun resetKeySizing(context: Context) {
         prefs(context).edit {
             remove(KEY_SCALE)
+            remove(KEY_SCALE_LANDSCAPE)
             remove(KEY_ROW_SPACING_DP)
             for (side in EdgePos.Side.entries) {
                 remove(sideOffsetKey(side, landscape = false))
@@ -188,251 +188,6 @@ object KeyboardPrefs {
     /** The keyboard leaves out the first alphabet row (a classic shape with its number row off). */
     fun hidesNumberRow(context: Context): Boolean =
         getShape(context).let { it.isClassic && !isNumberRowEnabled(context, it) }
-
-    /* ───────── DEFAULT LAYOUTS ───────── */
-
-    fun defaultAlphabetLayoutForRowCount(rowCount: Int): KeyboardConfig {
-        if (ClassicLayouts.isClassic(rowCount)) return ClassicLayouts.defaultAlphabet()
-        return when (rowCount) {
-            3 -> defaultThreeRowKeyboardLayoutQwertz
-            4 -> defaultFourRowKeyboardLayout
-            5 -> defaultKeyboardLayout
-            else -> defaultThreeRowKeyboardLayoutQwertz
-        }
-    }
-
-    fun defaultNumericLayoutForRowCount(rowCount: Int): KeyboardConfig {
-        if (ClassicLayouts.isClassic(rowCount)) return ClassicLayouts.defaultNumeric(rowCount)
-        return when (rowCount) {
-            3 -> defaultThreeRowNumericLayout
-            4 -> defaultFourRowNumericLayout
-            5 -> defaultNumericLayout
-            else -> defaultThreeRowNumericLayout
-        }
-    }
-
-    /** Default second symbols page (2/2) of a layout id; added pages take its shape. */
-    fun defaultSymbolsLayoutForRowCount(rowCount: Int): KeyboardConfig {
-        if (ClassicLayouts.isClassic(rowCount)) return ClassicLayouts.defaultSymbols(rowCount)
-        return when (rowCount) {
-            3 -> defaultThreeRowSymbolsLayout
-            4 -> defaultFourRowSymbolsLayout
-            5 -> defaultSymbolsLayout
-            else -> defaultThreeRowSymbolsLayout
-        }
-    }
-
-    /**
-     * Factory long press of all symbols pages: they share the numeric binds (per key label),
-     * so a symbol on two pages has the same binds on both.
-     */
-    private fun numericFactoryLayout(rowCount: Int): KeyboardConfig = KeyboardConfig(
-        rows = (defaultNumericLayoutForRowCount(rowCount).rows + defaultSymbolsLayoutForRowCount(rowCount).rows)
-            .toMutableList()
-    )
-
-    /* ───────── GENERIC JSON SAVE / LOAD ───────── */
-
-    private fun saveLayoutWithKey(
-        context: Context,
-        key: String,
-        layout: KeyboardConfig
-    ) {
-        prefs(context).edit { putString(key, gson.toJson(layout)) }
-    }
-
-    private fun loadLayoutWithKey(
-        context: Context,
-        key: String,
-        fallback: KeyboardConfig
-    ): KeyboardConfig {
-        val json = prefs(context).getString(key, null)
-
-        // A fresh copy: the default layouts of the other shapes are shared objects
-        val parsed = json?.takeIf { it.isNotBlank() }?.let {
-            runCatching { gson.fromJson(it, KeyboardConfig::class.java) }.getOrNull()
-        }
-        return parsed ?: copyOf(fallback)
-    }
-
-    private fun copyOf(layout: KeyboardConfig): KeyboardConfig =
-        gson.fromJson(gson.toJson(layout), KeyboardConfig::class.java)
-
-    /** True when [key] holds a stored layout (not the default). */
-    private fun hasStoredLayout(context: Context, key: String): Boolean =
-        !prefs(context).getString(key, null).isNullOrBlank()
-
-    /* ───────── ALPHABET LAYOUT ───────── */
-
-    private fun alphabetLayoutKeyForRowCount(rowCount: Int): String {
-        return when (rowCount) {
-            3 -> KEY_ALPHABET_LAYOUT_3
-            4 -> KEY_ALPHABET_LAYOUT_4
-            5 -> KEY_ALPHABET_LAYOUT_5
-            ClassicLayouts.LAYOUT_CLASSIC -> "alphabet_layout_classic"
-            ClassicLayouts.LAYOUT_CLASSIC_NUMBERS -> "alphabet_layout_classic_numbers"
-            else -> KEY_ALPHABET_LAYOUT_3
-        }
-    }
-
-    fun saveAlphabetLayoutForRowCount(
-        context: Context,
-        rowCount: Int,
-        config: KeyboardConfig
-    ) {
-        val key = alphabetLayoutKeyForRowCount(rowCount)
-        saveLayoutWithKey(context, key, config)
-    }
-
-    fun loadAlphabetLayoutForRowCount(
-        context: Context,
-        rowCount: Int
-    ): KeyboardConfig {
-        val key = alphabetLayoutKeyForRowCount(rowCount)
-        val fallback = defaultAlphabetLayoutForRowCount(rowCount)
-        // Layouts stored by older versions are brought up to date (classic number row, ? key)
-        return ClassicLayouts.normalizeAlphabet(rowCount, loadLayoutWithKey(context, key, fallback))
-    }
-
-    fun clearAlphabetLayoutForRowCount(context: Context, rowCount: Int) {
-        val key = alphabetLayoutKeyForRowCount(rowCount)
-        prefs(context).edit { remove(key) }
-    }
-
-
-    /* ───────── NUMERIC LAYOUT ───────── */
-
-    private fun numericLayoutKeyForRowCount(rowCount: Int): String {
-        return when (rowCount) {
-            3 -> KEY_NUMERIC_LAYOUT_3
-            4 -> KEY_NUMERIC_LAYOUT_4
-            5 -> KEY_NUMERIC_LAYOUT_5
-            ClassicLayouts.LAYOUT_CLASSIC -> "numeric_layout_classic"
-            ClassicLayouts.LAYOUT_CLASSIC_NUMBERS -> "numeric_layout_classic_numbers"
-            else -> KEY_NUMERIC_LAYOUT_3
-        }
-    }
-
-    fun saveNumericLayoutForRowCount(
-        context: Context,
-        rowCount: Int,
-        config: KeyboardConfig
-    ) {
-        val key = numericLayoutKeyForRowCount(rowCount)
-        saveLayoutWithKey(context, key, config)
-    }
-
-    fun loadNumericLayoutForRowCount(
-        context: Context,
-        rowCount: Int
-    ): KeyboardConfig {
-        val key = numericLayoutKeyForRowCount(rowCount)
-        val fallback = defaultNumericLayoutForRowCount(rowCount)
-        val layout = loadLayoutWithKey(context, key, fallback)
-        // Layouts stored by older versions get the page switch (and the classic space pieces)
-        if (!hasStoredLayout(context, key)) return layout
-        return NumericPages.upgradeNumeric(rowCount, layout) { copyOf(fallback) }
-    }
-
-    fun clearNumericLayoutForRowCount(context: Context, rowCount: Int) {
-        val key = numericLayoutKeyForRowCount(rowCount)
-        prefs(context).edit { remove(key) }
-    }
-
-    /* ───────── FURTHER SYMBOLS PAGES (2/N …) ───────── */
-
-    private fun symbolPagesKey(layoutId: Int): String = when (layoutId) {
-        3, 4, 5 -> "symbol_pages_$layoutId"
-        ClassicLayouts.LAYOUT_CLASSIC -> "symbol_pages_classic"
-        ClassicLayouts.LAYOUT_CLASSIC_NUMBERS -> "symbol_pages_classic_numbers"
-        else -> "symbol_pages_3"
-    }
-
-    /** The symbols pages after the numeric layout (at least one), as stored or the default page. */
-    fun loadSymbolPages(context: Context, layoutId: Int): MutableList<KeyboardConfig> {
-        val stored = prefs(context).getString(symbolPagesKey(layoutId), null)?.takeIf { it.isNotBlank() }?.let {
-            runCatching { gson.fromJson(it, Array<KeyboardConfig>::class.java)?.toList() }.getOrNull()
-        }.orEmpty().filterNotNull()
-        if (stored.isEmpty()) return mutableListOf(copyOf(defaultSymbolsLayoutForRowCount(layoutId)))
-        // Pages stored by older versions are brought up to date (classic space pieces)
-        return stored.map { NumericPages.upgradeSymbols(layoutId, it) }.toMutableList()
-    }
-
-    fun saveSymbolPages(context: Context, layoutId: Int, pages: List<KeyboardConfig>) {
-        prefs(context).edit { putString(symbolPagesKey(layoutId), gson.toJson(pages)) }
-    }
-
-    fun clearSymbolPages(context: Context, layoutId: Int) {
-        prefs(context).edit { remove(symbolPagesKey(layoutId)) }
-    }
-
-    /** JSON of the stored symbols pages (saved layouts keep them as they are). */
-    fun symbolPagesJson(context: Context, layoutId: Int): String = gson.toJson(loadSymbolPages(context, layoutId))
-
-    /** Restores [json] from [symbolPagesJson]; a single page (an older saved layout) is taken too. */
-    fun restoreSymbolPagesJson(context: Context, layoutId: Int, json: String) {
-        val pages = runCatching { gson.fromJson(json, Array<KeyboardConfig>::class.java)?.toList() }.getOrNull()
-            ?: runCatching { listOfNotNull(gson.fromJson(json, KeyboardConfig::class.java)) }.getOrNull()
-        if (!pages.isNullOrEmpty()) saveSymbolPages(context, layoutId, pages.filterNotNull())
-    }
-
-    /**
-     * Adds a symbols page after the last one (shaped like it, filled with symbols no page has yet,
-     * [NumericPages.newPage]) and returns its index, or null when there are [NumericPages.MAX_PAGES].
-     */
-    fun addSymbolPage(context: Context, layoutId: Int, pool: List<String>): Int? {
-        val pages = loadSymbolPages(context, layoutId)
-        if (pages.size + 1 >= NumericPages.MAX_PAGES) return null
-        val used = (listOf(loadNumericLayoutForRowCount(context, layoutId)) + pages)
-            .flatMap { page -> page.rows.flatMap { row -> row.keys.map { it.label } } }
-            .toSet()
-        pages.add(NumericPages.newPage(pages.last(), used, pool))
-        saveSymbolPages(context, layoutId, pages)
-        return pages.lastIndex
-    }
-
-    /** Removes the symbols page at [index]; the last one left stays. */
-    fun removeSymbolPage(context: Context, layoutId: Int, index: Int) {
-        val pages = loadSymbolPages(context, layoutId)
-        if (pages.size <= 1 || index !in pages.indices) return
-        pages.removeAt(index)
-        saveSymbolPages(context, layoutId, pages)
-    }
-
-    /* ───────── HORIZONTAL CENTER LAYOUT ───────── */
-
-    private fun horizontalCenterLayoutKeyForRowCount(rowCount: Int): String {
-        return when (rowCount) {
-            3 -> KEY_HORIZONTAL_CENTER_LAYOUT_3
-            4 -> KEY_HORIZONTAL_CENTER_LAYOUT_4
-            5 -> KEY_HORIZONTAL_CENTER_LAYOUT_5
-            ClassicLayouts.LAYOUT_CLASSIC -> "horizontal_center_layout_classic"
-            ClassicLayouts.LAYOUT_CLASSIC_NUMBERS -> "horizontal_center_layout_classic_numbers"
-            else -> KEY_HORIZONTAL_CENTER_LAYOUT_3
-        }
-    }
-
-    fun saveHorizontalCenterLayoutForRowCount(
-        context: Context,
-        rowCount: Int,
-        config: KeyboardConfig
-    ) {
-        val key = horizontalCenterLayoutKeyForRowCount(rowCount)
-        saveLayoutWithKey(context, key, config)
-    }
-
-    fun loadHorizontalCenterLayoutForRowCount(
-        context: Context,
-        rowCount: Int
-    ): KeyboardConfig {
-        val key = horizontalCenterLayoutKeyForRowCount(rowCount)
-        return loadLayoutWithKey(context, key, defaultHorizontalCenterLayout)
-    }
-
-    fun clearHorizontalCenterLayoutForRowCount(context: Context, rowCount: Int) {
-        val key = horizontalCenterLayoutKeyForRowCount(rowCount)
-        prefs(context).edit { remove(key) }
-    }
 
     /* ───────── SPACE COLORS ───────── */
 
@@ -533,6 +288,27 @@ object KeyboardPrefs {
         return lookup?.let { getKeyIndividualColors(context, it) } ?: (theme.keyFill to theme.keyText)
     }
 
+    /**
+     * Fill of the quiet keys – side buttons with the theme colors, the cells of the landscape
+     * island: the keys' color sunk into the keyboard background, so they stand back from the keys.
+     * An animated (RGB) background counts as the theme background it is drawn over.
+     */
+    fun resolveQuietFill(context: Context, isDark: Boolean): Int {
+        val bg = if (isAnyRgbModeEnabled(context)) getThemeDefaultsForMode(context, isDark).keyboardBg
+        else resolveKeyboardBackground(context, isDark)
+        return quietFill(bg, resolveKeyColors(context, isDark).first)
+    }
+
+    /**
+     * [resolveQuietFill] of given colors (also the saved layouts' preview). Light keys go further
+     * toward the background: a light background is close to white, a quarter of the way would not show.
+     */
+    fun quietFill(background: Int, keyFill: Int): Int =
+        blend(background, keyFill, if (luminance(keyFill) > 0.6) QUIET_LIGHT_RATIO else QUIET_RATIO)
+
+    private const val QUIET_RATIO = 0.75f
+    private const val QUIET_LIGHT_RATIO = 0.5f
+
     /** Fill of the (left, right) space key as drawn. */
     fun resolveSpaceColors(context: Context, isDark: Boolean): Pair<Int, Int> {
         if (getSpaceUseTheme(context)) {
@@ -549,6 +325,13 @@ object KeyboardPrefs {
 
     /* ───────── INDIVIDUAL KEY COLORS ───────── */
     private const val KEY_INDIVIDUAL_COLORS_PREFIX = "key_individual_"
+
+    /** Forgets every key's own colors (Reset colors): of all pages and layouts, colors are not per layout. */
+    fun clearAllKeyIndividualColors(context: Context) {
+        val sp = prefs(context)
+        val keys = sp.all.keys.filter { it.startsWith(KEY_INDIVIDUAL_COLORS_PREFIX) }
+        sp.edit { keys.forEach { remove(it) } }
+    }
 
     fun getKeyIndividualColors(context: Context, keyLabel: String): Pair<Int, Int>? {
         val bg = prefs(context).getInt("${KEY_INDIVIDUAL_COLORS_PREFIX}${keyLabel}_bg", 0)
@@ -637,17 +420,6 @@ object KeyboardPrefs {
         }
     }
 
-    // Relative luminance (WCAG) of an ARGB color, 0 (black) … 1 (white)
-    private fun luminance(color: Int): Double {
-        fun channel(c: Int): Double {
-            val v = c / 255.0
-            return if (v <= 0.03928) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
-        }
-        return 0.2126 * channel((color shr 16) and 0xFF) +
-            0.7152 * channel((color shr 8) and 0xFF) +
-            0.0722 * channel(color and 0xFF)
-    }
-
     /**
      * True when the keyboard shows plain theme colors (what Reset colors sets): keys, space and
      * side buttons use the theme, background by theme, default Enter colors. Such colors are not
@@ -680,81 +452,7 @@ object KeyboardPrefs {
         }
     }
 
-    /* ───────── GLOBAL BINDS INTEGRATION ───────── */
-
-    /**
-     * Loads the alphabet layout with the global long-press binds applied.
-     */
-    fun loadAlphabetLayoutWithGlobalBinds(context: Context, rowCount: Int): KeyboardConfig {
-        val baseLayout = loadAlphabetLayoutForRowCount(context, rowCount)
-        return GlobalLongPressStorage.applyAlphabetBindsToLayout(
-            context, baseLayout, defaultAlphabetLayoutForRowCount(rowCount)
-        )
-    }
-
-    /**
-     * Loads the numeric layout with the global long-press binds applied.
-     */
-    fun loadNumericLayoutWithGlobalBinds(context: Context, rowCount: Int): KeyboardConfig {
-        val baseLayout = loadNumericLayoutForRowCount(context, rowCount)
-        return GlobalLongPressStorage.applyNumericBindsToLayout(
-            context, baseLayout, numericFactoryLayout(rowCount)
-        )
-    }
-
-    /** Loads the further symbols pages with the global (numeric) long-press binds applied. */
-    fun loadSymbolPagesWithGlobalBinds(context: Context, rowCount: Int): List<KeyboardConfig> {
-        val factory = numericFactoryLayout(rowCount)
-        return loadSymbolPages(context, rowCount).map {
-            GlobalLongPressStorage.applyNumericBindsToLayout(context, it, factory)
-        }
-    }
-
-    /**
-     * The default alphabet layout of [rowCount] with the letters of [preset] (see [LayoutPresets])
-     * and the global long-press binds. A preset's letters without a key of their own (Neo2 ä ö ü ß)
-     * are added to the global binds of their base letter first. Not saved: the editor saves it.
-     */
-    fun alphabetLayoutWithPreset(context: Context, rowCount: Int, preset: LayoutPresets.Preset): KeyboardConfig {
-        if (preset.extraLongPress.isNotEmpty()) {
-            val binds = GlobalLongPressStorage.loadAlphabetBinds(context).toMutableMap()
-            preset.extraLongPress.forEach { (key, letters) ->
-                val current = binds[key].orEmpty()
-                val added = letters.filter { it !in current }
-                if (added.isNotEmpty() && current.size + added.size <= MAX_LONG_PRESS_BINDINGS) {
-                    binds[key] = current + added
-                }
-            }
-            GlobalLongPressStorage.saveAlphabetBinds(context, binds)
-        }
-        val default = defaultAlphabetLayoutForRowCount(rowCount)
-        return GlobalLongPressStorage.applyAlphabetBindsToLayout(context, LayoutPresets.apply(default, preset), default)
-    }
-
-    /**
-     * Saves the alphabet layout and merges its binds into the global binds.
-     */
-    fun saveAlphabetLayoutWithGlobalBinds(context: Context, rowCount: Int, layout: KeyboardConfig) {
-        saveAlphabetLayoutForRowCount(context, rowCount, layout)
-        GlobalLongPressStorage.extractAndSaveAlphabetBinds(context, layout)
-    }
-
-    /**
-     * Saves the numeric layout and merges its binds into the global binds.
-     */
-    fun saveNumericLayoutWithGlobalBinds(context: Context, rowCount: Int, layout: KeyboardConfig) {
-        saveNumericLayoutForRowCount(context, rowCount, layout)
-        GlobalLongPressStorage.extractAndSaveNumericBinds(context, layout)
-    }
-
-    /** Saves the symbols page at [index] and merges its binds into the global numeric binds. */
-    fun saveSymbolPageWithGlobalBinds(context: Context, rowCount: Int, index: Int, layout: KeyboardConfig) {
-        val pages = loadSymbolPages(context, rowCount)
-        if (index !in pages.indices) return
-        pages[index] = layout
-        saveSymbolPages(context, rowCount, pages)
-        GlobalLongPressStorage.extractAndSaveNumericBinds(context, layout)
-    }
+    /* ───────── LONG PRESS DEFAULTS ───────── */
 
     fun getSelectedLongPressPreset(context: Context): String {
         return prefs(context).getString(
@@ -779,9 +477,9 @@ object KeyboardPrefs {
         )
         val newDefaults = LongPressPresets.defaultsFor(presetId, language)
 
-        GlobalLongPressStorage.saveAlphabetBinds(
+        GlobalLongPressStorage.saveBinds(
             context,
-            LongPressPresets.mergeDefaults(GlobalLongPressStorage.loadAlphabetBinds(context), oldDefaults, newDefaults)
+            LongPressPresets.mergeDefaults(GlobalLongPressStorage.loadBinds(context), oldDefaults, newDefaults)
         )
 
         sp.edit {
@@ -818,9 +516,9 @@ object KeyboardPrefs {
             else LongPressPresets.defaultsFor(preset, storedLanguage ?: language)
         val newDefaults = LongPressPresets.defaultsFor(newPreset, language)
 
-        GlobalLongPressStorage.saveAlphabetBinds(
+        GlobalLongPressStorage.saveBinds(
             context,
-            LongPressPresets.mergeDefaults(GlobalLongPressStorage.loadAlphabetBinds(context), oldDefaults, newDefaults)
+            LongPressPresets.mergeDefaults(GlobalLongPressStorage.loadBinds(context), oldDefaults, newDefaults)
         )
 
         sp.edit {
@@ -885,11 +583,11 @@ object KeyboardPrefs {
 
     // Factory defaults
     object FactoryDefaults {
-        // Light mode
-        const val LIGHT_KEY_FILL = 0xFFF0F0F0.toInt()
+        // Light mode: white keys on a light gray background, so the keys stand out
+        const val LIGHT_KEY_FILL = 0xFFFFFFFF.toInt()
         const val LIGHT_KEY_TEXT = 0xFF000000.toInt()
         const val LIGHT_SPACE_FILL = 0xFFD3CAC8.toInt()
-        const val LIGHT_KEYBOARD_BG = 0xFFFFFFFF.toInt()
+        const val LIGHT_KEYBOARD_BG = 0xFFE5E6EA.toInt()
 
         // Dark mode
         const val DARK_KEY_FILL = 0xFF3E3E3E.toInt()

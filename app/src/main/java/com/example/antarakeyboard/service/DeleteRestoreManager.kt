@@ -40,6 +40,19 @@ class DeleteRestoreManager(
     private val currentDeleteBatch = StringBuilder()
     private var restoreProgressIndex: Int = 0
 
+    /**
+     * False in password fields: what is deleted there is not kept, so a swipe right can never
+     * bring it back (in that field or in another one).
+     */
+    var keepsDeletedText = true
+        set(value) {
+            field = value
+            if (!value) {
+                currentDeleteBatch.clear()
+                clearRestoreBuffer()
+            }
+        }
+
     private var isDeleteGestureActive = false
     private var isRestoreGestureActive = false
     private var isBackspaceHoldActive = false
@@ -51,7 +64,7 @@ class DeleteRestoreManager(
     }
 
     private fun appendDeletedChar(ch: String) {
-        currentDeleteBatch.insert(0, ch)
+        if (keepsDeletedText) currentDeleteBatch.insert(0, ch)
     }
 
     private fun finishDeleteBatch() {
@@ -62,6 +75,7 @@ class DeleteRestoreManager(
         }
     }
 
+    /** Forgets the deleted text: something else was typed, or the input moved to another field. */
     fun clearRestoreBuffer() {
         lastDeletedText = ""
         restoreProgressIndex = 0
@@ -281,6 +295,10 @@ class DeleteRestoreManager(
 
     /* ───────── RESET ───────── */
 
+    /**
+     * Stops every gesture (the keyboard hides). The deleted text stays for this field, with the
+     * restore position: what was already brought back is not typed a second time.
+     */
     fun resetState() {
         stopSwipeDelete()
         stopSwipeRestore()
@@ -289,6 +307,5 @@ class DeleteRestoreManager(
         isDeleteGestureActive = false
         isRestoreGestureActive = false
         isBackspaceHoldActive = false
-        restoreProgressIndex = 0
     }
 }

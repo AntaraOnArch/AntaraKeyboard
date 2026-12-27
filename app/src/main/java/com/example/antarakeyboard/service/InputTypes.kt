@@ -1,10 +1,22 @@
 package com.example.antarakeyboard.service
 
+import android.annotation.SuppressLint
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
 
-/** Classifies the focused editor from its [EditorInfo.inputType]. */
+/** Classifies the focused editor from its [EditorInfo.inputType] (and [EditorInfo.imeOptions]). */
 object InputTypes {
+
+    fun isIncognito(info: EditorInfo?): Boolean = isIncognito(info?.imeOptions ?: 0)
+
+    /**
+     * The app asks the keyboard not to learn from this field (incognito tabs, private fields):
+     * nothing it types is remembered, not even the recent emojis.
+     */
+    // The flag exists since Android 8; older versions never set it, so testing it there is harmless
+    @SuppressLint("InlinedApi")
+    fun isIncognito(imeOptions: Int): Boolean =
+        imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
 
     fun isPassword(info: EditorInfo?): Boolean = isPassword(info?.inputType ?: 0)
 

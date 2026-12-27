@@ -32,11 +32,10 @@ class KeyPreviewManager(
     }
 
     /**
-     * Show preview popup for a key
-     * @param anchorView The KeyView being pressed
-     * @param label The character to show in preview
+     * Shows the preview above [anchorView] for the key [label] (special keys have none), with
+     * [text]: what the key shows (its letter in the selected script, a capital).
      */
-    fun show(anchorView: View, label: String) {
+    fun show(anchorView: View, label: String, text: String = label) {
         if (!enabled) return
 
         // Don't show preview for special keys
@@ -51,7 +50,7 @@ class KeyPreviewManager(
 
         // Create preview TextView
         val textView = TextView(context).apply {
-            text = label
+            this.text = text
             textSize = 28f
             setTextColor(textColor)
             gravity = Gravity.CENTER

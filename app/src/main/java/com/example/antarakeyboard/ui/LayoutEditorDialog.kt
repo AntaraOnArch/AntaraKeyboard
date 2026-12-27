@@ -20,8 +20,8 @@ import com.example.antarakeyboard.SpecialChars
 import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.data.EdgeSlotsStorage
 import com.example.antarakeyboard.data.EmojiPickerStorage
-import com.example.antarakeyboard.data.GlobalLongPressStorage
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.data.LayoutPresets
 import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.extensions.dp
@@ -63,11 +63,11 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             R.string.layout_section_emoji
         ).map { activity.getString(it) }
         // Classic layouts have no landscape island; the one with the number row has no side buttons
-        val rowCount = KeyboardPrefs.getLayoutId(activity)
+        val layoutId = KeyboardPrefs.getLayoutId(activity)
         val sections = listOf(SECTION_KEYS, SECTION_SIDE, SECTION_HORIZONTAL, SECTION_EMOJI).filter {
             when (it) {
-                SECTION_SIDE -> EdgeSlotsStorage.slotCountForRowCount(rowCount) > 0
-                SECTION_HORIZONTAL -> !ClassicLayouts.isClassic(rowCount)
+                SECTION_SIDE -> EdgeSlotsStorage.slotCountForRowCount(layoutId) > 0
+                SECTION_HORIZONTAL -> !ClassicLayouts.isClassic(layoutId)
                 else -> true
             }
         }
@@ -96,27 +96,25 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         // Layout binders
         val layoutBinder = LayoutEditorBinder(
             context = activity,
-            initial = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(activity, rowCount),
+            initial = LayoutStorage.loadAlphabetWithBinds(activity, layoutId),
             onSaved = { updated: KeyboardConfig ->
-                KeyboardPrefs.saveAlphabetLayoutWithGlobalBinds(activity, rowCount, updated)
+                LayoutStorage.saveAlphabetWithBinds(activity, layoutId, updated)
                 markDirty()
             },
             showHeader = false,
-            slots = KeyboardPrefs.defaultAlphabetLayoutForRowCount(rowCount)
+            slots = LayoutStorage.defaultAlphabet(layoutId)
         )
 
-        // The symbol a picked empty slot gets brings its own binds (shared by all row counts);
-        // otherwise the save would store it as "no binds" and wipe them
+        // The symbol a picked empty slot gets brings its own binds (shared by every page and row
+        // count, factory binds included); otherwise the save would store it as "no binds" and wipe them
         fun fillSlot(key: KeyConfig, picked: String) {
             key.label = picked
             key.longPressBindings.remove("__USER_EMPTY__")
-            key.longPressBindings.addAll(
-                GlobalLongPressStorage.loadNumericBinds(activity).getOrElse(picked) { emptyList() }
-            )
+            key.longPressBindings.addAll(LayoutStorage.bindsForLabel(activity, layoutId, picked))
         }
 
         // Further symbols pages (2/N …): one is shown at a time, browsed with the pages bar
-        val symbolPages = KeyboardPrefs.loadSymbolPagesWithGlobalBinds(activity, rowCount).toMutableList()
+        val symbolPages = LayoutStorage.loadSymbolPagesWithBinds(activity, layoutId).toMutableList()
         fun pageCount() = symbolPages.size + 1
 
         // Protected keys can only be moved (the page switch too)
@@ -124,9 +122,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         lateinit var numericBinder: LayoutEditorBinder
         numericBinder = LayoutEditorBinder(
             context = activity,
-            initial = KeyboardPrefs.loadNumericLayoutWithGlobalBinds(activity, rowCount),
+            initial = LayoutStorage.loadNumericWithBinds(activity, layoutId),
             onSaved = { updated: KeyboardConfig ->
-                KeyboardPrefs.saveNumericLayoutWithGlobalBinds(activity, rowCount, updated)
+                LayoutStorage.saveNumericWithBinds(activity, layoutId, updated)
                 markDirty()
             },
             lockedLabels = numericLocked,
@@ -139,7 +137,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             },
             allowClearKeys = true,
             showHeader = false,
-            slots = KeyboardPrefs.defaultNumericLayoutForRowCount(rowCount),
+            slots = LayoutStorage.defaultNumeric(layoutId),
             pageKeyText = NumericPages.pageLabel(0, pageCount())
         )
 
@@ -155,7 +153,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 initial = symbolPages[pageIndex],
                 onSaved = { updated: KeyboardConfig ->
                     symbolPages[pageIndex] = updated
-                    KeyboardPrefs.saveSymbolPageWithGlobalBinds(activity, rowCount, pageIndex, updated)
+                    LayoutStorage.saveSymbolPageWithBinds(activity, layoutId, pageIndex, updated)
                     markDirty()
                 },
                 lockedLabels = NumericPages.PROTECTED_SYMBOLS + setOf("⇧", "⌫", " "),
@@ -168,7 +166,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 },
                 allowClearKeys = true,
                 showHeader = false,
-                slots = KeyboardPrefs.defaultSymbolsLayoutForRowCount(rowCount),
+                slots = LayoutStorage.defaultSymbols(layoutId),
                 pageKeyText = NumericPages.pageLabel(pageIndex + 1, pageCount())
             )
             binder.bindInto(symbolsEditorContainer)
@@ -181,9 +179,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             activity,
             onShow = { showSymbolPage(it) },
             onAdd = {
-                KeyboardPrefs.addSymbolPage(activity, rowCount, SpecialChars.SYMBOL_POOL)?.let { added ->
+                LayoutStorage.addSymbolPage(activity, layoutId, SpecialChars.SYMBOL_POOL)?.let { added ->
                     symbolPages.clear()
-                    symbolPages.addAll(KeyboardPrefs.loadSymbolPagesWithGlobalBinds(activity, rowCount))
+                    symbolPages.addAll(LayoutStorage.loadSymbolPagesWithBinds(activity, layoutId))
                     markDirty()
                     showSymbolPage(added)
                 }
@@ -192,7 +190,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 AlertDialog.Builder(activity)
                     .setMessage(activity.getString(R.string.symbols_page_delete_confirm, NumericPages.pageLabel(index + 1, pageCount())))
                     .setPositiveButton(R.string.action_delete) { _, _ ->
-                        KeyboardPrefs.removeSymbolPage(activity, rowCount, index)
+                        LayoutStorage.removeSymbolPage(activity, layoutId, index)
                         symbolPages.removeAt(index)
                         markDirty()
                         showSymbolPage(index)
@@ -206,9 +204,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         lateinit var horizontalBinder: LayoutEditorBinder
         horizontalBinder = LayoutEditorBinder(
             context = activity,
-            initial = KeyboardPrefs.loadHorizontalCenterLayoutForRowCount(activity, rowCount),
+            initial = LayoutStorage.loadHorizontal(activity, layoutId),
             onSaved = { updated: KeyboardConfig ->
-                KeyboardPrefs.saveHorizontalCenterLayoutForRowCount(activity, rowCount, updated)
+                LayoutStorage.saveHorizontal(activity, layoutId, updated)
                 markDirty()
             },
             lockedLabels = emptySet(),
@@ -225,7 +223,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
         )
 
         layoutBinder.bindInto(layoutEditorContainer)
-        setupLayoutPresets(dialog, rowCount, layoutBinder)
+        setupLayoutPresets(dialog, layoutId, layoutBinder)
         numericBinder.bindInto(numericEditorContainer)
         showSymbolPage(0)
         horizontalBinder.bindInto(horizontalEditorContainer)
@@ -415,9 +413,9 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
      * preset relabels the default layout of this row count; "Custom layout" brings back the last
      * hand-made arrangement. Manual swaps switch the dropdown to "Custom layout".
      */
-    private fun setupLayoutPresets(dialog: Dialog, rowCount: Int, binder: LayoutEditorBinder) {
+    private fun setupLayoutPresets(dialog: Dialog, layoutId: Int, binder: LayoutEditorBinder) {
         val spinner = dialog.findViewById<Spinner>(R.id.spinnerLayoutPreset)
-        val defaultLayout = KeyboardPrefs.defaultAlphabetLayoutForRowCount(rowCount)
+        val defaultLayout = LayoutStorage.defaultAlphabet(layoutId)
         val options = listOf(activity.getString(R.string.layout_preset_custom)) + LayoutPresets.ALL.map { it.name }
         spinner.adapter = activity.mainSpinnerAdapter(options)
 
@@ -446,7 +444,7 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                     lastCustom?.let { binder.replaceLayout(it) }
                 } else {
                     binder.replaceLayout(
-                        KeyboardPrefs.alphabetLayoutWithPreset(activity, rowCount, LayoutPresets.ALL[position - 1])
+                        LayoutStorage.alphabetWithPreset(activity, layoutId, LayoutPresets.ALL[position - 1])
                     )
                 }
             }

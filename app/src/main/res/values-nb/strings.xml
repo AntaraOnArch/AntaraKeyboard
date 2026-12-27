@@ -7,6 +7,7 @@
     <string name="main_key_shape">Tasteform</string>
     <string name="main_keyboard_rows">Tastaturrader</string>
     <string name="main_key_height">Tastehøyde: %1$d %%</string>
+    <string name="main_key_height_landscape">Tastehøyde (liggende): %1$d %%</string>
     <string name="main_row_spacing">Radavstand: %1$s</string>
     <string name="main_bind_long_press">Langt trykk</string>
     <string name="main_colors">Farger</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Gjør Antara til tastaturet du skriver med. Du kan også bytte tastatur med tastaturikonet i navigasjonsfeltet.</string>
     <string name="help_key_shape">Sekskantede, trekantede, runde eller kubeformede taster. Forhåndsvisningen under viser valgt form. Klassisk-1 og Klassisk-2 er telefontastaturer; tallraden deres kan slås på eller av.</string>
     <string name="help_rows">3, 4 eller 5 rader med taster. Oppsett, sideknapper og tegn ved langt trykk følger antall rader.</string>
-    <string name="help_key_height">Gjør tastene høyere eller lavere. Bare høyden endres, aldri bredden eller mellomrommet mellom tastene.</string>
+    <string name="help_key_height">Gjør tastene høyere eller lavere. Bare høyden endres, aldri bredden eller mellomrommet mellom tastene. Stående og liggende har hver sin høyde; det lille håndtaket øverst på tastaturet endrer den også.</string>
     <string name="help_row_spacing">Legger til eller fjerner plass mellom tasteradene. Ingenting annet endres.</string>
     <string name="help_side_offsets">Flytter sideknappene litt til venstre eller høyre, f.eks. bort fra en avrundet skjermkant, separat for stående og liggende visning.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Velg en mal (QWERTZ, QWERTY, AZERTY, Dvorak…) eller plasser bokstavene selv: trykk på to taster eller dra én over på en annen for å bytte dem. Nedenfor er tallopsettet og symbolsidene som tasten 1/2 åpner – der legges sider til og slettes; 0–9, ABC, sidetasten og Enter kan bare flyttes. På Klassisk-1 og Klassisk-2 består mellomromstasten av fire deler (␣) som er én tast når de står ved siden av hverandre.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Hvor emojikategoriene vises, og rekkefølge og side for knappene for lukk, slett og mellomrom.</string>
     <string name="help_saved_layouts">Dine lagrede oppsett og sikkerhetskopiene fra tilbakestilling og import. Forhåndsvis, gjenopprett oppsett og/eller farger, gi nytt navn eller slett.</string>
     <string name="help_lp_alphabet">Når du holder en bokstav, vises flere tegn. Trykk på en tast her for å legge til spesialbokstaver, symboler eller emoji.</string>
-    <string name="help_lp_numeric">Det samme for tastene i tallopsettet og på symbolsidene.</string>
+    <string name="help_lp_numeric">Det samme for tastene i tallopsettet og på symbolsidene. En tast som også finnes på en annen side eller blant bokstavene (f.eks. ? eller .), har de samme tegnene overalt.</string>
     <string name="help_lp_my_binds">Alle taster med tegn ved langt trykk i én liste. Trykk på en for å endre den.</string>
     <string name="help_lp_custom">Legger hvilken som helst tekst på en tasts lange trykk, f.eks. e-postadressen din eller en hel melding. Den skrives nøyaktig slik den står.</string>
     <string name="help_colors_space">Fargen på mellomromstastene: temafargen, begge like eller hver sin.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Sveip opp på . for komma og på ? for utropstegn.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Trykk på 😊 eller sveip opp på 123 (med 4 og 5 rader).</string>
+    <string name="help_q_height">Tastaturhøyde</string>
+    <string name="help_height">Dra det lille håndtaket med to prikker øverst på tastaturet opp eller ned for å gjøre tastene høyere eller lavere. Det endrer høyden for retningen du bruker (stående eller liggende) og lagrer den med en gang, som glidebryterne for tastehøyde.</string>
     <string name="about_version">Versjon %1$s</string>
     <string name="about_privacy">Antara tastatur har ikke internettilgang og samler ikke inn noe. Alt du skriver og alle innstillinger blir på enheten din, med mindre du eksporterer dem selv.</string>
     <string name="about_licenses">Lisenser for åpen kildekode</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Språk</string>
     <string name="language_system_default">Systemspråk</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Tastatur</string>
+    <string name="main_section_layout">Oppsett</string>
+    <string name="main_section_shape">Form og størrelse</string>
+    <string name="main_section_customize">Tilpassing</string>
+    <string name="main_section_language_theme">Språk og tema</string>
+    <string name="main_section_typing">Skriving</string>
     <string name="shape_hexagon">Sekskant</string>
     <string name="shape_triangle">Trekant</string>
     <string name="shape_circle">Sirkel</string>

@@ -2,11 +2,9 @@ package com.example.antarakeyboard.ui
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.Dialog
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.AdapterView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -17,15 +15,17 @@ import android.widget.Toast
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.GlobalLongPressStorage
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.model.KeyConfig
 
 /**
  * Bind long press popup: Alphabet / Numeric (key preview + character picker; Numeric shows the
- * further symbols pages under the numeric layout, one at a time), My binds and Custom text. Every change is saved
- * at once; [markDirty] gets the changed section's name and [flushSavedToast] shows one
- * "<Section> saved" toast (section switch, close).
+ * further symbols pages under the numeric layout, one at a time), My binds and Custom text. A key
+ * label has the same binds on every page. Every change is saved at once; [markDirty] gets the
+ * changed section's name and [flushSavedToast] shows one "<Section> saved" toast (section switch,
+ * close).
  */
 class LongPressEditorDialog(
     private val activity: Activity,
@@ -44,8 +44,7 @@ class LongPressEditorDialog(
     // Text built from data (names, key labels, color values), not from UI strings
     @SuppressLint("SetTextI18n")
     fun show(initialSection: Int = SECTION_ALPHABET): OpenPopup {
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
         dialog.setContentView(R.layout.dialog_longpress_editor)
 
         // Section dropdown
@@ -63,38 +62,41 @@ class LongPressEditorDialog(
         val pageCustomText = dialog.findViewById<ScrollView>(R.id.pageCustomTextLp)
         val customTextContainer = dialog.findViewById<LinearLayout>(R.id.customTextContainer)
 
-        val currentRowCount = KeyboardPrefs.getLayoutId(activity)
+        val layoutId = KeyboardPrefs.getLayoutId(activity)
         var currentPage = 0
 
-        // Load with the global binds; every change is saved immediately
+        // Load with the global binds; every change is saved immediately. Every page shares the
+        // binds per key label (? on the letters and the numeric layout …): a change on one is
+        // taken over by the others
+        val binders = mutableListOf<LongPressEditorBinder>()
+        fun syncOthers(changed: LongPressEditorBinder) {
+            val binds = GlobalLongPressStorage.loadBinds(activity)
+            binders.filter { it !== changed }.forEach { it.syncBinds(binds) }
+        }
         val alphabetBinder = LongPressEditorBinder(
             context = activity,
-            initial = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(activity, currentRowCount),
+            initial = LayoutStorage.loadAlphabetWithBinds(activity, layoutId),
             titleText = activity.getString(R.string.lp_title_alphabet),
-            slots = KeyboardPrefs.defaultAlphabetLayoutForRowCount(currentRowCount),
+            slots = LayoutStorage.defaultAlphabet(layoutId),
             onChanged = { updated ->
-                KeyboardPrefs.saveAlphabetLayoutWithGlobalBinds(activity, currentRowCount, updated)
+                LayoutStorage.saveAlphabetWithBinds(activity, layoutId, updated)
+                syncOthers(binders[0])
                 markDirty(sectionOptions[0])
             }
         )
+        binders.add(alphabetBinder)
 
-        // All symbols pages share the numeric binds: a change on one is taken over by the others
-        val symbolPages = KeyboardPrefs.loadSymbolPagesWithGlobalBinds(activity, currentRowCount)
+        val symbolPages = LayoutStorage.loadSymbolPagesWithBinds(activity, layoutId)
         val pageCount = symbolPages.size + 1
-        val binders = mutableListOf<LongPressEditorBinder>()
-        fun syncOthers(changed: LongPressEditorBinder) {
-            val binds = GlobalLongPressStorage.loadNumericBinds(activity)
-            binders.filter { it !== changed }.forEach { it.syncBinds(binds) }
-        }
         val numericBinder = LongPressEditorBinder(
             context = activity,
-            initial = KeyboardPrefs.loadNumericLayoutWithGlobalBinds(activity, currentRowCount),
+            initial = LayoutStorage.loadNumericWithBinds(activity, layoutId),
             titleText = activity.getString(R.string.lp_title_numeric),
-            slots = KeyboardPrefs.defaultNumericLayoutForRowCount(currentRowCount),
+            slots = LayoutStorage.defaultNumeric(layoutId),
             pageKeyText = NumericPages.pageLabel(0, pageCount),
             onChanged = { updated ->
-                KeyboardPrefs.saveNumericLayoutWithGlobalBinds(activity, currentRowCount, updated)
-                syncOthers(binders[0])
+                LayoutStorage.saveNumericWithBinds(activity, layoutId, updated)
+                syncOthers(binders[1])
                 markDirty(sectionOptions[1])
             }
         )
@@ -104,11 +106,11 @@ class LongPressEditorDialog(
                 context = activity,
                 initial = page,
                 titleText = activity.getString(R.string.lp_title_symbols),
-                slots = KeyboardPrefs.defaultSymbolsLayoutForRowCount(currentRowCount),
+                slots = LayoutStorage.defaultSymbols(layoutId),
                 pageKeyText = NumericPages.pageLabel(index + 1, pageCount),
                 onChanged = { updated ->
-                    KeyboardPrefs.saveSymbolPageWithGlobalBinds(activity, currentRowCount, index, updated)
-                    syncOthers(binders[index + 1])
+                    LayoutStorage.saveSymbolPageWithBinds(activity, layoutId, index, updated)
+                    syncOthers(binders[index + 2])
                     markDirty(sectionOptions[1])
                 }
             )
@@ -139,12 +141,11 @@ class LongPressEditorDialog(
             }
 
             var anyBound = false
-            // A symbol on several symbols pages has the same binds: listed once, on its first page
+            // A key on several pages has the same binds: listed once, on its first page
             val listed = mutableSetOf<String>()
             groups.forEach { (groupName, binder) ->
-                val symbolsPage = binder !== alphabetBinder
-                val keys = binder.boundKeys().filter { !symbolsPage || it.label !in listed }
-                if (symbolsPage) listed.addAll(keys.map { it.label })
+                val keys = binder.boundKeys().filter { it.label !in listed }
+                listed.addAll(keys.map { it.label })
                 if (keys.isEmpty()) return@forEach
                 anyBound = true
 

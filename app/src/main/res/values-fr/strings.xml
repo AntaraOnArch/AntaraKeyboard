@@ -7,6 +7,7 @@
     <string name="main_key_shape">Forme des touches</string>
     <string name="main_keyboard_rows">Rangées du clavier</string>
     <string name="main_key_height">Hauteur des touches : %1$d %%</string>
+    <string name="main_key_height_landscape">Hauteur des touches (paysage) : %1$d %%</string>
     <string name="main_row_spacing">Espacement des rangées : %1$s</string>
     <string name="main_bind_long_press">Appui long</string>
     <string name="main_colors">Couleurs</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Fait d\'Antara le clavier avec lequel vous écrivez. Vous pouvez aussi changer de clavier avec l\'icône de clavier de la barre de navigation.</string>
     <string name="help_key_shape">Touches hexagonales, triangulaires, rondes ou en cube. L\'aperçu ci-dessous montre la forme choisie. Classique-1 et Classique-2 sont des claviers de téléphone ; leur rangée de chiffres peut être activée ou désactivée.</string>
     <string name="help_rows">3, 4 ou 5 rangées de touches. Les dispositions, les boutons latéraux et les caractères à appui long suivent le nombre de rangées.</string>
-    <string name="help_key_height">Rend les touches plus hautes ou plus basses. Seule la hauteur change, jamais la largeur ni l\'espace entre les touches.</string>
+    <string name="help_key_height">Rend les touches plus hautes ou plus basses. Seule la hauteur change, jamais la largeur ni l\'espace entre les touches. Le portrait et le paysage ont chacun leur propre hauteur ; la petite poignée en haut du clavier la modifie aussi.</string>
     <string name="help_row_spacing">Ajoute ou retire de l\'espace entre les rangées de touches. Rien d\'autre ne change.</string>
     <string name="help_side_offsets">Déplace un peu les boutons latéraux à gauche ou à droite, p. ex. loin d\'un bord d\'écran arrondi, séparément en portrait et en paysage.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Choisissez un modèle (QWERTZ, QWERTY, AZERTY, Dvorak…) ou placez vous-même les lettres : touchez deux touches ou faites-en glisser une sur l\'autre pour les échanger. En dessous se trouvent la disposition numérique et les pages de symboles qu\'ouvre sa touche 1/2 – on y ajoute et supprime des pages ; 0–9, ABC, la touche de page et Entrée peuvent seulement être déplacés. Sur Classique-1 et Classique-2, l\'espace compte quatre morceaux (␣) qui, côte à côte, forment une seule touche.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Où s\'affichent les catégories d\'emoji, et l\'ordre et le côté des boutons fermer, effacer et espace.</string>
     <string name="help_saved_layouts">Vos dispositions enregistrées et les sauvegardes créées par Réinitialiser et Importer. Aperçu, restauration de la disposition et/ou des couleurs, renommage ou suppression.</string>
     <string name="help_lp_alphabet">Maintenir une lettre affiche des caractères en plus. Touchez ici une touche pour lui ajouter des lettres spéciales, des symboles ou des emoji.</string>
-    <string name="help_lp_numeric">Pareil pour les touches de la disposition numérique et des pages de symboles.</string>
+    <string name="help_lp_numeric">Pareil pour les touches de la disposition numérique et des pages de symboles. Une touche qui se trouve aussi sur une autre page ou parmi les lettres (comme ? ou .) a partout les mêmes caractères.</string>
     <string name="help_lp_my_binds">Toutes les touches ayant des caractères à appui long, dans une liste. Touchez-en une pour la modifier.</string>
     <string name="help_lp_custom">Place n\'importe quel texte sur l\'appui long d\'une touche, p. ex. votre adresse e-mail ou un message entier. Il est saisi exactement tel qu\'il est écrit.</string>
     <string name="help_colors_space">La couleur des touches espace : celle du thème, les deux pareilles ou chacune la sienne.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Balayez vers le haut sur . pour une virgule et sur ? pour un point d\'exclamation.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Touchez 😊 ou balayez vers le haut sur 123 (avec 4 et 5 rangées).</string>
+    <string name="help_q_height">Hauteur du clavier</string>
+    <string name="help_height">Faites glisser vers le haut ou le bas la petite poignée à deux points en haut du clavier pour rendre les touches plus hautes ou plus basses. Elle modifie la hauteur de l\'orientation actuelle (portrait ou paysage) et l\'enregistre aussitôt, comme les curseurs de hauteur des touches.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">Le Clavier Antara n\'a pas accès à Internet et ne collecte rien. Tout ce que vous saisissez et tous les réglages restent sur votre appareil, sauf si vous les exportez vous-même.</string>
     <string name="about_licenses">Licences open source</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Langue</string>
     <string name="language_system_default">Langue du système</string>
     <string name="main_theme">Thème</string>
+    <string name="main_section_keyboard">Clavier</string>
+    <string name="main_section_layout">Disposition</string>
+    <string name="main_section_shape">Forme et taille</string>
+    <string name="main_section_customize">Personnalisation</string>
+    <string name="main_section_language_theme">Langue et thème</string>
+    <string name="main_section_typing">Saisie</string>
     <string name="shape_hexagon">Hexagone</string>
     <string name="shape_triangle">Triangle</string>
     <string name="shape_circle">Cercle</string>

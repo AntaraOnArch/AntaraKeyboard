@@ -28,7 +28,6 @@ class LongPressPopupManager(
     private val context: Context,
     private val overlayLayerProvider: () -> FrameLayout,
     private val themedCtxProvider: () -> Context,
-    private val isPortraitProvider: () -> Boolean,
     private val currentShapeProvider: () -> KeyShape,
     /** Key height slider: the cells are stretched like the keys. */
     private val keyHeightStretchProvider: () -> Float,
@@ -163,7 +162,6 @@ class LongPressPopupManager(
                 rowSpacingPxProvider()
         val rowOverlap = rowH - rowStep
 
-        val popupTextSize = if (isPortraitProvider()) 16f else 14f
         val cells = mutableListOf<View>()
         var idx = 0
 
@@ -182,7 +180,6 @@ class LongPressPopupManager(
                     gravity = Gravity.CENTER
                     isClickable = false
                     isFocusable = false
-                    textSize = popupTextSize
 
                     customBgColor = colors.keyBg
                     setTextColor(colors.keyText)

@@ -7,6 +7,7 @@
     <string name="main_key_shape">Forma tastelor</string>
     <string name="main_keyboard_rows">Rândurile tastaturii</string>
     <string name="main_key_height">Înălțimea tastelor: %1$d%%</string>
+    <string name="main_key_height_landscape">Înălțimea tastelor (peisaj): %1$d%%</string>
     <string name="main_row_spacing">Spațiu între rânduri: %1$s</string>
     <string name="main_bind_long_press">Apăsare lungă</string>
     <string name="main_colors">Culori</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Face din Antara tastatura cu care scrii. Poți schimba tastatura și din pictograma de tastatură din bara de navigare.</string>
     <string name="help_key_shape">Taste hexagonale, triunghiulare, rotunde sau cub. Previzualizarea de dedesubt arată forma aleasă. Clasic-1 și Clasic-2 sunt tastaturi de telefon; rândul lor de cifre poate fi activat sau dezactivat.</string>
     <string name="help_rows">3, 4 sau 5 rânduri de taste. Aranjamentele, butoanele laterale și caracterele la apăsare lungă urmează numărul de rânduri.</string>
-    <string name="help_key_height">Face tastele mai înalte sau mai joase. Se schimbă doar înălțimea, niciodată lățimea sau spațiile dintre taste.</string>
+    <string name="help_key_height">Face tastele mai înalte sau mai joase. Se schimbă doar înălțimea, niciodată lățimea sau spațiile dintre taste. Portretul și peisajul au fiecare înălțimea lor; o schimbă și mânerul mic din partea de sus a tastaturii.</string>
     <string name="help_row_spacing">Adaugă sau reduce spațiul dintre rândurile de taste. Nimic altceva nu se schimbă.</string>
     <string name="help_side_offsets">Mută puțin butoanele laterale la stânga sau la dreapta, de ex. departe de o margine rotunjită a ecranului, separat pentru portret și peisaj.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Alege un șablon (QWERTZ, QWERTY, AZERTY, Dvorak…) sau aranjează literele singur: atinge două taste sau trage una peste alta pentru a le schimba. Dedesubt sunt aranjamentul numeric și paginile de simboluri deschise de tasta sa 1/2 – acolo se adaugă și se șterg pagini; 0–9, ABC, tasta de pagină și Enter pot fi doar mutate. La Clasic-1 și Clasic-2 spațiul are patru bucăți (␣) care, una lângă alta, formează o singură tastă.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Unde apar categoriile de emoji, plus ordinea și partea butoanelor de închidere, ștergere și spațiu.</string>
     <string name="help_saved_layouts">Aranjamentele tale salvate și copiile de rezervă făcute la resetare și import. Previzualizează, restabilește aranjamentul și/sau culorile, redenumește sau șterge.</string>
     <string name="help_lp_alphabet">Ținând apăsată o literă apar caractere suplimentare. Atinge aici o tastă pentru a-i adăuga litere speciale, simboluri sau emoji.</string>
-    <string name="help_lp_numeric">La fel pentru tastele aranjamentului numeric și ale paginilor de simboluri.</string>
+    <string name="help_lp_numeric">La fel pentru tastele aranjamentului numeric și ale paginilor de simboluri. O tastă care este și pe altă pagină sau printre litere (ca ? sau .) are peste tot aceleași caractere.</string>
     <string name="help_lp_my_binds">Toate tastele cu caractere la apăsare lungă, într-o listă. Atinge una pentru a o modifica.</string>
     <string name="help_lp_custom">Pune orice text pe apăsarea lungă a unei taste, de ex. adresa ta de e-mail sau un mesaj întreg. Se introduce exact cum a fost scris.</string>
     <string name="help_colors_space">Culoarea tastelor de spațiu: culoarea temei, ambele la fel sau fiecare a sa.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Glisează în sus pe . pentru virgulă și pe ? pentru semnul exclamării.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Atinge 😊 sau glisează în sus pe 123 (cu 4 și 5 rânduri).</string>
+    <string name="help_q_height">Înălțimea tastaturii</string>
+    <string name="help_height">Trage în sus sau în jos mânerul mic cu două puncte din partea de sus a tastaturii ca tastele să fie mai înalte sau mai joase. Schimbă înălțimea orientării actuale (portret sau peisaj) și o salvează imediat, ca glisoarele pentru înălțimea tastelor.</string>
     <string name="about_version">Versiunea %1$s</string>
     <string name="about_privacy">Tastatura Antara nu are acces la internet și nu colectează nimic. Tot ce scrii și toate setările rămân pe dispozitivul tău, dacă nu le exporți singur.</string>
     <string name="about_licenses">Licențe open source</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Limbă</string>
     <string name="language_system_default">Limba sistemului</string>
     <string name="main_theme">Temă</string>
+    <string name="main_section_keyboard">Tastatură</string>
+    <string name="main_section_layout">Aranjament</string>
+    <string name="main_section_shape">Formă și dimensiune</string>
+    <string name="main_section_customize">Personalizare</string>
+    <string name="main_section_language_theme">Limbă și temă</string>
+    <string name="main_section_typing">Tastare</string>
     <string name="shape_hexagon">Hexagon</string>
     <string name="shape_triangle">Triunghi</string>
     <string name="shape_circle">Cerc</string>

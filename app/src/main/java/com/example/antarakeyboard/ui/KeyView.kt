@@ -15,6 +15,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.extensions.dpF
+import com.example.antarakeyboard.extensions.themeColor
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import kotlin.math.min
@@ -148,6 +149,14 @@ class KeyView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** A space key that shows a quiet ␣ (the shapes where a space key is as small as a letter). */
+    var spaceMark: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -188,9 +197,15 @@ class KeyView @JvmOverloads constructor(
     private val path = Path()
     private val stretchMatrix = Matrix()
 
+    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val iconPath = Path()
+
+    // Theme colors for keys without their own colors (resolved once, the theme never changes)
+    private val themeKeyFill = context.themeColor(R.attr.keyFill, 0xFF777777.toInt())
+    private val themeKeyStroke = context.themeColor(R.attr.keyStroke, 0xFF222222.toInt())
+    private val themeEnterFill = context.themeColor(R.attr.enterFill, 0xFF2E55E7.toInt())
 
     init {
-        applyThemeColors()
         gravity = Gravity.CENTER
         includeFontPadding = false
         setPadding(0, 0, 0, 0)
@@ -198,7 +213,7 @@ class KeyView @JvmOverloads constructor(
         applyTextColor()
         maxLines = 1
         ellipsize = null
-        setTextColor(themeColor(R.attr.keyText, 0xFFFFFFFF.toInt()))
+        setTextColor(context.themeColor(R.attr.keyText, 0xFFFFFFFF.toInt()))
 
         // Accessibility
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -251,34 +266,13 @@ class KeyView @JvmOverloads constructor(
         if (changed) invalidate()
     }
 
-    private fun applyThemeColors() {
-        fill.color = themeColor(R.attr.keyFill, 0xFF777777.toInt())
-        stroke.color = themeColor(R.attr.keyStroke, 0xFF222222.toInt())
-    }
-
-    private fun themeColor(attr: Int, fallback: Int): Int {
-        val tv = TypedValue()
-        val ok = context.theme.resolveAttribute(attr, tv, true)
-        return if (
-            ok && tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT
-        ) {
-            tv.data
-        } else {
-            fallback
-        }
-    }
-
     private fun applyTextColor() {
         val c = if (isSpecial) {
-            themeColor(R.attr.enterText, 0xFFFFFFFF.toInt())
+            context.themeColor(R.attr.enterText, 0xFFFFFFFF.toInt())
         } else {
-            themeColor(R.attr.keyText, 0xFFFFFFFF.toInt())
+            context.themeColor(R.attr.keyText, 0xFFFFFFFF.toInt())
         }
         setTextColor(c)
-    }
-
-    private fun resolvedTextColor(): Int {
-        return currentTextColor
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -323,23 +317,12 @@ class KeyView @JvmOverloads constructor(
             return
         }
 
-        val pressed = isPressed
+        val base = customBgColor ?: if (isSpecial) themeEnterFill else themeKeyFill
+        // Pressed: the key's own color a shade lighter (darker on a light key)
+        val bg = if (isPressed) KeyTints.pressed(base, currentTextColor) else base
 
-        val keyFill = themeColor(R.attr.keyFill, 0xFF777777.toInt())
-        val keyFillPressed = themeColor(R.attr.keyFillPressed, keyFill)
-        val keyStroke = themeColor(R.attr.keyStroke, 0xFF222222.toInt())
-
-        val specialFill = themeColor(R.attr.enterFill, 0xFF2E55E7.toInt())
-        val specialFillPressed = themeColor(R.attr.enterFillPressed, specialFill)
-
-        val bg = customBgColor ?: when {
-            isSpecial -> if (pressed) specialFillPressed else specialFill
-            pressed -> keyFillPressed
-            else -> keyFill
-        }
-
-        fill.color = if (tinted && !useSplitLabels) lightenColor(bg, if (pressed) 0.22f else 0.12f) else bg
-        stroke.color = customStrokeColor ?: keyStroke
+        fill.color = if (tinted && !useSplitLabels) KeyTints.tinted(bg) else bg
+        stroke.color = customStrokeColor ?: themeKeyStroke
         stroke.strokeWidth = customStrokeWidthPx ?: dpF(1.25f)
 
         val inset = stroke.strokeWidth * 0.5f + dpF(0.75f)
@@ -367,7 +350,7 @@ class KeyView @JvmOverloads constructor(
             canvas.drawPath(path, fill)
         }
         if (useSplitLabels) {
-            drawTopHalfOverlay(canvas, path, inset, inset, r, b, bg, pressed)
+            drawTopHalfOverlay(canvas, path, inset, inset, r, b, bg)
         }
 
         if (!hideStroke) {
@@ -376,6 +359,14 @@ class KeyView @JvmOverloads constructor(
 
         if (useSplitLabels) {
             drawSplitLabels(canvas, inset, inset, r, b)
+        } else if (spaceMark) {
+            // ␣ in a shade of the space key itself, whatever the text color
+            val markW = r - inset
+            val size = KeyIcons.keyIconSize(markW, shapeHeight(shape, markW, b - inset), dpF(KeyIcons.MAX_KEY_ICON_DP))
+            KeyIcons.draw(
+                canvas, KeyIcons.Kind.SPACE, (inset + r) * 0.5f, (inset + b) * 0.5f, size,
+                KeyTints.mark(bg), iconPaint, iconPath
+            )
         } else {
             drawDefaultLabel(canvas, inset, inset, r, b)
         }
@@ -389,17 +380,12 @@ class KeyView @JvmOverloads constructor(
         t: Float,
         r: Float,
         b: Float,
-        baseColor: Int,
-        pressed: Boolean
+        baseColor: Int
     ) {
         val h = b - t
 
-        // Reuse cached paint - just update color
-        overlayPaint.color = if (pressed) {
-            lightenColor(baseColor, 0.22f)
-        } else {
-            lightenColor(baseColor, 0.12f)
-        }
+        // Reuse cached paint - just update color (the base is already the pressed color)
+        overlayPaint.color = KeyTints.tinted(baseColor)
 
         // Reuse cached path - reset and rebuild
         overlayPath.reset()
@@ -407,18 +393,7 @@ class KeyView @JvmOverloads constructor(
 
         canvas.withClip(shapePath) { drawPath(overlayPath, overlayPaint) }
     }
-    private fun lightenColor(color: Int, amount: Float): Int {
-        val a = android.graphics.Color.alpha(color)
-        val r = android.graphics.Color.red(color)
-        val g = android.graphics.Color.green(color)
-        val b = android.graphics.Color.blue(color)
 
-        val nr = (r + (255 - r) * amount).toInt().coerceIn(0, 255)
-        val ng = (g + (255 - g) * amount).toInt().coerceIn(0, 255)
-        val nb = (b + (255 - b) * amount).toInt().coerceIn(0, 255)
-
-        return android.graphics.Color.argb(a, nr, ng, nb)
-    }
     private fun drawSplitLabels(
         canvas: Canvas,
         l: Float,
@@ -426,7 +401,7 @@ class KeyView @JvmOverloads constructor(
         r: Float,
         b: Float
     ) {
-        val textColor = resolvedTextColor()
+        val textColor = currentTextColor
         val h = b - t
         val cx = (l + r) * 0.5f
 
@@ -462,23 +437,27 @@ class KeyView @JvmOverloads constructor(
         val label = text?.toString().orEmpty()
         if (label.isEmpty()) return
 
-        textPaint.color = resolvedTextColor()
+        val baseCx = (l + r) * 0.5f
+        val cx = when (shape) {
+            KeyShape.HEX_HALF_LEFT -> baseCx + (r - l) * 0.10f
+            KeyShape.HEX_HALF_RIGHT -> baseCx - (r - l) * 0.10f
+            else -> baseCx
+        }
+        val cy = (t + b) * 0.5f
+
+        // Shift, ⌫, Enter …: a vector icon sized by the drawn shape
+        KeyIcons.kindOf(label)?.let { kind ->
+            val w = r - l
+            val size = KeyIcons.keyIconSize(w, shapeHeight(shape, w, b - t), dpF(KeyIcons.MAX_KEY_ICON_DP))
+            KeyIcons.draw(canvas, kind, cx, cy, size, currentTextColor, iconPaint, iconPath)
+            return
+        }
+
+        textPaint.color = currentTextColor
 
         val sizeSp = manualLabelSizeSp ?: when {
-            label.length == 1 -> {
-                when (shape) {
-                    KeyShape.HEX,
-                    KeyShape.HEX_TALL,
-                    KeyShape.HEX_HALF_LEFT,
-                    KeyShape.HEX_HALF_RIGHT -> 15f
-                    KeyShape.TRIANGLE -> 14f
-                    KeyShape.CIRCLE -> 15f
-                    KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> 15f
-                }
-            }
-
-            label in setOf("⇧", KeyMarkers.SHIFT_ON, "⌫", "↵") || label in KeyMarkers.PAGE_KEYS ||
-                KeyMarkers.isPageLabel(label) -> 13f
+            label.length == 1 -> if (shape == KeyShape.TRIANGLE) 14f else 15f
+            label in KeyMarkers.PAGE_KEYS || KeyMarkers.isPageLabel(label) -> 13f
             else -> 12f
         }
 
@@ -497,163 +476,14 @@ class KeyView @JvmOverloads constructor(
             label
         }
 
-        val baseCx = (l + r) * 0.5f
-        val cx = when (shape) {
-            KeyShape.HEX_HALF_LEFT -> baseCx + (r - l) * 0.10f
-            KeyShape.HEX_HALF_RIGHT -> baseCx - (r - l) * 0.10f
-            else -> baseCx
-        }
-        val cy = (t + b) * 0.5f
-
         val fm = textPaint.fontMetrics
         val baseline = cy - (fm.ascent + fm.descent) / 2f
 
         canvas.drawText(drawnLabel, cx, baseline, textPaint)
     }
 
-    private fun buildShapePath(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        when (shape) {
-            KeyShape.HEX -> buildHex(p, l, t, r, b)
-            KeyShape.HEX_TALL -> buildTallHex(p, l, t, r, b)
-
-            KeyShape.HEX_HALF_LEFT -> buildHalfHexLeft(p, l, t, r, b)
-            KeyShape.HEX_HALF_RIGHT -> buildHalfHexRight(p, l, t, r, b)
-            KeyShape.TRIANGLE -> buildTriangle(p, l, t, r, b, triangleFlipped)
-            KeyShape.CIRCLE -> buildCircle(p, l, t, r, b)
-            KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> buildCubeFront(p, l, t, r, b)
-        }
-    }
-
-    private fun buildHex(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        val w = r - l
-        val h = b - t
-        val cx = l + w * 0.5f
-        val cy = t + h * 0.5f
-
-        val radius = min(w, h) * 0.48f
-        val dx = 0.8660254f * radius
-        val dy = 0.5f * radius
-
-        p.moveTo(cx, cy - radius)
-        p.lineTo(cx + dx, cy - dy)
-        p.lineTo(cx + dx, cy + dy)
-        p.lineTo(cx, cy + radius)
-        p.lineTo(cx - dx, cy + dy)
-        p.lineTo(cx - dx, cy - dy)
-        p.close()
-    }
-
-    private fun buildTallHex(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        val w = r - l
-        val h = b - t
-        val cx = l + w * 0.5f
-        val cy = t + h * 0.5f
-
-        // same hex angle as buildHex, only stretched vertically
-        val rx = w * 0.48f
-        val ry = h * 0.48f
-
-        val dx = 0.8660254f * rx
-        val dy = 0.5f * ry
-
-        p.reset()
-        p.moveTo(cx, cy - ry)
-        p.lineTo(cx + dx, cy - dy)
-        p.lineTo(cx + dx, cy + dy)
-        p.lineTo(cx, cy + ry)
-        p.lineTo(cx - dx, cy + dy)
-        p.lineTo(cx - dx, cy - dy)
-        p.close()
-    }
-
-    private fun buildHalfHexLeft(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        val w = r - l
-        val h = b - t
-        val cy = t + h * 0.5f
-        val insetX = w * 0.18f
-
-        p.moveTo(r, t)
-        p.lineTo(r, b)
-        p.lineTo(l + insetX, b)
-        p.lineTo(l, cy)
-        p.lineTo(l + insetX, t)
-        p.close()
-    }
-
-    private fun buildHalfHexRight(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        val w = r - l
-        val h = b - t
-        val cy = t + h * 0.5f
-        val insetX = w * 0.18f
-
-        p.moveTo(l, t)
-        p.lineTo(r - insetX, t)
-        p.lineTo(r, cy)
-        p.lineTo(r - insetX, b)
-        p.lineTo(l, b)
-        p.close()
-    }
-
-    private fun buildTriangle(
-        p: Path,
-        l: Float,
-        t: Float,
-        r: Float,
-        b: Float,
-        flipped: Boolean
-    ) {
-        val width = r - l
-        val height = b - t
-
-        val centerX = (l + r) * 0.5f
-        val centerY = (t + b) * 0.5f
-
-        /*
-         * The triangle uses the full width but only about 46 % of the height,
-         * giving a wide base and an obtuse angle at the tip.
-         */
-        val triangleHeight = min(
-            height,
-            width * 0.4f
-        )
-
-        val topY = centerY - triangleHeight * 0.7f
-        val bottomY = centerY + triangleHeight * 0.7f
-
-        if (!flipped) {
-            // tip up, wide base down
-            p.moveTo(centerX, topY)
-            p.lineTo(l, bottomY)
-            p.lineTo(r, bottomY)
-        } else {
-            // wide base up, tip down
-            p.moveTo(l, topY)
-            p.lineTo(r, topY)
-            p.lineTo(centerX, bottomY)
-        }
-
-        p.close()
-    }
-
-    private fun buildCircle(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        p.addOval(l, t, r, b, Path.Direction.CW)
-    }
-
-    private fun buildCubeFront(p: Path, l: Float, t: Float, r: Float, b: Float) {
-        val w = r - l
-        val h = b - t
-        val pad = min(w, h) * 0.06f
-        val rr = min(w, h) * 0.14f
-        p.addRoundRect(
-            l + pad,
-            t + pad,
-            r - pad,
-            b - pad,
-            rr,
-            rr,
-            Path.Direction.CW
-        )
-    }
+    private fun buildShapePath(p: Path, l: Float, t: Float, r: Float, b: Float) =
+        buildShapePath(p, shape, l, t, r, b, triangleFlipped)
 
     private fun spToPx(sp: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
@@ -676,6 +506,153 @@ class KeyView @JvmOverloads constructor(
         )
         /** Thin marks that are also drawn bold. */
         private val SPLIT_BOLD_LABELS = setOf("!")
+
+        /** Outline of a [shape] key in the box [l], [t], [r], [b] (also side buttons and island cells). */
+        fun buildShapePath(
+            p: Path, shape: KeyShape, l: Float, t: Float, r: Float, b: Float, triangleFlipped: Boolean = false
+        ) {
+            when (shape) {
+                KeyShape.HEX -> buildHex(p, l, t, r, b)
+                KeyShape.HEX_TALL -> buildTallHex(p, l, t, r, b)
+
+                KeyShape.HEX_HALF_LEFT -> buildHalfHexLeft(p, l, t, r, b)
+                KeyShape.HEX_HALF_RIGHT -> buildHalfHexRight(p, l, t, r, b)
+                KeyShape.TRIANGLE -> buildTriangle(p, l, t, r, b, triangleFlipped)
+                KeyShape.CIRCLE -> buildCircle(p, l, t, r, b)
+                KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> buildCubeFront(p, l, t, r, b)
+            }
+        }
+
+        private fun buildHex(p: Path, l: Float, t: Float, r: Float, b: Float) {
+            val w = r - l
+            val h = b - t
+            val cx = l + w * 0.5f
+            val cy = t + h * 0.5f
+
+            val radius = min(w, h) * 0.48f
+            val dx = 0.8660254f * radius
+            val dy = 0.5f * radius
+
+            p.moveTo(cx, cy - radius)
+            p.lineTo(cx + dx, cy - dy)
+            p.lineTo(cx + dx, cy + dy)
+            p.lineTo(cx, cy + radius)
+            p.lineTo(cx - dx, cy + dy)
+            p.lineTo(cx - dx, cy - dy)
+            p.close()
+        }
+
+        private fun buildTallHex(p: Path, l: Float, t: Float, r: Float, b: Float) {
+            val w = r - l
+            val h = b - t
+            val cx = l + w * 0.5f
+            val cy = t + h * 0.5f
+
+            // same hex angle as buildHex, only stretched vertically
+            val rx = w * 0.48f
+            val ry = h * 0.48f
+
+            val dx = 0.8660254f * rx
+            val dy = 0.5f * ry
+
+            p.reset()
+            p.moveTo(cx, cy - ry)
+            p.lineTo(cx + dx, cy - dy)
+            p.lineTo(cx + dx, cy + dy)
+            p.lineTo(cx, cy + ry)
+            p.lineTo(cx - dx, cy + dy)
+            p.lineTo(cx - dx, cy - dy)
+            p.close()
+        }
+
+        private fun buildHalfHexLeft(p: Path, l: Float, t: Float, r: Float, b: Float) {
+            val w = r - l
+            val h = b - t
+            val cy = t + h * 0.5f
+            val insetX = w * 0.18f
+
+            p.moveTo(r, t)
+            p.lineTo(r, b)
+            p.lineTo(l + insetX, b)
+            p.lineTo(l, cy)
+            p.lineTo(l + insetX, t)
+            p.close()
+        }
+
+        private fun buildHalfHexRight(p: Path, l: Float, t: Float, r: Float, b: Float) {
+            val w = r - l
+            val h = b - t
+            val cy = t + h * 0.5f
+            val insetX = w * 0.18f
+
+            p.moveTo(l, t)
+            p.lineTo(r - insetX, t)
+            p.lineTo(r, cy)
+            p.lineTo(r - insetX, b)
+            p.lineTo(l, b)
+            p.close()
+        }
+
+        private fun buildTriangle(
+            p: Path,
+            l: Float,
+            t: Float,
+            r: Float,
+            b: Float,
+            flipped: Boolean
+        ) {
+            val width = r - l
+            val height = b - t
+
+            val centerX = (l + r) * 0.5f
+            val centerY = (t + b) * 0.5f
+
+            /*
+             * The triangle uses the full width but only about 46 % of the height,
+             * giving a wide base and an obtuse angle at the tip.
+             */
+            val triangleHeight = min(
+                height,
+                width * 0.4f
+            )
+
+            val topY = centerY - triangleHeight * 0.7f
+            val bottomY = centerY + triangleHeight * 0.7f
+
+            if (!flipped) {
+                // tip up, wide base down
+                p.moveTo(centerX, topY)
+                p.lineTo(l, bottomY)
+                p.lineTo(r, bottomY)
+            } else {
+                // wide base up, tip down
+                p.moveTo(l, topY)
+                p.lineTo(r, topY)
+                p.lineTo(centerX, bottomY)
+            }
+
+            p.close()
+        }
+
+        private fun buildCircle(p: Path, l: Float, t: Float, r: Float, b: Float) {
+            p.addOval(l, t, r, b, Path.Direction.CW)
+        }
+
+        private fun buildCubeFront(p: Path, l: Float, t: Float, r: Float, b: Float) {
+            val w = r - l
+            val h = b - t
+            val pad = min(w, h) * 0.06f
+            val rr = min(w, h) * 0.14f
+            p.addRoundRect(
+                l + pad,
+                t + pad,
+                r - pad,
+                b - pad,
+                rr,
+                rr,
+                Path.Direction.CW
+            )
+        }
 
         /** Height of the drawn [shape] inside a w×h box at 100 % (see the build* functions). */
         fun shapeHeight(shape: KeyShape, w: Float, h: Float): Float = when (shape) {

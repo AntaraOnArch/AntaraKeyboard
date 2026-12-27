@@ -7,6 +7,7 @@
     <string name="main_key_shape">Forma das teclas</string>
     <string name="main_keyboard_rows">Linhas do teclado</string>
     <string name="main_key_height">Altura das teclas: %1$d%%</string>
+    <string name="main_key_height_landscape">Altura das teclas (paisagem): %1$d%%</string>
     <string name="main_row_spacing">Espaço entre linhas: %1$s</string>
     <string name="main_bind_long_press">Toque longo</string>
     <string name="main_colors">Cores</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Faz do Antara o teclado com que escreve. Também pode mudar de teclado no ícone de teclado da barra de navegação.</string>
     <string name="help_key_shape">Teclas hexagonais, triangulares, redondas ou em cubo. A pré-visualização abaixo mostra a forma escolhida. Clássico-1 e Clássico-2 são teclados de telefone; a sua fila de números pode ser ligada ou desligada.</string>
     <string name="help_rows">3, 4 ou 5 filas de teclas. As disposições, os botões laterais e os caracteres de toque longo seguem o número de filas.</string>
-    <string name="help_key_height">Torna as teclas mais altas ou mais baixas. Só muda a altura, nunca a largura nem o espaço entre teclas.</string>
+    <string name="help_key_height">Torna as teclas mais altas ou mais baixas. Só muda a altura, nunca a largura nem o espaço entre teclas. O vertical e o horizontal têm cada um a sua altura; a pequena pega no topo do teclado também a altera.</string>
     <string name="help_row_spacing">Acrescenta ou retira espaço entre as filas de teclas. Nada mais muda.</string>
     <string name="help_side_offsets">Move um pouco os botões laterais para a esquerda ou para a direita, p. ex. para longe de uma margem arredondada do ecrã, separadamente para vertical e horizontal.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Escolha um modelo (QWERTZ, QWERTY, AZERTY, Dvorak…) ou organize as letras: toque em duas teclas ou arraste uma para cima de outra para as trocar. Abaixo estão a disposição numérica e as páginas de símbolos que a sua tecla 1/2 abre – aí adicionam-se e eliminam-se páginas; 0–9, ABC, a tecla de página e Enter só podem ser movidos. Em Clássico-1 e Clássico-2 o espaço tem quatro peças (␣) que, lado a lado, formam uma só tecla.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Onde aparecem as categorias de emojis, e a ordem e o lado dos botões de fechar, apagar e espaço.</string>
     <string name="help_saved_layouts">As suas disposições guardadas e as cópias de segurança de Repor e Importar. Pré-visualizar, restaurar disposição e/ou cores, mudar o nome ou eliminar.</string>
     <string name="help_lp_alphabet">Manter uma letra premida mostra caracteres extra. Toque aqui numa tecla para lhe juntar letras especiais, símbolos ou emojis.</string>
-    <string name="help_lp_numeric">O mesmo para as teclas da disposição numérica e das páginas de símbolos.</string>
+    <string name="help_lp_numeric">O mesmo para as teclas da disposição numérica e das páginas de símbolos. Uma tecla que também está noutra página ou entre as letras (como ? ou .) tem os mesmos caracteres em todo o lado.</string>
     <string name="help_lp_my_binds">Todas as teclas com caracteres de toque longo, numa lista. Toque numa para a alterar.</string>
     <string name="help_lp_custom">Coloca qualquer texto no toque longo de uma tecla, p. ex. o seu e-mail ou uma mensagem inteira. É escrito exatamente como está.</string>
     <string name="help_colors_space">A cor das teclas de espaço: a do tema, ambas iguais ou cada uma a sua.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Deslize para cima sobre . para uma vírgula e sobre ? para um ponto de exclamação.</string>
     <string name="help_q_emoji">Emojis</string>
     <string name="help_emoji">Toque em 😊 ou deslize para cima sobre 123 (com 4 e 5 filas).</string>
+    <string name="help_q_height">Altura do teclado</string>
+    <string name="help_height">Arraste para cima ou para baixo a pequena pega com dois pontos no topo do teclado para tornar as teclas mais altas ou mais baixas. Altera a altura da orientação atual (vertical ou horizontal) e guarda-a de imediato, como os controlos de altura das teclas.</string>
     <string name="about_version">Versão %1$s</string>
     <string name="about_privacy">O Teclado Antara não tem acesso à Internet e não recolhe nada. Tudo o que escreve e todas as definições ficam no seu dispositivo, a menos que as exporte.</string>
     <string name="about_licenses">Licenças de código aberto</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Idioma</string>
     <string name="language_system_default">Idioma do sistema</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Teclado</string>
+    <string name="main_section_layout">Disposição</string>
+    <string name="main_section_shape">Forma e tamanho</string>
+    <string name="main_section_customize">Personalizar</string>
+    <string name="main_section_language_theme">Idioma e tema</string>
+    <string name="main_section_typing">Escrita</string>
     <string name="shape_hexagon">Hexágono</string>
     <string name="shape_triangle">Triângulo</string>
     <string name="shape_circle">Círculo</string>

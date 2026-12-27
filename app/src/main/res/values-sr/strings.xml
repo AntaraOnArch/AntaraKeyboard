@@ -7,6 +7,7 @@
     <string name="main_key_shape">Облик тастера</string>
     <string name="main_keyboard_rows">Број редова</string>
     <string name="main_key_height">Висина тастера: %1$d%%</string>
+    <string name="main_key_height_landscape">Висина тастера (положено): %1$d%%</string>
     <string name="main_row_spacing">Размак између редова: %1$s</string>
     <string name="main_bind_long_press">Дуги притисак</string>
     <string name="main_colors">Боје</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Поставља Антару као тастатуру којом куцате. Тастатуру можете променити и иконом тастатуре на навигационој траци.</string>
     <string name="help_key_shape">Тастери у облику шестоугла, троугла, круга или коцке. Преглед испод приказује изабрани облик. Класична-1 и Класична-2 су тастатуре као на телефону; њихов ред бројева може да се укључи или искључи.</string>
     <string name="help_rows">3, 4 или 5 редова тастера. Распореди, бочни тастери и знакови дугог притиска прате број редова.</string>
-    <string name="help_key_height">Тастери постају виши или нижи. Мења се само висина, никад ширина ни размаци између тастера.</string>
+    <string name="help_key_height">Тастери постају виши или нижи. Мења се само висина, никад ширина ни размаци између тастера. Усправни и положени приказ имају сваки своју висину; мења је и мала ручица на врху тастатуре.</string>
     <string name="help_row_spacing">Додаје или смањује размак између редова тастера. Ништа друго се не мења.</string>
     <string name="help_side_offsets">Помера бочне тастере мало лево или десно, нпр. даље од заобљене ивице екрана, посебно за усправни и положени приказ.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Изаберите шаблон (QWERTZ, QWERTY, AZERTY, Dvorak…) или сами сложите слова: додирните два тастера или превуците један на други да их замените. Испод су нумерички распоред и странице знакова које отвара његов тастер 1/2 – ту се странице додају и бришу; 0–9, ABC, тастер странице и Enter могу само да се померају. Код Класичне-1 и Класичне-2 размак се састоји од четири дела (␣) који један до другог чине један тастер.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Где се приказују категорије емоџија и редослед и страна тастера за затварање, брисање и размак.</string>
     <string name="help_saved_layouts">Ваши сачувани распореди и резервне копије настале ресетовањем и увозом. Прегледајте, вратите распоред и/или боје, преименујте или избришите.</string>
     <string name="help_lp_alphabet">Држање слова приказује додатне знакове. Овде додирните тастер да му додате посебна слова, симболе или емоџије.</string>
-    <string name="help_lp_numeric">Исто за тастере нумеричког распореда и страница знакова.</string>
+    <string name="help_lp_numeric">Исто за тастере нумеричког распореда и страница знакова. Тастер који је и на другој страници или међу словима (нпр. ? или .) свуда има исте знакове.</string>
     <string name="help_lp_my_binds">Сви тастери који имају знакове дугог притиска, на једној листи. Додирните један да га промените.</string>
     <string name="help_lp_custom">Ставља било који текст на дуги притисак тастера, нпр. вашу имејл адресу или целу поруку. Уноси се тачно како је написан.</string>
     <string name="help_colors_space">Боја размакница: боја теме, обе исте или свака своја.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Превуците нагоре по . за зарез и по ? за узвичник.</string>
     <string name="help_q_emoji">Емоџији</string>
     <string name="help_emoji">Додирните 😊 или превуците нагоре по 123 (са 4 и 5 редова).</string>
+    <string name="help_q_height">Висина тастатуре</string>
+    <string name="help_height">Превуците малу ручицу са две тачкице на врху тастатуре нагоре или надоле да тастери буду виши или нижи. Мења висину приказа у ком сте (усправног или положеног) и одмах је чува, као клизачи висине тастера.</string>
     <string name="about_version">Верзија %1$s</string>
     <string name="about_privacy">Антара тастатура нема приступ интернету и ништа не прикупља. Све што куцате и сва подешавања остају на вашем уређају, осим ако их сами не извезете.</string>
     <string name="about_licenses">Лиценце отвореног кода</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Језик</string>
     <string name="language_system_default">Језик система</string>
     <string name="main_theme">Тема</string>
+    <string name="main_section_keyboard">Тастатура</string>
+    <string name="main_section_layout">Распоред</string>
+    <string name="main_section_shape">Облик и величина</string>
+    <string name="main_section_customize">Прилагођавање</string>
+    <string name="main_section_language_theme">Језик и тема</string>
+    <string name="main_section_typing">Куцање</string>
     <string name="shape_hexagon">Шестоугао</string>
     <string name="shape_triangle">Троугао</string>
     <string name="shape_circle">Круг</string>

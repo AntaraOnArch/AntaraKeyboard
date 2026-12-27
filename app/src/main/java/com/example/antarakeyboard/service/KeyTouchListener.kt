@@ -29,7 +29,6 @@ class KeyTouchListener(
     private val context: Context,
     private val key: KeyView,
     private val keyConfig: KeyConfig,
-    private val rowCount: Int,
     private val host: Host
 ) : View.OnTouchListener {
 
@@ -51,10 +50,13 @@ class KeyTouchListener(
         fun handleDualSpaceDown(key: KeyConfig)
         /** True when the release belonged to the dual-space hold and must not type a space. */
         fun handleDualSpaceUpOrCancel(key: KeyConfig): Boolean
+        /** A swipe started on a space key: holding it no longer opens the language picker. */
+        fun cancelLanguageHold()
         fun stopSwipeGestures()
         fun toggleShift()
         /** The page switch: the next symbols page ([step] 1) or the one before (-1). */
         fun switchSymbolPage(step: Int)
+        /** Types [text] exactly as it is (long-press character, `,` / `!` on a swipe up). */
         fun commitText(text: String)
     }
 
@@ -70,10 +72,9 @@ class KeyTouchListener(
     /** The long press popup opened after a swipe up: its letters are capitals. */
     private var popupCapitals = false
     private val step = 18.dp(key)
-    /** A swipe up this long types a capital (same as on release, [KeyInputController]). */
-    private val capitalSwipe = 24.dp(key)
+    /** A swipe up this long types its character, capital or opens its page (as on release, [KeyInputController]). */
+    private val swipeUpThreshold = KeyInputController.SWIPE_UP_DP.dp(key)
     private var handledBySwipeUp = false
-    private val swipeUpThreshold = 26.dp(key)
     private var longPressJob: Job? = null
 
     override fun onTouch(v: View, e: MotionEvent): Boolean {
@@ -89,11 +90,11 @@ class KeyTouchListener(
                 host.hideLongPressPopup()
                 host.hideEmojiPopup()
 
-                // Haptic feedback on key press
-                host.hapticManager.performHapticFeedback(v)
+                // Vibration on key press (every key, the same click)
+                host.hapticManager.onKeyDown()
 
-                // Show key preview
-                host.keyPreviewManager.show(v, label)
+                // Key preview: what the key shows (its letter in the selected script, a capital)
+                host.keyPreviewManager.show(v, label, (v as TextView).text?.toString().orEmpty())
 
                 if (label == " ") {
                     host.handleDualSpaceDown(keyConfig)
@@ -112,7 +113,7 @@ class KeyTouchListener(
                             longPressTriggered = true
                             // Swiped up, then held: the long-press letters as capitals (Č, Ć …)
                             val dy = lastY - startY
-                            popupCapitals = dy < -capitalSwipe && abs(dy) > abs(lastX - startX)
+                            popupCapitals = dy < -swipeUpThreshold && abs(dy) > abs(lastX - startX)
                             host.keyPreviewManager.hide()
                             host.hapticManager.onLongPress()
                             host.showLongPressPopup(key, binds, popupCapitals)
@@ -124,7 +125,7 @@ class KeyTouchListener(
                     }
                 }
 
-                host.inputController.handleTouch(v as TextView, e)
+                host.inputController.handleTouch(v, label, e)
                 true
             }
 
@@ -139,12 +140,12 @@ class KeyTouchListener(
                 // A running delete/restore swipe owns the gesture: no swipe-up shortcuts
                 val horizontalSwipe = host.inputController.isHorizontalSwipeActive(v as TextView)
 
-                // 123 swipe-up => emoji, only on the 4/5-row alphabet layout
+                // 123 swipe-up => emoji, where the key shows 😊 (4/5-row alphabet without a 😊 key)
                 if (!longPressTriggered &&
                     !handledBySwipeUp &&
                     !horizontalSwipe &&
                     label == "123" &&
-                    rowCount >= 4 &&
+                    (v as? KeyView)?.swipeUpLabel == "😊" &&
                     host.isAlphabetLayoutActive() &&
                     dy < -swipeUpThreshold &&
                     absDy > absDx
@@ -195,7 +196,7 @@ class KeyTouchListener(
                     }
                 }
 
-                if (!longPressTriggered && absDx > 20.dp(key) && absDx > absDy * 1.05f) {
+                if (!longPressTriggered && KeyInputController.isSidewaysSwipe(absDx, absDy, key.resources)) {
                     longPressJob?.cancel()
                     host.hideLongPressPopup()
                 }
@@ -226,7 +227,9 @@ class KeyTouchListener(
                 // Skip swipe gestures when long press popup is active, and while both space
                 // keys are held (dual-space script/language picker) – that is no swipe
                 if (!longPressTriggered && !host.bothSpacesHeld) {
-                    host.inputController.handleTouch(v, e)
+                    host.inputController.handleTouch(v, label, e)
+                    // Deleting with a swipe on the (only) space key is no language hold
+                    if (label == " " && host.inputController.isHorizontalSwipeActive(v)) host.cancelLanguageHold()
                 }
                 true
             }
@@ -282,7 +285,7 @@ class KeyTouchListener(
                         // A swipe that started here only ends; the label (2/3 …) is never typed
                         KeyMarkers.PAGE_1, KeyMarkers.PAGE_2 -> {
                             if (host.inputController.isHorizontalSwipeActive(v as TextView)) {
-                                host.inputController.handleTouch(v, e)
+                                host.inputController.handleTouch(v, label, e)
                             } else {
                                 v.isPressed = false
                                 host.switchSymbolPage(1)
@@ -291,7 +294,7 @@ class KeyTouchListener(
                         }
 
                         else -> {
-                            host.inputController.handleTouch(v as TextView, e)
+                            host.inputController.handleTouch(v as TextView, label, e)
                             true
                         }
                     }
@@ -319,7 +322,7 @@ class KeyTouchListener(
 
                 // Skip swipe cleanup when long press popup was shown
                 if (!longPressTriggered) {
-                    host.inputController.handleTouch(v as TextView, e)
+                    host.inputController.handleTouch(v as TextView, label, e)
                 }
                 true
             }

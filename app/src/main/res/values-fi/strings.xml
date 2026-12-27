@@ -7,6 +7,7 @@
     <string name="main_key_shape">Näppäinten muoto</string>
     <string name="main_keyboard_rows">Näppäinrivit</string>
     <string name="main_key_height">Näppäinkorkeus: %1$d %%</string>
+    <string name="main_key_height_landscape">Näppäinkorkeus (vaaka): %1$d %%</string>
     <string name="main_row_spacing">Rivien väli: %1$s</string>
     <string name="main_bind_long_press">Pitkä painallus</string>
     <string name="main_colors">Värit</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Tekee Antarasta näppäimistön, jolla kirjoitat. Voit vaihtaa näppäimistöä myös navigointipalkin näppäimistökuvakkeesta.</string>
     <string name="help_key_shape">Kuusikulmio-, kolmio-, ympyrä- tai kuutionäppäimet. Alla oleva esikatselu näyttää valitun muodon. Klassinen-1 ja Klassinen-2 ovat puhelimen näppäimistöjä; niiden numerorivin voi kytkeä päälle tai pois.</string>
     <string name="help_rows">3, 4 tai 5 näppäinriviä. Asettelut, sivupainikkeet ja pitkän painalluksen merkit seuraavat rivimäärää.</string>
-    <string name="help_key_height">Tekee näppäimistä korkeampia tai matalampia. Vain korkeus muuttuu, ei koskaan leveys tai näppäinten välit.</string>
+    <string name="help_key_height">Tekee näppäimistä korkeampia tai matalampia. Vain korkeus muuttuu, ei koskaan leveys tai näppäinten välit. Pysty- ja vaakasuunnalla on kummallakin oma korkeutensa; myös pieni kahva näppäimistön yläreunassa muuttaa sitä.</string>
     <string name="help_row_spacing">Lisää tai vähentää tilaa näppäinrivien välillä. Mikään muu ei muutu.</string>
     <string name="help_side_offsets">Siirtää sivupainikkeita hieman vasemmalle tai oikealle, esim. pois pyöristetyltä näytön reunalta, erikseen pysty- ja vaakasuunnassa.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Valitse valmis asettelu (QWERTZ, QWERTY, AZERTY, Dvorak…) tai järjestä kirjaimet itse: napauta kahta näppäintä tai vedä yksi toisen päälle vaihtaaksesi ne. Alla ovat numeroasettelu ja symbolisivut, jotka sen 1/2-näppäin avaa – siellä sivuja lisätään ja poistetaan; 0–9, ABC, sivunäppäin ja Enter voi vain siirtää. Klassinen-1:ssä ja Klassinen-2:ssa välilyönti on neljä osaa (␣), jotka vierekkäin ovat yksi näppäin.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Missä emojiluokat näkyvät sekä sulje-, poista- ja välilyöntipainikkeiden järjestys ja puoli.</string>
     <string name="help_saved_layouts">Tallennetut asettelusi ja palautuksen ja tuonnin tekemät varmuuskopiot. Esikatsele, palauta asettelu ja/tai värit, nimeä uudelleen tai poista.</string>
     <string name="help_lp_alphabet">Kirjaimen pitäminen näyttää lisämerkit. Napauta tässä näppäintä lisätäksesi siihen erikoiskirjaimia, symboleja tai emojeja.</string>
-    <string name="help_lp_numeric">Sama numeroasettelun ja symbolisivujen näppäimille.</string>
+    <string name="help_lp_numeric">Sama numeroasettelun ja symbolisivujen näppäimille. Näppäimellä, joka on myös toisella sivulla tai kirjainten joukossa (esim. ? tai .), on kaikkialla samat merkit.</string>
     <string name="help_lp_my_binds">Kaikki näppäimet, joilla on pitkän painalluksen merkkejä, yhdessä luettelossa. Napauta näppäintä muuttaaksesi sitä.</string>
     <string name="help_lp_custom">Lisää minkä tahansa tekstin näppäimen pitkään painallukseen, esim. sähköpostiosoitteesi tai kokonaisen viestin. Se kirjoitetaan täsmälleen sellaisenaan.</string>
     <string name="help_colors_space">Välilyöntinäppäinten väri: teeman väri, molemmat samat tai kummallakin oma.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Pyyhkäise ylös . -näppäimellä pilkkua ja ? -näppäimellä huutomerkkiä varten.</string>
     <string name="help_q_emoji">Emojit</string>
     <string name="help_emoji">Napauta 😊 tai pyyhkäise ylös 123-näppäimellä (4 ja 5 rivillä).</string>
+    <string name="help_q_height">Näppäimistön korkeus</string>
+    <string name="help_height">Vedä näppäimistön yläreunan pientä kahden pisteen kahvaa ylös tai alas, niin näppäimet korkeutuvat tai madaltuvat. Se muuttaa nykyisen suunnan (pysty tai vaaka) korkeutta ja tallentaa sen heti, kuten näppäinkorkeuden liukusäätimet.</string>
     <string name="about_version">Versio %1$s</string>
     <string name="about_privacy">Antara-näppäimistöllä ei ole internetyhteyttä, eikä se kerää mitään. Kaikki kirjoittamasi ja kaikki asetukset pysyvät laitteellasi, ellet itse vie niitä.</string>
     <string name="about_licenses">Avoimen lähdekoodin lisenssit</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Kieli</string>
     <string name="language_system_default">Järjestelmän kieli</string>
     <string name="main_theme">Teema</string>
+    <string name="main_section_keyboard">Näppäimistö</string>
+    <string name="main_section_layout">Asettelu</string>
+    <string name="main_section_shape">Muoto ja koko</string>
+    <string name="main_section_customize">Mukauttaminen</string>
+    <string name="main_section_language_theme">Kieli ja teema</string>
+    <string name="main_section_typing">Kirjoittaminen</string>
     <string name="shape_hexagon">Kuusikulmio</string>
     <string name="shape_triangle">Kolmio</string>
     <string name="shape_circle">Ympyrä</string>

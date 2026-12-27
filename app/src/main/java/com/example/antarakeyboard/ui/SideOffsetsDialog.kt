@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.Dialog
 import android.graphics.Typeface
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -63,8 +62,7 @@ object SideOffsetsDialog {
             }
         }
 
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
         // Scrolls only when the screen is too short (landscape)
         dialog.setContentView(ScrollView(activity).apply { addView(root) })
         dialog.setOnDismissListener { onDismiss() }

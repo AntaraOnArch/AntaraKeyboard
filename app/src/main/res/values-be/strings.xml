@@ -7,6 +7,7 @@
     <string name="main_key_shape">Форма клавіш</string>
     <string name="main_keyboard_rows">Рады клавіятуры</string>
     <string name="main_key_height">Вышыня клавіш: %1$d%%</string>
+    <string name="main_key_height_landscape">Вышыня клавіш (альбомная): %1$d%%</string>
     <string name="main_row_spacing">Адлегласць паміж радамі: %1$s</string>
     <string name="main_bind_long_press">Доўгае націсканне</string>
     <string name="main_colors">Колеры</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Робіць Антару клавіятурай для ўводу. Змяніць клавіятуру можна і значком клавіятуры на панэлі навігацыі.</string>
     <string name="help_key_shape">Клавішы-шасцікутнікі, трохкутнікі, кругі або кубы. Ніжэй паказаны выбраны выгляд. Класічная-1 і Класічная-2 — клавіятуры як на тэлефоне; іх рад лічбаў можна ўключыць або выключыць.</string>
     <string name="help_rows">3, 4 або 5 радоў клавіш. Раскладкі, бакавыя кнопкі і сімвалы доўгага націскання ідуць за колькасцю радоў.</string>
-    <string name="help_key_height">Робіць клавішы вышэйшымі або ніжэйшымі. Мяняецца толькі вышыня, ніколі шырыня ці прамежкі паміж клавішамі.</string>
+    <string name="help_key_height">Робіць клавішы вышэйшымі або ніжэйшымі. Мяняецца толькі вышыня, ніколі шырыня ці прамежкі паміж клавішамі. У кніжнай і альбомнай арыентацыі свая вышыня; яе таксама мяняе маленькая ручка ўверсе клавіятуры.</string>
     <string name="help_row_spacing">Дадае або памяншае прамежак паміж радамі клавіш. Больш нічога не мяняецца.</string>
     <string name="help_side_offsets">Зрушвае бакавыя кнопкі крыху ўлева або ўправа, напрыклад ад закругленага краю экрана, асобна для кніжнай і альбомнай арыентацыі.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Выберыце гатовую раскладку (QWERTZ, QWERTY, AZERTY, Dvorak…) або расстаўце літары самі: націсніце дзве клавішы або перацягніце адну на другую, каб памяняць іх месцамі. Ніжэй лічбавая раскладка і старонкі сімвалаў, якія адкрывае яе клавіша 1/2, – там старонкі можна дадаваць і выдаляць; 0–9, ABC, клавішу старонкі і Enter можна толькі перамяшчаць. У Класічнай-1 і Класічнай-2 прабел складаецца з чатырох частак (␣), якія побач утвараюць адну клавішу.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Дзе паказаны катэгорыі эмодзі, а таксама парадак і бок кнопак закрыцця, выдалення і прабелу.</string>
     <string name="help_saved_layouts">Вашы захаваныя раскладкі і рэзервовыя копіі, створаныя скіданнем і імпартам. Прагляд, аднаўленне раскладкі і/або колераў, перайменаванне, выдаленне.</string>
     <string name="help_lp_alphabet">Утрыманне літары паказвае дадатковыя сімвалы. Націсніце тут на клавішу, каб дадаць ёй асаблівыя літары, сімвалы або эмодзі.</string>
-    <string name="help_lp_numeric">Тое самае для клавіш лічбавай раскладкі і старонак сімвалаў.</string>
+    <string name="help_lp_numeric">Тое самае для клавіш лічбавай раскладкі і старонак сімвалаў. Клавіша, якая ёсць і на іншай старонцы або сярод літар (напрыклад ? або .), усюды мае аднолькавыя сімвалы.</string>
     <string name="help_lp_my_binds">Усе клавішы з сімваламі доўгага націскання ў адным спісе. Націсніце на клавішу, каб змяніць яе.</string>
     <string name="help_lp_custom">Прызначае доўгаму націсканню клавішы любы тэкст, напрыклад адрас электроннай пошты ці цэлае паведамленне. Ён уводзіцца дакладна так, як напісаны.</string>
     <string name="help_colors_space">Колер клавіш прабелу: колер тэмы, абедзве аднолькавыя або ў кожнай свой.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Правядзіце ўгору па . для коскі і па ? для клічніка.</string>
     <string name="help_q_emoji">Эмодзі</string>
     <string name="help_emoji">Націсніце 😊 або правядзіце ўгору па 123 (пры 4 і 5 радах).</string>
+    <string name="help_q_height">Вышыня клавіятуры</string>
+    <string name="help_height">Пацягніце маленькую ручку з дзвюма кропкамі ўверсе клавіятуры ўгору або ўніз, каб клавішы сталі вышэйшымі або ніжэйшымі. Яна мяняе вышыню для цяперашняй арыентацыі (кніжнай або альбомнай) і адразу яе захоўвае, як паўзункі вышыні клавіш.</string>
     <string name="about_version">Версія %1$s</string>
     <string name="about_privacy">Антара клавіятура не мае доступу да інтэрнэту і нічога не збірае. Усё, што вы ўводзіце, і ўсе налады застаюцца на вашай прыладзе, калі вы самі іх не экспартуеце.</string>
     <string name="about_licenses">Ліцэнзіі адкрытага ПЗ</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Мова</string>
     <string name="language_system_default">Мова сістэмы</string>
     <string name="main_theme">Тэма</string>
+    <string name="main_section_keyboard">Клавіятура</string>
+    <string name="main_section_layout">Раскладка</string>
+    <string name="main_section_shape">Форма і памер</string>
+    <string name="main_section_customize">Наладка</string>
+    <string name="main_section_language_theme">Мова і тэма</string>
+    <string name="main_section_typing">Набор тэксту</string>
     <string name="shape_hexagon">Шасцікутнік</string>
     <string name="shape_triangle">Трохвугольнік</string>
     <string name="shape_circle">Круг</string>

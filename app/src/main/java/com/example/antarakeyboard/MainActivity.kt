@@ -1,15 +1,13 @@
 package com.example.antarakeyboard
 
-import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Rect
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.AdapterView
@@ -31,7 +29,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.core.view.isVisible
 import com.example.antarakeyboard.data.SettingsBackup
-import com.example.antarakeyboard.data.OpenSourceLicenses
 import com.example.antarakeyboard.service.KeyScale
 import kotlin.math.roundToInt
 import java.text.SimpleDateFormat
@@ -39,25 +36,22 @@ import java.util.Date
 import java.util.Locale
 import com.example.antarakeyboard.data.AppLanguages
 import com.example.antarakeyboard.data.AppLanguageSettings
-import com.example.antarakeyboard.data.ClassicLayouts
-import com.example.antarakeyboard.data.EdgePos
 import com.example.antarakeyboard.data.EdgeSlotsStorage
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.data.PrefsManager
-import com.example.antarakeyboard.model.EdgeActionType
-import com.example.antarakeyboard.model.EdgeSlot
 import com.example.antarakeyboard.model.KeyShape
+import com.example.antarakeyboard.ui.AboutDialog
 import com.example.antarakeyboard.ui.ColorsDialog
+import com.example.antarakeyboard.extensions.matchSystemBarIcons
 import com.example.antarakeyboard.extensions.themeColor
 import com.example.antarakeyboard.ui.LayoutEditorDialog
 import com.example.antarakeyboard.ui.LongPressEditorDialog
 import com.example.antarakeyboard.ui.HelpDialog
 import com.example.antarakeyboard.ui.tutorial.SetupGuide
 import com.example.antarakeyboard.ui.flashHighlight
-import com.example.antarakeyboard.ui.fitPopupWidth
 import com.example.antarakeyboard.ui.OpenPopup
-import com.example.antarakeyboard.ui.mainButton
 import androidx.core.view.doOnLayout
 import com.example.antarakeyboard.ui.ReselectSpinner
 import com.example.antarakeyboard.ui.RgbSettingsDialog
@@ -154,28 +148,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val isDark = PrefsManager.isDarkMode(this)
-
-        // Android < 13: a language picked on the keyboard is stored in our prefs only;
-        // apply it to the app (AppCompat recreates the activity once if it differs)
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-            val wanted = PrefsManager.getAppLanguage(this)
-            val applied = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-            if (wanted != applied) {
-                AppCompatDelegate.setApplicationLocales(
-                    if (wanted.isEmpty()) LocaleListCompat.getEmptyLocaleList()
-                    else LocaleListCompat.forLanguageTags(wanted)
-                )
-            }
-        }
-
-        AppCompatDelegate.setDefaultNightMode(
-            if (isDark) AppCompatDelegate.MODE_NIGHT_YES
-            else AppCompatDelegate.MODE_NIGHT_NO
-        )
+        applyStoredLanguageAndTheme()
 
         // Enable edge-to-edge display
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        matchSystemBarIcons()
 
         setContentView(R.layout.activity_main)
 
@@ -230,7 +207,77 @@ class MainActivity : AppCompatActivity() {
         bindLPButton = findViewById(R.id.bindLPButton)
         spinnerReset = findViewById(R.id.spinnerReset)
 
-        // Setup Key Shape Spinner
+        setupShapeAndRows()
+
+        setupKeySizeSliders()
+        setupRowSpacingSlider()
+
+        setupSwitches()
+        setupLanguageSpinner()
+
+        findViewById<Button>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
+
+        findViewById<Button>(R.id.btnExportSettings).setOnClickListener {
+            val date = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+            exportSettingsLauncher.launch("antara-keyboard-settings-$date.json")
+        }
+        findViewById<Button>(R.id.btnImportSettings).setOnClickListener {
+            // Many file managers report .json as octet-stream or plain text
+            importSettingsLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+        }
+
+        // Setup Theme Spinner
+        spinnerTheme = findViewById(R.id.spinnerTheme)
+        btnThemeSettings = findViewById(R.id.btnThemeSettings)
+        btnThemeSettings.setOnClickListener { openThemeSettings() }
+        btnSavedLayouts = findViewById(R.id.btnSavedLayouts)
+        btnSavedLayouts.setOnClickListener { openSavedLayouts() }
+        setupThemeSpinner()
+
+        bindLPButton.setOnClickListener {
+            openLongPressEditorDialog()
+        }
+
+        setupResetSpinner()
+
+        // A popup that was open before the rotation comes back on its section (once the screen is
+        // laid out: popups take their width from the screen between the system bars)
+        savedInstanceState?.getString(KEY_POPUP)?.let { id ->
+            val section = savedInstanceState.getInt(KEY_POPUP_SECTION)
+            val dirty = savedInstanceState.getString(KEY_DIRTY)
+            mainRoot.doOnLayout {
+                reopenPopup(id, section)
+                autosaveDirtySection = dirty
+            }
+        }
+    }
+
+    /**
+     * Android < 13: a language picked on the keyboard is stored in our prefs only; it is applied
+     * to the app (AppCompat recreates the activity once if it differs). Then the Light / Dark mode.
+     */
+    private fun applyStoredLanguageAndTheme() {
+        val isDark = PrefsManager.isDarkMode(this)
+
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            val wanted = PrefsManager.getAppLanguage(this)
+            val applied = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            if (wanted != applied) {
+                AppCompatDelegate.setApplicationLocales(
+                    if (wanted.isEmpty()) LocaleListCompat.getEmptyLocaleList()
+                    else LocaleListCompat.forLanguageTags(wanted)
+                )
+            }
+        }
+
+        AppCompatDelegate.setDefaultNightMode(
+            if (isDark) AppCompatDelegate.MODE_NIGHT_YES
+            else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    /** Key shape and Keyboard rows dropdowns with the shape preview. */
+    private fun setupShapeAndRows() {
         spinnerKeyShape = findViewById(R.id.spinnerKeyShape)
         val shapeAdapter = ArrayAdapter(
             this,
@@ -281,11 +328,10 @@ class MainActivity : AppCompatActivity() {
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
+    }
 
-        setupKeySizeSlider()
-        setupRowSpacingSlider()
-
-        // Vibration, word suggestions and double space → period: on / off switches
+    /** Vibration, word suggestions, number row and double space → period: on / off switches. */
+    private fun setupSwitches() {
         findViewById<SwitchCompat>(R.id.switchVibration).apply {
             isChecked = KeyboardPrefs.isVibrationEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, on -> KeyboardPrefs.setVibrationEnabled(this@MainActivity, on) }
@@ -309,33 +355,10 @@ class MainActivity : AppCompatActivity() {
             isChecked = KeyboardPrefs.isDoubleSpacePeriodEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, on -> KeyboardPrefs.setDoubleSpacePeriodEnabled(this@MainActivity, on) }
         }
+    }
 
-        setupLanguageSpinner()
-
-        findViewById<Button>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
-
-        findViewById<Button>(R.id.btnExportSettings).setOnClickListener {
-            val date = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
-            exportSettingsLauncher.launch("antara-keyboard-settings-$date.json")
-        }
-        findViewById<Button>(R.id.btnImportSettings).setOnClickListener {
-            // Many file managers report .json as octet-stream or plain text
-            importSettingsLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
-        }
-
-        // Setup Theme Spinner
-        spinnerTheme = findViewById(R.id.spinnerTheme)
-        btnThemeSettings = findViewById(R.id.btnThemeSettings)
-        btnThemeSettings.setOnClickListener { openThemeSettings() }
-        btnSavedLayouts = findViewById(R.id.btnSavedLayouts)
-        btnSavedLayouts.setOnClickListener { openSavedLayouts() }
-        setupThemeSpinner()
-
-        bindLPButton.setOnClickListener {
-            openLongPressEditorDialog()
-        }
-
-        // Setup Reset Spinner
+    /** Reset… dropdown: Reset colors / Reset layout / Reset all. */
+    private fun setupResetSpinner() {
         val resetOptions = listOf(
             R.string.reset_hint, R.string.reset_colors, R.string.reset_layout, R.string.reset_all
         ).map { getString(it) }
@@ -357,17 +380,6 @@ class MainActivity : AppCompatActivity() {
                 spinnerReset.setSelection(0)
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-
-        // A popup that was open before the rotation comes back on its section (once the screen is
-        // laid out: popups take their width from the screen between the system bars)
-        savedInstanceState?.getString(KEY_POPUP)?.let { id ->
-            val section = savedInstanceState.getInt(KEY_POPUP_SECTION)
-            val dirty = savedInstanceState.getString(KEY_DIRTY)
-            mainRoot.doOnLayout {
-                reopenPopup(id, section)
-                autosaveDirtySection = dirty
-            }
         }
     }
 
@@ -392,32 +404,47 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Key height slider: 60 %–150 % in 5 % steps. Only key height changes (keyboard height
-     * follows). Saved while dragging; the keyboard applies it the next time it opens.
+     * Key height sliders, portrait and landscape: 60 %–150 % in 5 % steps. Only key height changes
+     * (keyboard height follows). Saved while dragging; the keyboard applies it the next time it
+     * opens. The keyboard's height handle changes the same values ([keyScaleListener]).
      */
-    private fun setupKeySizeSlider() {
-        val label = findViewById<TextView>(R.id.tvKeySize)
-        val seek = findViewById<SeekBar>(R.id.seekKeySize)
+    private fun setupKeySizeSliders() {
+        setupKeySizeSlider(landscape = false)
+        setupKeySizeSlider(landscape = true)
+    }
+
+    private fun setupKeySizeSlider(landscape: Boolean) {
+        val label = findViewById<TextView>(if (landscape) R.id.tvKeySizeLandscape else R.id.tvKeySize)
+        val seek = findViewById<SeekBar>(if (landscape) R.id.seekKeySizeLandscape else R.id.seekKeySize)
+        val labelRes = if (landscape) R.string.main_key_height_landscape else R.string.main_key_height
         val minPercent = (KeyScale.MIN * 100).roundToInt()
         val maxPercent = (KeyScale.MAX * 100).roundToInt()
-        val step = 5
+        val step = (KeyScale.STEP * 100).roundToInt()
 
         fun percentAt(progress: Int) = minPercent + progress * step
 
         seek.max = (maxPercent - minPercent) / step
-        val current = (KeyboardPrefs.getKeyScale(this) * 100).roundToInt()
+        val current = (KeyboardPrefs.getKeyScale(this, landscape) * 100).roundToInt()
         seek.progress = ((current - minPercent) / step).coerceIn(0, seek.max)
-        label.text = getString(R.string.main_key_height, percentAt(seek.progress))
+        label.text = getString(labelRes, percentAt(seek.progress))
 
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val percent = percentAt(progress)
-                label.text = getString(R.string.main_key_height, percent)
-                if (fromUser) KeyboardPrefs.setKeyScale(this@MainActivity, percent / 100f)
+                label.text = getString(labelRes, percent)
+                if (fromUser) KeyboardPrefs.setKeyScale(this@MainActivity, landscape, percent / 100f)
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
+    }
+
+    /**
+     * The keyboard's height handle saves the key height while this screen may be visible behind
+     * it (e.g. typing in Custom text): the sliders follow. Kept as a field, the prefs hold it weakly.
+     */
+    private val keyScaleListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key in KeyboardPrefs.KEY_SCALE_KEYS) setupKeySizeSliders()
     }
 
     /**
@@ -524,114 +551,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** About popup: version, privacy statement and the open-source licenses (same popup style). */
-    // Text built from data (names, key labels, color values), not from UI strings
-    @SuppressLint("SetTextI18n")
     private fun showAboutDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val pad = 16.dp(this)
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
-            setBackgroundColor(getColor(R.color.main_app_bg))
-        }
-
-        root.addView(TextView(this).apply {
-            text = getString(R.string.app_name)
-            textSize = 20f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.about_version, appVersionName())
-            alpha = 0.75f
-            setPadding(0, 2.dp(this@MainActivity), 0, pad)
-        })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.about_privacy)
-            textSize = 15f
-            setPadding(0, 0, 0, pad)
-        })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.about_licenses)
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.about_licenses_hint)
-            alpha = 0.75f
-            setPadding(0, 2.dp(this@MainActivity), 0, 8.dp(this@MainActivity))
-        })
-
-        OpenSourceLicenses.ENTRIES.forEach { entry ->
-            root.addView(mainButton("${entry.name}\n${entry.licenseName}").apply {
-                gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                setOnClickListener { showLicenseDialog(entry) }
-            }, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 4.dp(this@MainActivity) })
-        }
-
-        // Scrolls only when the screen is too short (wrap content like every popup)
-        dialog.setContentView(ScrollView(this).apply { addView(root) })
-        dialog.show()
-        dialog.fitPopupWidth(this)
-        track(POPUP_ABOUT, dialog)
+        track(POPUP_ABOUT, AboutDialog(this).show())
     }
-
-    /** Full license text of one component (from assets/licenses/). */
-    // Text built from data (names, key labels, color values), not from UI strings
-    @SuppressLint("SetTextI18n")
-    private fun showLicenseDialog(entry: OpenSourceLicenses.Entry) {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val pad = 16.dp(this)
-        val licenseText = runCatching {
-            assets.open("licenses/${entry.licenseAsset}").bufferedReader().use { it.readText() }
-        }.getOrDefault(entry.licenseName)
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
-            setBackgroundColor(getColor(R.color.main_app_bg))
-        }
-        root.addView(TextView(this).apply {
-            text = entry.name
-            textSize = 18f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        root.addView(TextView(this).apply {
-            text = "${entry.copyright}\n${entry.url}"
-            alpha = 0.75f
-            setTextIsSelectable(true)
-            setPadding(0, 4.dp(this@MainActivity), 0, pad)
-        })
-        root.addView(TextView(this).apply {
-            text = licenseText
-            textSize = 12f
-            typeface = android.graphics.Typeface.MONOSPACE
-            setTextIsSelectable(true)
-        })
-        root.addView(mainButton(getString(R.string.action_close)).apply {
-            setOnClickListener { dialog.dismiss() }
-        }, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { gravity = Gravity.END; topMargin = pad })
-
-        dialog.setContentView(ScrollView(this).apply { addView(root) })
-        dialog.show()
-        dialog.fitPopupWidth(this)
-    }
-
-    private fun appVersionName(): String = runCatching {
-        val info = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            packageManager.getPackageInfo(packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0)
-        }
-        info.versionName
-    }.getOrNull().orEmpty()
 
     /**
      * App language: "System default" plus every translation, each named in its own language.
@@ -696,7 +618,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun performReset(colors: Boolean, layout: Boolean) {
         // Layout id: a classic shape resets its own layouts
-        val currentRowCount = KeyboardPrefs.getLayoutId(this)
+        val layoutId = KeyboardPrefs.getLayoutId(this)
         val hasCustomColors = !KeyboardPrefs.colorsAreThemeDefaults(this)
 
         if (layout || hasCustomColors) {
@@ -708,26 +630,26 @@ class MainActivity : AppCompatActivity() {
 
         if (layout) {
             // Reset horizontal center layout
-            KeyboardPrefs.clearHorizontalCenterLayoutForRowCount(this, currentRowCount)
-            KeyboardPrefs.saveHorizontalCenterLayoutForRowCount(this, currentRowCount, defaultHorizontalCenterLayout)
+            LayoutStorage.clearHorizontal(this, layoutId)
+            LayoutStorage.saveHorizontal(this, layoutId, defaultHorizontalCenterLayout)
 
             // Main layouts back to default, but KEEP the global binds
-            KeyboardPrefs.clearAlphabetLayoutForRowCount(this, currentRowCount)
-            KeyboardPrefs.clearNumericLayoutForRowCount(this, currentRowCount)
-            KeyboardPrefs.clearSymbolPages(this, currentRowCount)
+            LayoutStorage.clearAlphabet(this, layoutId)
+            LayoutStorage.clearNumeric(this, layoutId)
+            LayoutStorage.clearSymbolPages(this, layoutId)
 
-            val alphabetWithBinds = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(this, currentRowCount)
-            val numericWithBinds = KeyboardPrefs.loadNumericLayoutWithGlobalBinds(this, currentRowCount)
+            val alphabetWithBinds = LayoutStorage.loadAlphabetWithBinds(this, layoutId)
+            val numericWithBinds = LayoutStorage.loadNumericWithBinds(this, layoutId)
 
-            KeyboardPrefs.saveAlphabetLayoutForRowCount(this, currentRowCount, alphabetWithBinds)
-            KeyboardPrefs.saveNumericLayoutForRowCount(this, currentRowCount, numericWithBinds)
+            LayoutStorage.saveAlphabet(this, layoutId, alphabetWithBinds)
+            LayoutStorage.saveNumeric(this, layoutId, numericWithBinds)
 
-            // Side buttons back to default for the current row count
-            resetSideButtonsForRowCount(currentRowCount)
+            // Side buttons back to default for the current layout
+            EdgeSlotsStorage.reset(this)
 
             // Key height, row spacing and side button position sliders back to default
             KeyboardPrefs.resetKeySizing(this)
-            setupKeySizeSlider()
+            setupKeySizeSliders()
             setupRowSpacingSlider()
         }
 
@@ -765,31 +687,13 @@ class MainActivity : AppCompatActivity() {
        COLORS DIALOG
        ========================= */
     private fun resetAllColorsToThemeDefault(isDark: Boolean) {
-        val keyFill = if (isDark) {
-            getColor(R.color.key_fill_dark)
-        } else {
-            getColor(R.color.key_fill_light)
-        }
-
-        val keyText = themeColor(
-            R.attr.keyText,
-            if (isDark) Color.WHITE else Color.BLACK
-        )
-
+        // The theme defaults (Colors → Theme defaults), the same ones the keyboard falls back to
+        val theme = KeyboardPrefs.getThemeDefaultsForMode(this, isDark)
         val specialFill = getColor(R.color.special_fill)
         val specialText = getColor(R.color.special_text)
 
-        val keyboardBg = if (isDark) {
-            getColor(R.color.keyboard_bg_dark)
-        } else {
-            getColor(R.color.keyboard_bg_light)
-        }
-
         // 1. Space follows the theme again (its own colors stay stored for later)
         KeyboardPrefs.setSpaceUseTheme(this, true)
-
-        // Clear a possible old per-key entry for " "
-        KeyboardPrefs.clearKeyIndividualColors(this, " ")
 
         // 2. Enter colors
         KeyboardPrefs.setEnterColors(this, specialFill, specialText)
@@ -807,38 +711,13 @@ class MainActivity : AppCompatActivity() {
         )
 
         // 4. Keys colors - use theme colors after reset
-        KeyboardPrefs.setKeysColors(this, keyFill, keyText, true, useTheme = true)
+        KeyboardPrefs.setKeysColors(this, theme.keyFill, theme.keyText, true, useTheme = true)
 
         // 5. Background color
-        KeyboardPrefs.setBackgroundColor(this, keyboardBg, true)
+        KeyboardPrefs.setBackgroundColor(this, theme.keyboardBg, true)
 
-        // 6. Clear the per-key colors
-        val layout = KeyboardPrefs.loadAlphabetLayoutForRowCount(this, KeyboardPrefs.getLayoutId(this))
-
-        val skipLabels = setOf(
-            " ",
-            "↵",
-            "⇧",
-            "⌫",
-            "😊"
-        )
-
-        layout.rows.forEach { row ->
-            row.keys.forEach { key ->
-                val label = key.label
-
-                if (label.isNotEmpty() && label !in skipLabels) {
-                    KeyboardPrefs.clearKeyIndividualColors(
-                        this,
-                        if (label.length == 1 && label[0].isLetter()) {
-                            label.lowercase()
-                        } else {
-                            label
-                        }
-                    )
-                }
-            }
-        }
+        // 6. Every key's own colors (all pages and layouts: the colors are not per layout)
+        KeyboardPrefs.clearAllKeyIndividualColors(this)
     }
 
     /* =========================
@@ -879,43 +758,6 @@ class MainActivity : AppCompatActivity() {
         ))
     }
 
-    private fun resetSideButtonsForRowCount(rowCount: Int) {
-        if (ClassicLayouts.isClassic(rowCount)) {
-            EdgeSlotsStorage.reset(this)
-            return
-        }
-        val slots = when (rowCount) {
-            4 -> listOf(
-                EdgeSlot(0, EdgePos.Side.RIGHT, EdgeActionType.BACKSPACE),
-                EdgeSlot(1, EdgePos.Side.LEFT, EdgeActionType.SHIFT),
-                EdgeSlot(2, EdgePos.Side.RIGHT, EdgeActionType.NONE),
-                EdgeSlot(3, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(4, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(5, EdgePos.Side.RIGHT, EdgeActionType.NONE)
-            )
-
-            3 -> listOf(
-                EdgeSlot(0, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(1, EdgePos.Side.RIGHT, EdgeActionType.NONE),
-                EdgeSlot(2, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(3, EdgePos.Side.RIGHT, EdgeActionType.NONE),
-                EdgeSlot(4, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(5, EdgePos.Side.RIGHT, EdgeActionType.NONE)
-            )
-
-            else -> listOf(
-                EdgeSlot(0, EdgePos.Side.LEFT, EdgeActionType.SHIFT),
-                EdgeSlot(1, EdgePos.Side.RIGHT, EdgeActionType.BACKSPACE),
-                EdgeSlot(2, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(3, EdgePos.Side.RIGHT, EdgeActionType.NONE),
-                EdgeSlot(4, EdgePos.Side.LEFT, EdgeActionType.NONE),
-                EdgeSlot(5, EdgePos.Side.RIGHT, EdgeActionType.NONE)
-            )
-        }
-
-        EdgeSlotsStorage.save(this, slots)
-    }
-
     private fun saveDefaultsForRowCount(rowCount: Int) {
         // Global binds are always current (every editor saves them); extracting them from the
         // stored layout here would bring back an old snapshot, e.g. a previous language's letters
@@ -923,14 +765,15 @@ class MainActivity : AppCompatActivity() {
         // Set the new row count
         KeyboardPrefs.setRowCount(this, rowCount)
 
-        // Load the default layouts for the new row count with the global binds applied
-        val alphabetWithBinds = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(this, rowCount)
-        val numericWithBinds = KeyboardPrefs.loadNumericLayoutWithGlobalBinds(this, rowCount)
+        // The new row count's layouts (stored, or the defaults) with the global binds applied
+        val alphabetWithBinds = LayoutStorage.loadAlphabetWithBinds(this, rowCount)
+        val numericWithBinds = LayoutStorage.loadNumericWithBinds(this, rowCount)
 
-        KeyboardPrefs.saveAlphabetLayoutForRowCount(this, rowCount, alphabetWithBinds)
-        KeyboardPrefs.saveNumericLayoutForRowCount(this, rowCount, numericWithBinds)
+        LayoutStorage.saveAlphabet(this, rowCount, alphabetWithBinds)
+        LayoutStorage.saveNumeric(this, rowCount, numericWithBinds)
 
-        resetSideButtonsForRowCount(rowCount)
+        // Its side buttons stay as the user set them (EdgeSlotsStorage keeps them per row count,
+        // and gives the defaults to a row count that has none yet)
     }
 
     private fun openLongPressEditorDialog(section: Int = LongPressEditorDialog.SECTION_ALPHABET) {
@@ -953,10 +796,14 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         setupGuide.onStart()
+        // Changed on the keyboard (height handle) while the app was away
+        setupKeySizeSliders()
+        KeyboardPrefs.registerListener(this, keyScaleListener)
     }
 
     override fun onStop() {
         super.onStop()
+        KeyboardPrefs.unregisterListener(this, keyScaleListener)
         setupGuide.onStop()
         // Leaving the app while an autosaving popup is open → confirm the autosave
         showSavedToastIfDirty()
@@ -1033,6 +880,7 @@ class MainActivity : AppCompatActivity() {
                     entry(R.string.main_number_row, R.string.help_number_row, switch(R.id.switchNumberRow))
                 } else null,
                 slider(R.id.tvKeySize, R.id.seekKeySize, R.string.help_key_height),
+                slider(R.id.tvKeySizeLandscape, R.id.seekKeySizeLandscape, R.string.help_key_height),
                 slider(R.id.tvRowSpacing, R.id.seekRowSpacing, R.string.help_row_spacing),
                 entry(R.string.main_side_offsets, R.string.help_side_offsets) { showSideOffsetsDialog() }
             )),
@@ -1108,7 +956,8 @@ class MainActivity : AppCompatActivity() {
                 entry(R.string.help_q_special, R.string.help_special),
                 entry(R.string.help_q_punctuation, R.string.help_punctuation),
                 entry(R.string.help_q_symbols, R.string.help_symbols),
-                entry(R.string.help_q_emoji, R.string.help_emoji)
+                entry(R.string.help_q_emoji, R.string.help_emoji),
+                entry(R.string.help_q_height, R.string.help_height)
             ))
         ), footer = HelpDialog.Footer(getString(R.string.help_tutorial)) { setupGuide.start() })
         track(POPUP_HELP, help)
@@ -1327,7 +1176,7 @@ class MainActivity : AppCompatActivity() {
             setupThemeSpinner()
         }
         // The layout may carry its own key height / row spacing
-        setupKeySizeSlider()
+        setupKeySizeSliders()
         setupRowSpacingSlider()
         preview.shape = KeyboardPrefs.getShape(this)
         spinnerKeyShape.setSelection(shapeOptions.indexOfFirst { it.first == KeyboardPrefs.getShape(this) }.coerceAtLeast(0))

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<input-method xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- settingsActivity: Android's keyboard settings and the keyboard picker open the main app -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.example.antarakeyboard.MainActivity">
 
     <subtype
         android:label="@string/app_name"

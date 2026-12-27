@@ -7,6 +7,7 @@
     <string name="main_key_shape">Tvar kláves</string>
     <string name="main_keyboard_rows">Řady klávesnice</string>
     <string name="main_key_height">Výška kláves: %1$d %%</string>
+    <string name="main_key_height_landscape">Výška kláves (na šířku): %1$d %%</string>
     <string name="main_row_spacing">Mezera mezi řadami: %1$s</string>
     <string name="main_bind_long_press">Dlouhé stisknutí</string>
     <string name="main_colors">Barvy</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Nastaví Antaru jako klávesnici, kterou píšete. Klávesnici můžete přepnout i ikonou klávesnice na navigační liště.</string>
     <string name="help_key_shape">Klávesy ve tvaru šestiúhelníku, trojúhelníku, kruhu nebo krychle. Náhled níže ukazuje zvolený tvar. Klasická-1 a Klasická-2 jsou klávesnice jako v telefonu; jejich řadu čísel lze zapnout nebo vypnout.</string>
     <string name="help_rows">3, 4 nebo 5 řad kláves. Rozložení, boční tlačítka a znaky dlouhého stisku se řídí počtem řad.</string>
-    <string name="help_key_height">Zvýší nebo sníží klávesy. Mění se jen výška, nikdy šířka ani mezery mezi klávesami.</string>
+    <string name="help_key_height">Zvýší nebo sníží klávesy. Mění se jen výška, nikdy šířka ani mezery mezi klávesami. Na výšku a na šířku má každá orientace vlastní výšku; mění ji i malé táhlo nahoře na klávesnici.</string>
     <string name="help_row_spacing">Přidá nebo ubere místo mezi řadami kláves. Nic jiného se nemění.</string>
     <string name="help_side_offsets">Posune boční tlačítka trochu doleva nebo doprava, např. od zaobleného okraje displeje, zvlášť pro výšku a šířku.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Vyberte předvolbu (QWERTZ, QWERTY, AZERTY, Dvorak…) nebo si písmena rozmístěte sami: klepněte na dvě klávesy nebo přetáhněte jednu na druhou a prohodíte je. Níže je číselné rozložení a stránky symbolů, které otevírá jeho klávesa 1/2 – tam se stránky přidávají a mažou; 0–9, ABC, klávesu stránky a Enter lze jen přesouvat. U Klasické-1 a Klasické-2 má mezerník čtyři části (␣), které vedle sebe tvoří jednu klávesu.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Kde se zobrazují kategorie emoji a pořadí a strana tlačítek pro zavření, mazání a mezeru.</string>
     <string name="help_saved_layouts">Vaše uložená rozložení a zálohy vytvořené obnovením a importem. Náhled, obnovení rozložení a/nebo barev, přejmenování nebo smazání.</string>
     <string name="help_lp_alphabet">Podržením písmena se zobrazí další znaky. Klepnutím na klávesu jí sem přidáte zvláštní písmena, symboly nebo emoji.</string>
-    <string name="help_lp_numeric">Totéž pro klávesy číselného rozložení a stránek symbolů.</string>
+    <string name="help_lp_numeric">Totéž pro klávesy číselného rozložení a stránek symbolů. Klávesa, která je i na jiné stránce nebo mezi písmeny (např. ? nebo .), má všude stejné znaky.</string>
     <string name="help_lp_my_binds">Všechny klávesy se znaky dlouhého stisku v jednom seznamu. Klepnutím klávesu upravíte.</string>
     <string name="help_lp_custom">Přiřadí dlouhému stisku klávesy libovolný text, např. vaši e-mailovou adresu nebo celou zprávu. Napíše se přesně tak, jak je zadán.</string>
     <string name="help_colors_space">Barva mezerníků: barva motivu, oba stejně, nebo každý svou.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Přejeďte nahoru po . pro čárku a po ? pro vykřičník.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Klepněte na 😊 nebo přejeďte nahoru po 123 (při 4 a 5 řadách).</string>
+    <string name="help_q_height">Výška klávesnice</string>
+    <string name="help_height">Potáhněte malé táhlo se dvěma tečkami nahoře na klávesnici nahoru nebo dolů a klávesy budou vyšší nebo nižší. Mění výšku pro aktuální orientaci (na výšku nebo na šířku) a hned ji uloží, stejně jako posuvníky výšky kláves.</string>
     <string name="about_version">Verze %1$s</string>
     <string name="about_privacy">Klávesnice Antara nemá přístup k internetu a nic neshromažďuje. Vše, co napíšete, i všechna nastavení zůstávají ve vašem zařízení, pokud je sami neexportujete.</string>
     <string name="about_licenses">Licence open source</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Jazyk</string>
     <string name="language_system_default">Jazyk systému</string>
     <string name="main_theme">Motiv</string>
+    <string name="main_section_keyboard">Klávesnice</string>
+    <string name="main_section_layout">Rozložení</string>
+    <string name="main_section_shape">Tvar a velikost</string>
+    <string name="main_section_customize">Přizpůsobení</string>
+    <string name="main_section_language_theme">Jazyk a motiv</string>
+    <string name="main_section_typing">Psaní</string>
     <string name="shape_hexagon">Šestiúhelník</string>
     <string name="shape_triangle">Trojúhelník</string>
     <string name="shape_circle">Kruh</string>

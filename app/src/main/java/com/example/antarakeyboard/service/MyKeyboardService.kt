@@ -3,6 +3,7 @@ package com.example.antarakeyboard.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -18,6 +19,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -25,21 +27,26 @@ import androidx.core.view.isEmpty
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.AppLanguageSettings
 import com.example.antarakeyboard.data.ClassicLayouts
+import com.example.antarakeyboard.data.EdgeSlotsStorage
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.data.PrefsManager
 import com.example.antarakeyboard.data.ScriptMapper
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.model.EdgeActionType
+import com.example.antarakeyboard.model.EdgeSlot
 import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.ensureSpaceMarkers
+import com.example.antarakeyboard.model.hasSpaceMarker
+import com.example.antarakeyboard.model.isSpaceLeftMarked
+import com.example.antarakeyboard.model.isSpaceRightMarked
 import com.example.antarakeyboard.model.shiftedBinding
 import com.example.antarakeyboard.service.input.KeyInputController
 import com.example.antarakeyboard.ui.KeyView
-import com.example.antarakeyboard.data.EdgeSlotsStorage
-import com.example.antarakeyboard.model.EdgeActionType
-import com.example.antarakeyboard.model.EdgeSlot
 import com.example.antarakeyboard.ui.defaultKeyboardLayout
 import java.util.Locale
 import kotlin.math.abs
@@ -86,7 +93,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
-
     private lateinit var rootView: View
     private lateinit var keyboardContainer: LinearLayout
     private lateinit var overlayLayer: FrameLayout
@@ -99,6 +105,11 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private lateinit var edgeOverlayManager: EdgeOverlayManager
     private lateinit var hapticManager: HapticManager
     private lateinit var keyPreviewManager: KeyPreviewManager
+    private lateinit var heightHandle: KeyboardHeightHandle
+    /** Key height of the redraw in progress, then of the last finished one and the height it gave. */
+    private var drawingKeyScale = KeyScale.DEFAULT
+    private var drawnKeyScale = KeyScale.DEFAULT
+    private var drawnHeightPx = 0
 
     /**
      * The numeric layout and every further symbols page, digits on top. On a classic shape a page
@@ -107,16 +118,16 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
      */
     private fun shownSymbolPages(): List<ShownPage> {
         val id = KeyboardPrefs.getLayoutId(this)
-        val pages = listOf(KeyboardPrefs.loadNumericLayoutWithGlobalBinds(this, id)) +
-            KeyboardPrefs.loadSymbolPagesWithGlobalBinds(this, id)
+        val pages = listOf(LayoutStorage.loadNumericWithBinds(this, id)) +
+            LayoutStorage.loadSymbolPagesWithBinds(this, id)
         val alphabetRows = if (ClassicLayouts.isClassic(id)) KeyboardPrefs.getVisibleRowCount(this) else Int.MAX_VALUE
         return pages.flatMapIndexed { i, stored ->
-            val default = if (i == 0) KeyboardPrefs.defaultNumericLayoutForRowCount(id)
-            else KeyboardPrefs.defaultSymbolsLayoutForRowCount(id)
+            val default = if (i == 0) LayoutStorage.defaultNumeric(id)
+            else LayoutStorage.defaultSymbols(id)
             val labels = stored.rows.map { row -> row.keys.map { it.label } }
             NumericPages.visibleRows(labels, alphabetRows, first = i == 0).map { rows ->
                 ShownPage(
-                    ensureStableSpaceMarkers(NumericPages.slice(stored, rows)),
+                    NumericPages.slice(stored, rows).ensureSpaceMarkers(),
                     NumericPages.slice(default, rows).takeIf { default.rows.size == stored.rows.size }
                 )
             }
@@ -127,7 +138,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private fun showSymbolPage(index: Int, reload: Boolean = false) {
         if (reload || symbolPages.isEmpty()) symbolPages = shownSymbolPages()
         symbolPage = index.mod(symbolPages.size)
-        currentKeyboardConfig = applyEdgeKeys(symbolPages[symbolPage].config)
+        currentKeyboardConfig = edgeKeyManager.applyEdgeKeys(symbolPages[symbolPage].config)
         page = Page.SYMBOLS
     }
 
@@ -145,9 +156,10 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private var overlayBasePadL = 0
     private var overlayBasePadR = 0
 
-    lateinit var inputController: KeyInputController
+    private lateinit var inputController: KeyInputController
     private val landscapeBuilder by lazy { LandscapeLayoutBuilder(this, LandscapeHost()) }
     private val classicBuilder by lazy { ClassicLayoutBuilder(this, ClassicHost()) }
+    private val portraitBuilder by lazy { PortraitLayoutBuilder(this, PortraitHost()) }
 
     private var alphabetLayoutLower: KeyboardConfig? = null
     private var alphabetLayoutUpper: KeyboardConfig? = null
@@ -187,7 +199,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     // RGB animation
     private val rgbAnimator by lazy { RgbBackgroundAnimator(this, serviceScope, ::applyRgbFrame) }
     /* ───────── LIFECYCLE ───────── */
-    //Claude sync
 
     // The IME root view has no parent to inflate into; BackgroundSwipeListener calls performClick
     @SuppressLint("InflateParams", "ClickableViewAccessibility")
@@ -216,19 +227,10 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         lastBottomInsetPx = 0
 
-
-
         // Initial background (the RGB animation is started in onStartInputView)
         if (!KeyboardPrefs.isAnyRgbModeEnabled(this)) {
-            val bg = KeyboardPrefs.resolveKeyboardBackground(this, lastIsDark == true)
-
-            rootView.setBackgroundColor(bg)
-            overlayLayer.setBackgroundColor(bg)
-            keyboardContainer.setBackgroundColor(bg)
-
-            window?.window?.setBackgroundDrawable(bg.toDrawable())
+            applyBackground(KeyboardPrefs.resolveKeyboardBackground(this, lastIsDark == true))
         }
-
 
         overlayLayer.clipChildren = false
         overlayLayer.clipToPadding = false
@@ -266,21 +268,34 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 suggestionStrip.heightPx,
                 Gravity.TOP
-            )
+            ).apply { topMargin = handleStripPx() }
         )
         suggestionStrip.update()
 
-        inputController = KeyInputController(this)
+        // Height handle: in the top padding and a thin strip above the suggestions and keys
+        heightHandle = KeyboardHeightHandle(themedCtx, HeightHandleHost())
+        overlayLayer.addView(
+            heightHandle,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                KeyboardHeightHandle.STRIP_DP.dp(this),
+                Gravity.TOP
+            ).apply { topMargin = -overlayLayer.paddingTop }
+        )
+
+        inputController = KeyInputController(InputHost())
 
         // Swipe left/right to delete/restore also works on the background between keys
         overlayLayer.setOnTouchListener(BackgroundSwipeListener())
 
         // Initialize managers
+        // A view recreated in a password field (theme change, rotation without an input restart)
+        // keeps nothing deleted there either
         deleteRestoreManager = DeleteRestoreManager(
             context = this,
             scope = serviceScope,
             inputConnectionProvider = { currentInputConnection }
-        )
+        ).apply { keepsDeletedText = !isPasswordInput }
 
         edgeKeyManager = EdgeKeyManager(this)
 
@@ -288,7 +303,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             context = this,
             overlayLayerProvider = { overlayLayer },
             themedCtxProvider = { themedCtx },
-            isPortraitProvider = { isPortrait() },
             currentShapeProvider = { currentShape },
             keyHeightStretchProvider = { keyHeightFactor() },
             rowSpacingPxProvider = { rowSpacingPx() },
@@ -303,18 +317,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             themedCtxProvider = { themedCtx },
             landscapeKeySizePxProvider = { landscapeBuilder.sideButtonSizePx() },
             availableKeyboardWidthPxProvider = { availableKeyboardWidthPx() },
-            computeRowSizingProvider = { count, availW ->
-                val sizing = computeRowSizing(count, availW)
-                EdgeOverlayManager.RowSizing(
-                    keyW = sizing.keyW,
-                    keyH = sizing.keyH,
-                    gapPx = sizing.gapPx,
-                    outerPadPx = sizing.outerPadPx,
-                    overlapPx = sizing.overlapPx,
-                    triOverlapX = sizing.triOverlapX,
-                    triOverlapY = sizing.triOverlapY
-                )
-            },
+            computeRowSizingProvider = ::computeRowSizing,
             actionCallback = this
         )
 
@@ -324,21 +327,32 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             overlayLayerProvider = { overlayLayer },
             scope = serviceScope,
             callback = object : EmojiPickerCallback {
-                override fun onEmojiSelected(emoji: String) {
-                    currentInputConnection?.commitText(emoji, 1)
-                }
+                override fun onEmojiSelected(emoji: String) = commitExactText(emoji)
 
                 override fun onBackspace() {
                     backspaceOnce()
                 }
 
-                override fun onSpace() {
-                    currentInputConnection?.commitText(" ", 1)
+                override fun onBackspaceDown() = deleteRestoreManager.scheduleBackspaceHold()
+
+                override fun onBackspaceRelease(): Boolean {
+                    deleteRestoreManager.cancelPendingBackspaceHold()
+                    val held = deleteRestoreManager.isBackspaceHoldRunning()
+                    if (held) deleteRestoreManager.stopBackspaceHold()
+                    return held
                 }
+
+                // No double space → period in the emoji panel
+                override fun onSpace() = commitExactText(" ")
 
                 override fun onClose() {
                     closeEmojiPicker()
                 }
+
+                override fun onButtonDown() = hapticManager.onKeyDown()
+
+                // Incognito fields (the app asks for no learning) don't add to the recent emojis
+                override fun remembersRecent() = !InputTypes.isIncognito(currentInputEditorInfo)
             },
             colorsProvider = { emojiPickerColors() }
         )
@@ -392,13 +406,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         targetKeyboardHeightPx = computeTargetKeyboardHeight()
         currentShape = KeyboardPrefs.getShape(this)
 
-        val baseCfg = activeAlphabetBaseLayout()
-        alphabetLayoutLower = baseCfg
-        alphabetLayoutUpper = makeUppercaseConfig(baseCfg)
-
-        val activeAlphabet = if (isShifted) alphabetLayoutUpper else alphabetLayoutLower
-        currentKeyboardConfig = applyEdgeKeys(activeAlphabet ?: baseCfg)
-        page = Page.ALPHABET
+        showAlphabet()
 
         overlayLayer.post { redrawKeyboard() }
         return rootView
@@ -408,10 +416,12 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         super.onStartInputView(info, restarting)
         isExtractViewShown = false
 
-        // Password fields: no key preview, so typed characters never appear on screen
+        // Password fields: no key preview, so typed characters never appear on screen, and
+        // nothing deleted there is kept for a swipe right
         isPasswordInput = InputTypes.isPassword(info)
         doubleSpaceField = InputTypes.allowsDoubleSpacePeriod(info)
         keyPreviewManager.setEnabled(!isPasswordInput)
+        deleteRestoreManager.keepsDeletedText = !isPasswordInput
 
         // First: a language changed elsewhere switches the script, which the dictionary follows
         KeyboardPrefs.ensureDefaultLongPress(this)
@@ -439,31 +449,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             startRgbAnimation()
         } else {
             stopRgbAnimation()
-            val bg = KeyboardPrefs.resolveKeyboardBackground(this, isDarkNow)
-            rootView.setBackgroundColor(bg)
-            overlayLayer.setBackgroundColor(bg)
-            keyboardContainer.setBackgroundColor(bg)
-            window?.window?.setBackgroundDrawable(bg.toDrawable())
+            applyBackground(KeyboardPrefs.resolveKeyboardBackground(this, isDarkNow))
         }
 
         // Do NOT write theme colors into KeyboardPrefs here: the theme is only a fallback
         // while drawing, otherwise reset/start would overwrite the custom colors.
 
         currentShape = KeyboardPrefs.getShape(this)
-
-        val baseCfg = activeAlphabetBaseLayout()
-        currentKeyboardConfig = applyEdgeKeys(baseCfg)
-        page = Page.ALPHABET
-
-        val hasLetters = baseCfg.rows.any { row ->
-            row.keys.any { k -> k.label.length == 1 && k.label[0].isLetter() }
-        }
-
-        if (hasLetters) {
-            alphabetLayoutLower = baseCfg
-            alphabetLayoutUpper = makeUppercaseConfig(baseCfg)
-            currentKeyboardConfig = applyEdgeKeys(alphabetLayoutLower ?: baseCfg)
-        }
+        showAlphabet()
 
         // Number / phone / date fields open on the numeric layout
         if (InputTypes.prefersNumeric(info)) showSymbolPage(0, reload = true)
@@ -504,7 +497,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override val themedContext: Context get() = themedCtx
         override val inputConnection: InputConnection? get() = currentInputConnection
         override fun textColor() = emojiPickerColors().text
-        override fun performHapticFeedback(view: View) = hapticManager.performHapticFeedback(view)
+        override fun keyFeedback() = hapticManager.onKeyDown()
         override fun onSuggestionApplied() = deleteRestoreManager.clearRestoreBuffer()
     }
 
@@ -585,18 +578,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private fun mapForSelectedScript(text: String): String =
         ScriptMapper.map(KeyboardPrefs.getSelectedLongPressPreset(this), text)
 
-    private fun isDualSpaceKey(key: KeyConfig): Boolean {
-        return key.label == " " && hasSpaceMarker(key)
-    }
-
     private fun handleDualSpaceDown(key: KeyConfig) {
-        if (!isDualSpaceKey(key)) return
+        if (!key.hasSpaceMarker()) return
 
-        if (isLeftSpace(key)) {
+        if (key.isSpaceLeftMarked()) {
             leftSpaceHeld = true
         }
 
-        if (isRightSpace(key)) {
+        if (key.isSpaceRightMarked()) {
             rightSpaceHeld = true
         }
 
@@ -620,16 +609,16 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     }
 
     private fun handleDualSpaceUpOrCancel(key: KeyConfig): Boolean {
-        if (!isDualSpaceKey(key)) return false
+        if (!key.hasSpaceMarker()) return false
 
         val shouldConsumeSpace =
             dualSpacePickerWasShown || languagePicker.isShowing
 
-        if (isLeftSpace(key)) {
+        if (key.isSpaceLeftMarked()) {
             leftSpaceHeld = false
         }
 
-        if (isRightSpace(key)) {
+        if (key.isSpaceRightMarked()) {
             rightSpaceHeld = false
         }
 
@@ -665,68 +654,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         dualSpacePickerWasShown = false
         cancelDualSpaceHoldTimer()
     }
-    private fun ensureStableSpaceMarkers(cfg: KeyboardConfig): KeyboardConfig {
-        // Numbers the space keys in reading order: the first is the left space
-        val spaceIndices = generateSequence(0) { it + 1 }.iterator()
-
-        fun fixKey(key: KeyConfig): KeyConfig {
-            if (key.label != " ") return key
-
-            val thisSpaceIndex = spaceIndices.next()
-
-            if (hasSpaceMarker(key)) return key
-
-            val marker = if (thisSpaceIndex == 0) {
-                KeyMarkers.SPACE_LEFT
-            } else {
-                KeyMarkers.SPACE_RIGHT
-            }
-
-            return key.copy(
-                longPressBindings = key.longPressBindings.toMutableList().apply {
-                    add(marker)
-                }
-            )
-        }
-
-        return cfg.copy(
-            rows = cfg.rows.map { row ->
-                row.copy(
-                    keys = row.keys.map(::fixKey).toMutableList()
-                )
-            }.toMutableList(),
-
-            specialLeft = cfg.specialLeft.map(::fixKey).toMutableList(),
-            specialRight = cfg.specialRight.map(::fixKey).toMutableList()
-        )
-    }
-    private fun isLeftSpace(key: KeyConfig): Boolean {
-        return key.label == " " &&
-                key.longPressBindings.contains(KeyMarkers.SPACE_LEFT)
-    }
-
-    private fun isRightSpace(key: KeyConfig): Boolean {
-        return key.label == " " &&
-                key.longPressBindings.contains(KeyMarkers.SPACE_RIGHT)
-    }
-
-    private fun hasSpaceMarker(key: KeyConfig): Boolean {
-        return isLeftSpace(key) || isRightSpace(key)
-    }
-
-    private fun landscapeShape(): KeyShape {
-        val savedRowCount = KeyboardPrefs.getRowCount(this)
-        return if (
-            isLandscape() &&
-            savedRowCount == 3 &&
-            currentShape == KeyShape.HEX
-        ) {
-            KeyShape.HEX_TALL
-        } else {
-            currentShape.drawShape
-        }
-    }
-
+    /** The shape the keys are drawn with: 3-row hexagons are tall ones (both orientations). */
     private fun effectiveShape(): KeyShape {
         val savedRowCount = KeyboardPrefs.getRowCount(this)
         return if (
@@ -739,14 +667,21 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
     }
 
-
     private fun activeAlphabetBaseLayout(): KeyboardConfig {
-        val layout = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(this, KeyboardPrefs.getLayoutId(this))
+        val layout = LayoutStorage.loadAlphabetWithBinds(this, KeyboardPrefs.getLayoutId(this))
         // A classic shape with its number row switched off: the first row is left out
         ClassicLayouts.visibleAlphabet(layout, numberRow = !KeyboardPrefs.hidesNumberRow(this))
-        return ensureStableSpaceMarkers(
-            layout
-        )
+        return layout.ensureSpaceMarkers()
+    }
+
+    /** Shows the letters as stored (in capitals while Shift is on); the caller redraws. */
+    private fun showAlphabet() {
+        val lower = activeAlphabetBaseLayout()
+        val upper = makeUppercaseConfig(lower)
+        alphabetLayoutLower = lower
+        alphabetLayoutUpper = upper
+        currentKeyboardConfig = edgeKeyManager.applyEdgeKeys(if (isShifted) upper else lower)
+        page = Page.ALPHABET
     }
 
     // The page is known; the keys can't tell (a symbol like µ is a letter too)
@@ -785,19 +720,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
     private fun applyLongPressPresetAndRefresh(presetId: String) {
         KeyboardPrefs.applyLongPressPreset(this, presetId)
-
-        val baseCfg = activeAlphabetBaseLayout()
-        alphabetLayoutLower = baseCfg
-        alphabetLayoutUpper = makeUppercaseConfig(baseCfg)
-
-        currentKeyboardConfig = applyEdgeKeys(
-            if (isShifted) {
-                alphabetLayoutUpper ?: baseCfg
-            } else {
-                alphabetLayoutLower ?: baseCfg
-            }
-        )
-        page = Page.ALPHABET
+        showAlphabet()
 
         resetDualSpaceHoldState()
         languagePicker.hide()
@@ -805,8 +728,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         suggestionStrip.onScriptChanged()
         redrawKeyboard()
     }
-
-
 
     // Back hides the keyboard as usual and forgets an open emoji panel, so the keyboard comes back
     // without it (rotations and input restarts never send Back, so they keep the panel)
@@ -818,6 +739,15 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         inputStartedAt = SystemClock.uptimeMillis()
+    }
+
+    /**
+     * The field is left (another field or app gets the input; a restart of the same field does not
+     * finish it): deleted text belongs to the field it was deleted in, it is never restored elsewhere.
+     */
+    override fun onFinishInput() {
+        super.onFinishInput()
+        if (::deleteRestoreManager.isInitialized) deleteRestoreManager.clearRestoreBuffer()
     }
 
     override fun onWindowShown() {
@@ -888,11 +818,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
     }
 
-
-
-
-
-
     private fun isPortrait() =
         resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
@@ -923,6 +848,10 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             (screenH * ratio).roundToInt().coerceAtLeast(minH)
         }
     }
+
+    /** Room the height handle takes above the suggestions and keys, beyond the top padding. */
+    private fun handleStripPx(): Int =
+        (KeyboardHeightHandle.STRIP_DP.dp(this) - overlayLayer.paddingTop).coerceAtLeast(0)
 
     private fun portraitKeyboardHeight(screenH: Int): Int =
         (screenH * 0.36f).roundToInt().coerceAtLeast(230.dp(this))
@@ -1010,6 +939,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         val desiredHeight =
             contentH +
                     stripH +
+                    handleStripPx() +
                     overlayLayer.paddingTop +
                     overlayLayer.paddingBottom
 
@@ -1045,31 +975,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
     }
 
-    /* ───────── DELETE / RESTORE LOGIC (delegated to DeleteRestoreManager) ───────── */
-
-    fun startSwipeDelete(absDx: Float) {
-        deleteRestoreManager.startSwipeDelete(absDx)
-    }
-
-    fun updateSwipeDelete(absDx: Float) {
-        deleteRestoreManager.updateSwipeDelete(absDx)
-    }
-
-    fun stopSwipeDelete() {
-        deleteRestoreManager.stopSwipeDelete()
-    }
-
-    fun startSwipeRestore(absDx: Float) {
-        deleteRestoreManager.startSwipeRestore(absDx)
-    }
-
-    fun updateSwipeRestore(absDx: Float) {
-        deleteRestoreManager.updateSwipeRestore(absDx)
-    }
-
-    fun stopSwipeRestore() {
-        deleteRestoreManager.stopSwipeRestore()
-    }
+    /* ───────── DELETE / RESTORE (DeleteRestoreManager) ───────── */
 
     /**
      * Delete/restore swipe on the keyboard background (gaps between keys, around the rows),
@@ -1093,20 +999,20 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
                     val dx = e.rawX - downX
                     val absDx = abs(dx)
                     val absDy = abs(e.rawY - downY)
-                    if (absDx > 20.dp(this@MyKeyboardService) && absDx > absDy * 1.05f) {
+                    if (KeyInputController.isSidewaysSwipe(absDx, absDy, resources)) {
                         if (dx < 0f) {
                             if (mode != SwipeMode.DELETE) {
                                 mode = SwipeMode.DELETE
-                                startSwipeDelete(absDx)
+                                deleteRestoreManager.startSwipeDelete(absDx)
                             } else {
-                                updateSwipeDelete(absDx)
+                                deleteRestoreManager.updateSwipeDelete(absDx)
                             }
                         } else {
                             if (mode != SwipeMode.RESTORE) {
                                 mode = SwipeMode.RESTORE
-                                startSwipeRestore(absDx)
+                                deleteRestoreManager.startSwipeRestore(absDx)
                             } else {
-                                updateSwipeRestore(absDx)
+                                deleteRestoreManager.updateSwipeRestore(absDx)
                             }
                         }
                     }
@@ -1135,31 +1041,25 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         if (::inputController.isInitialized) inputController.reset()
     }
 
-    fun commitExactText(text: String) {
+    /**
+     * Types [text] exactly as it is. Every text the keyboard types ends the swipe-restore buffer
+     * (also [commitText] and the double-space period), so nothing deleted earlier comes back after it.
+     */
+    private fun commitExactText(text: String) {
         deleteRestoreManager.clearRestoreBuffer()
         currentInputConnection?.commitText(text, 1)
     }
+
+    /** The capital of the letter key [label] (a swipe up on it) in the selected script. */
+    private fun commitCapital(label: String) = commitExactText(mapForSelectedScript(label.uppercase(Locale.ROOT)))
 
     override fun isBackspaceHoldRunning(): Boolean {
         return deleteRestoreManager.isBackspaceHoldRunning()
     }
 
-    fun stopBackspaceHold() {
-        deleteRestoreManager.stopBackspaceHold()
-    }
-
     /* ───────── INPUT API for Controller ───────── */
 
-    fun scheduleBackspaceHold() {
-        deleteRestoreManager.scheduleBackspaceHold()
-    }
-
-    fun cancelPendingBackspaceHold() {
-        deleteRestoreManager.cancelPendingBackspaceHold()
-    }
-
-    fun backspaceOnce() {
-        hapticManager.onSpecialKey()
+    private fun backspaceOnce() {
         deleteRestoreManager.backspaceOnce()
     }
 
@@ -1167,14 +1067,12 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
      * Enter follows the editor: runs its action (Search, Send, Go, Done…) unless the field asks
      * for plain Enter (no action / IME_FLAG_NO_ENTER_ACTION), in which case a newline is sent.
      */
-    fun sendEnter() {
-        hapticManager.onSpecialKey()
+    private fun sendEnter() {
         deleteRestoreManager.clearRestoreBuffer()
         sendKeyChar('\n')
     }
 
-    fun toggleShift() {
-        hapticManager.onSpecialKey()
+    private fun toggleShift() {
         isShifted = !isShifted
 
         // Letters with their long-press letters in capitals (the alphabet has a 123 key too, so
@@ -1183,14 +1081,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             val lower = alphabetLayoutLower
             val upper = alphabetLayoutUpper
             if (lower != null && upper != null) {
-                currentKeyboardConfig = applyEdgeKeys(if (isShifted) upper else lower)
+                currentKeyboardConfig = edgeKeyManager.applyEdgeKeys(if (isShifted) upper else lower)
             }
         }
 
         redrawKeyboard()
     }
 
-    fun commitText(text: String) {
+    private fun commitText(text: String) {
         if (text !in KeyMarkers.PAGE_KEYS) {
             deleteRestoreManager.clearRestoreBuffer()
         }
@@ -1204,14 +1102,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             }
 
             "ABC", "abc" -> {
-                val baseCfg = activeAlphabetBaseLayout()
-                alphabetLayoutLower = baseCfg
-                alphabetLayoutUpper = makeUppercaseConfig(baseCfg)
-                currentKeyboardConfig = applyEdgeKeys(
-                    if (isShifted) alphabetLayoutUpper ?: baseCfg
-                    else alphabetLayoutLower ?: baseCfg
-                )
-                page = Page.ALPHABET
+                showAlphabet()
                 redrawKeyboard()
                 return
             }
@@ -1248,19 +1139,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
     }
 
-
-
-    /* ───────── EDGE KEYS ───────── */
-
-    private fun applyEdgeKeys(cfg: KeyboardConfig): KeyboardConfig {
-        return edgeKeyManager.applyEdgeKeys(cfg)
-    }
-
-    /* ───────── LONG PRESS POPUP (delegated to LongPressPopupManager) ───────── */
-
-    private fun showLongPressPopup(anchor: View, chars: List<String>, capitals: Boolean = false) {
-        longPressPopupManager.showLongPressPopup(anchor, chars, capitals)
-    }
+    /* ───────── LONG PRESS POPUP (LongPressPopupManager) ───────── */
 
     /**
      * Popup follows the active theme / Colors settings: keyboard background as surface,
@@ -1298,10 +1177,10 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         return EmojiPickerManager.Colors(
             background = background,
-            panel = androidx.core.graphics.ColorUtils.blendARGB(background, button, 0.35f),
+            panel = ColorUtils.blendARGB(background, button, 0.35f),
             button = button,
             text = text,
-            hint = androidx.core.graphics.ColorUtils.setAlphaComponent(text, 0x99)
+            hint = ColorUtils.setAlphaComponent(text, 0x99)
         )
     }
 
@@ -1313,10 +1192,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             kv?.customBgColor ?: themeColors.keyFill,
             kv?.currentTextColor ?: themeColors.keyText
         )
-    }
-
-    private fun moveLpSelection(dx: Int, dy: Int) {
-        longPressPopupManager.moveLpSelection(dx, dy)
     }
 
     private fun hideLongPressPopup() {
@@ -1344,15 +1219,16 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         return base.copy(overlapPx = KeyScale.honeycombOverlap(base.overlapPx, hexHeight, f))
     }
 
-    /** Key height factor from the main app slider (1 = tuned default). */
-    private fun keyHeightFactor(): Float = KeyScale.clamp(KeyboardPrefs.getKeyScale(this))
+    /** Key height factor of the orientation in use (main app sliders / height handle, 1 = tuned default). */
+    private fun keyHeightFactor(): Float = KeyScale.clamp(KeyboardPrefs.getKeyScale(this, isLandscape()))
 
     /** Height stretch the keys are drawn with (portrait or landscape). */
     private fun keyHeightStretch(): Float =
         if (isLandscape()) landscapeKeyHeightStretch() else portraitKeyHeightStretch()
 
     /**
-     * Portrait: the slider factor times the layout's own default.
+     * Portrait: the slider factor times the layout's own default (in landscape: the landscape
+     * slider's, see [landscapeKeyHeightStretch]).
      * 3-row portrait triangles are taller by default (what used to be 150 % on the slider).
      */
     private fun portraitKeyHeightStretch(): Float {
@@ -1366,17 +1242,17 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     }
 
     /**
-     * Landscape keys are drawn exactly as tall as the portrait keys (key height slider included):
-     * the stretch turns the shape height of the square landscape key into the portrait one.
+     * Landscape keys are drawn exactly as tall as the portrait keys would be at the landscape key
+     * height: the stretch turns the shape height of the square landscape key into that one.
      */
     private fun landscapeKeyHeightStretch(): Float {
         var w = landscapeBuilder.keySizePx().toFloat()
         var h = landscapeBuilder.keyBoxHeightPx().toFloat()
-        if (keysForcedSquare(landscape = true) && landscapeShape() != KeyShape.HEX_TALL) {
+        if (keysForcedSquare(landscape = true) && effectiveShape() != KeyShape.HEX_TALL) {
             w = minOf(w, h)
             h = w
         }
-        val base = KeyView.shapeHeight(landscapeShape(), w, h)
+        val base = KeyView.shapeHeight(effectiveShape(), w, h)
         if (base <= 0f) return keyHeightFactor()
         return portraitKeyShapeHeightPx() / base
     }
@@ -1412,7 +1288,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         return KeyView.shapeHeight(shape, w, h)
     }
 
-    /** Drawn key height of the portrait layout (px), key height slider included. */
+    /** Drawn key height of the portrait layout (px), with the key height of the orientation in use. */
     private fun portraitKeyShapeHeightPx(): Float =
         portraitBaseShapeHeightPx() * portraitKeyHeightStretch()
 
@@ -1446,10 +1322,13 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
 
         isDrawing = true
+        drawingKeyScale = keyHeightFactor()
 
         serviceScope.launch {
             keyboardContainer.removeAllViews()
             applySidePadding()
+            // After the padding: the key sizes depend on the width it leaves
+            keyLook = null
             if (currentShape.isClassic) {
                 // Side buttons are keys inside the rows (ClassicLayoutBuilder)
                 edgeOverlayManager.clearEdgeSlots()
@@ -1465,226 +1344,19 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
                 keyboardContainer.post {
                     syncOverlayHeightToContent()
-
-                    val toRemove = mutableListOf<View>()
-                    for (i in 0 until overlayLayer.childCount) {
-                        val v = overlayLayer.getChildAt(i)
-                        val tag = v.tag?.toString() ?: continue
-                        if (
-                            tag.startsWith("edge_slot_") ||
-                            tag.startsWith("edge_icon_") ||
-                            tag.startsWith("landscape_side_btn_") ||
-                            tag.startsWith("landscape_side_bg_")
-                        ) {
-                            toRemove.add(v)
-                        }
-                    }
-                    toRemove.forEach { overlayLayer.removeView(it) }
-
-                    drawLandscapeSideSlots()
-
+                    edgeOverlayManager.clearEdgeSlots()
+                    edgeOverlayManager.drawLandscapeSideSlots()
                     finishRedraw()
                 }
                 return@launch
             }
 
-
-            var spaceIndex = 0
-
-            fun buildRow(keys: List<KeyConfig>, containerRowIndex: Int) {
-                val rowKeys = keys.filterNot { key ->
-                    key.longPressBindings.contains(KeyMarkers.EDGE_GHOST)
-                }
-
-                if (rowKeys.isEmpty()) return
-
-                val availW = availableKeyboardWidthPx()
-                val sizing = computeRowSizing(rowKeys.size, availW)
-
-                val savedRowCount = KeyboardPrefs.getRowCount(this@MyKeyboardService)
-                val layoutShape = currentShape
-
-                val vPad = when (layoutShape) {
-                    KeyShape.TRIANGLE -> 0
-
-                    KeyShape.HEX,
-                    KeyShape.HEX_TALL,
-                    KeyShape.HEX_HALF_LEFT,
-                    KeyShape.HEX_HALF_RIGHT -> {
-                        when {
-                            isLandscape() -> 0
-                            savedRowCount == 3 -> 3.dp(this@MyKeyboardService)
-                            else -> 1.dp(this@MyKeyboardService)
-                        }
-                    }
-
-                    else -> if (isLandscape()) 1.dp(this@MyKeyboardService) else 2.dp(this@MyKeyboardService)
-                }
-
-                val shouldHoneycomb =
-                    !isLandscape() &&
-                            (layoutShape == KeyShape.HEX ||
-                                    layoutShape == KeyShape.HEX_TALL ||
-                                    layoutShape == KeyShape.HEX_HALF_LEFT ||
-                                    layoutShape == KeyShape.HEX_HALF_RIGHT) &&
-                            (savedRowCount == 3 || savedRowCount == 4)
-
-                val honeycombShift = when {
-                    !shouldHoneycomb -> 0
-                    savedRowCount == 3 -> (sizing.keyW * 0.42f).toInt()
-                    else -> (sizing.keyW * 0.50f).toInt()
-                }
-
-                val isShiftedRow = shouldHoneycomb && (containerRowIndex % 2 == 1)
-
-                val leftPad = when (savedRowCount) {
-                    4 -> if (isShiftedRow) {
-                        (sizing.outerPadPx + honeycombShift - 6.dp(this@MyKeyboardService)).coerceAtLeast(0)
-                    } else {
-                        (sizing.outerPadPx - 6.dp(this@MyKeyboardService)).coerceAtLeast(0)
-                    }
-
-                    3 -> if (isShiftedRow) {
-                        (sizing.outerPadPx + honeycombShift - 6.dp(this@MyKeyboardService)).coerceAtLeast(0)
-                    } else {
-                        (sizing.outerPadPx - 12.dp(this@MyKeyboardService)).coerceAtLeast(0)
-                    }
-
-                    else -> sizing.outerPadPx
-                }
-
-                val unshiftedHoneycombRow = shouldHoneycomb && !isShiftedRow
-                val rightPad = when (savedRowCount) {
-                    4 -> if (unshiftedHoneycombRow) {
-                        sizing.outerPadPx + honeycombShift + 2.dp(this@MyKeyboardService)
-                    } else {
-                        sizing.outerPadPx + 2.dp(this@MyKeyboardService)
-                    }
-
-                    3 -> if (unshiftedHoneycombRow) {
-                        (sizing.outerPadPx + honeycombShift - 10.dp(this@MyKeyboardService)).coerceAtLeast(0)
-                    } else {
-                        (sizing.outerPadPx - 12.dp(this@MyKeyboardService)).coerceAtLeast(0)
-                    }
-
-                    else -> sizing.outerPadPx
-                }
-
-                val isTriangle = layoutShape == KeyShape.TRIANGLE
-                val isCubeOrCircle = layoutShape == KeyShape.CUBE || layoutShape == KeyShape.CIRCLE
-                // Cube / circle: odd rows left, even rows right (3 and 4 rows)
-                val cubeCircleShift = if (containerRowIndex % 2 == 0) -(5.dp(this@MyKeyboardService)) else 10.dp(this@MyKeyboardService)
-
-                val shapeRowTranslationX = if (isLandscape()) 0 else when (savedRowCount) {
-                    5 -> if (isTriangle) {
-                        when (containerRowIndex) {
-                            0, 2, 4 -> -(14.dp(this@MyKeyboardService)) // rows 1, 3 and 5 to the left
-                            1, 3 -> 7.dp(this@MyKeyboardService)     // rows 2 and 4 to the right
-                            else -> 0
-                        }
-                    } else 0
-
-                    4 -> when {
-                        // rows 1 and 3 to the left, 2 and 4 to the right
-                        isTriangle -> if (containerRowIndex % 2 == 0) -(9.dp(this@MyKeyboardService)) else 20.dp(this@MyKeyboardService)
-                        isCubeOrCircle -> cubeCircleShift
-                        else -> 0
-                    }
-
-                    3 -> when {
-                        isTriangle -> when (containerRowIndex) {
-                            0, 2 -> -(4.dp(this@MyKeyboardService))   // rows 1 and 3 to the left
-                            1 -> 18.dp(this@MyKeyboardService)       // row 2 to the right
-                            else -> 0
-                        }
-                        isCubeOrCircle -> cubeCircleShift
-                        else -> 0
-                    }
-
-                    else -> 0
-                }
-
-                val row = LinearLayout(this@MyKeyboardService).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.START
-                    setPadding(leftPad, vPad, rightPad, vPad)
-                    clipToPadding = false
-                    clipChildren = false
-
-                    translationX = shapeRowTranslationX.toFloat()
-                }
-
-                rowKeys.forEachIndexed { i, key ->
-                    val kv = createKey(key)
-
-                    if (kv.shape == KeyShape.TRIANGLE) {
-                        kv.triangleFlipped = ((containerRowIndex + i) % 2 == 1)
-                    }
-                    spaceIndex = applySpecialKeyColors(kv, key, spaceIndex)
-
-                    val lp = LinearLayout.LayoutParams(
-                        sizing.keyW,
-                        sizing.keyH
-                    ).apply {
-                        if (i > 0) {
-                            leftMargin = sizing.gapPx - sizing.triOverlapX
-                        }
-                    }
-
-                    row.addView(kv, lp)
-                }
-
-                val lpRow = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-
-                if (containerRowIndex > 0) {
-                    lpRow.topMargin = when (layoutShape) {
-                        KeyShape.HEX,
-                        KeyShape.HEX_TALL,
-                        KeyShape.HEX_HALF_LEFT,
-                        KeyShape.HEX_HALF_RIGHT -> -sizing.overlapPx
-
-                        KeyShape.TRIANGLE -> {
-                            if (isLandscape()) {
-                                0
-                            } else {
-                                when (savedRowCount) {
-                                    3 -> -(6.dp(this@MyKeyboardService))    // 3-row: rows a little closer
-                                    4 -> -(12.dp(this@MyKeyboardService))   // 4-row: rows closer together
-                                    5 -> -(12.dp(this@MyKeyboardService))   // 5-row: a little closer still
-                                    else -> 1.dp(this@MyKeyboardService)
-                                }
-                            }
-                        }
-
-                        else -> 0
-                    } + rowSpacingPx()  // row spacing slider (0 = tuned default)
-                }
-
-                keyboardContainer.addView(row, lpRow)
-            }
-
-            if (currentKeyboardConfig.specialLeft.isNotEmpty()) {
-                buildRow(currentKeyboardConfig.specialLeft, 0)
-            }
-
-            currentKeyboardConfig.rows.forEachIndexed { idx, rowConfig ->
-                val rowIndex = idx + if (currentKeyboardConfig.specialLeft.isNotEmpty()) 1 else 0
-                buildRow(rowConfig.keys, rowIndex)
-            }
-
-            if (currentKeyboardConfig.specialRight.isNotEmpty()) {
-                val rowIndex = currentKeyboardConfig.rows.size +
-                        if (currentKeyboardConfig.specialLeft.isNotEmpty()) 1 else 0
-                buildRow(currentKeyboardConfig.specialRight, rowIndex)
-            }
+            portraitBuilder.build()
 
             keyboardContainer.post {
                 syncOverlayHeightToContent()
                 overlayLayer.post {
-                    drawEdgeSlots()
+                    edgeOverlayManager.drawEdgeSlots()
                     finishRedraw()
                 }
             }
@@ -1693,20 +1365,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
     private fun finishRedraw() {
         isDrawing = false
+        drawnKeyScale = drawingKeyScale
+        drawnHeightPx = overlayLayer.layoutParams?.height ?: 0
+        // Colors may have changed (Colors popup) without a new input view
+        heightHandle.invalidate()
         if (pendingRedraw) {
             pendingRedraw = false
             redrawKeyboard()
         }
-    }
-
-    /* ───────── EDGE OVERLAY (delegated to EdgeOverlayManager) ───────── */
-
-    private fun drawLandscapeSideSlots() {
-        edgeOverlayManager.drawLandscapeSideSlots()
-    }
-
-    private fun drawEdgeSlots() {
-        edgeOverlayManager.drawEdgeSlots()
     }
 
     /* ───────── EdgeActionCallback Implementation ───────── */
@@ -1728,30 +1394,23 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         commitSpace()
     }
 
-    override fun onCommitChar(char: String) {
-        currentInputConnection?.commitText(char, 1)
-    }
+    override fun onCommitChar(char: String) = commitExactText(char)
 
     override fun onShowEmojiPicker() {
         showEmojiPicker()
     }
 
-    override fun onScheduleBackspaceHold() {
-        scheduleBackspaceHold()
-    }
+    override fun onSideButtonDown() = hapticManager.onKeyDown()
 
-    override fun onCancelPendingBackspaceHold() {
-        cancelPendingBackspaceHold()
-    }
+    override fun onScheduleBackspaceHold() = deleteRestoreManager.scheduleBackspaceHold()
+
+    override fun onCancelPendingBackspaceHold() = deleteRestoreManager.cancelPendingBackspaceHold()
 
     override fun isShifted(): Boolean {
         return isShifted
     }
 
-    override fun onStopBackspaceHold() {
-        stopBackspaceHold()
-    }
-
+    override fun onStopBackspaceHold() = deleteRestoreManager.stopBackspaceHold()
 
     /* ───────── KEY VIEW ───────── */
     private val keyTouchHost by lazy { KeyTouchHost() }
@@ -1768,8 +1427,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override fun hideLongPressPopup() = this@MyKeyboardService.hideLongPressPopup()
         override fun hideEmojiPopup() = this@MyKeyboardService.hideEmojiPopup()
         override fun showLongPressPopup(anchor: View, chars: List<String>, capitals: Boolean) =
-            this@MyKeyboardService.showLongPressPopup(anchor, chars, capitals)
-        override fun moveLpSelection(dx: Int, dy: Int) = this@MyKeyboardService.moveLpSelection(dx, dy)
+            longPressPopupManager.showLongPressPopup(anchor, chars, capitals)
+        override fun moveLpSelection(dx: Int, dy: Int) = longPressPopupManager.moveLpSelection(dx, dy)
         override fun showEmojiPicker() = this@MyKeyboardService.showEmojiPicker()
         override fun handleDualSpaceDown(key: KeyConfig) = this@MyKeyboardService.handleDualSpaceDown(key)
         override fun handleDualSpaceUpOrCancel(key: KeyConfig) =
@@ -1777,9 +1436,51 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override fun stopSwipeGestures() = this@MyKeyboardService.stopSwipeGestures()
         override fun toggleShift() = this@MyKeyboardService.toggleShift()
         override fun switchSymbolPage(step: Int) = this@MyKeyboardService.switchSymbolPage(step)
-        override fun commitText(text: String) {
-            currentInputConnection?.commitText(text, 1)
+        override fun cancelLanguageHold() = cancelDualSpaceHoldTimer()
+        override fun commitText(text: String) = commitExactText(text)
+    }
+
+    /** The key input controller's view of this service. */
+    private inner class InputHost : KeyInputController.Host {
+        override val resources: Resources get() = this@MyKeyboardService.resources
+        override fun scheduleBackspaceHold() = deleteRestoreManager.scheduleBackspaceHold()
+        override fun cancelPendingBackspaceHold() = deleteRestoreManager.cancelPendingBackspaceHold()
+        override fun stopBackspaceHold() = deleteRestoreManager.stopBackspaceHold()
+        override fun isBackspaceHoldRunning() = deleteRestoreManager.isBackspaceHoldRunning()
+        override fun backspaceOnce() = this@MyKeyboardService.backspaceOnce()
+        override fun startSwipeDelete(absDx: Float) = deleteRestoreManager.startSwipeDelete(absDx)
+        override fun updateSwipeDelete(absDx: Float) = deleteRestoreManager.updateSwipeDelete(absDx)
+        override fun stopSwipeDelete() = deleteRestoreManager.stopSwipeDelete()
+        override fun startSwipeRestore(absDx: Float) = deleteRestoreManager.startSwipeRestore(absDx)
+        override fun updateSwipeRestore(absDx: Float) = deleteRestoreManager.updateSwipeRestore(absDx)
+        override fun stopSwipeRestore() = deleteRestoreManager.stopSwipeRestore()
+        override fun toggleShift() = this@MyKeyboardService.toggleShift()
+        override fun sendEnter() = this@MyKeyboardService.sendEnter()
+        override fun commitText(label: String) = this@MyKeyboardService.commitText(label)
+        override fun commitExactText(text: String) = this@MyKeyboardService.commitExactText(text)
+        override fun commitCapital(label: String) = this@MyKeyboardService.commitCapital(label)
+    }
+
+    /** The height handle's view of this service. */
+    private inner class HeightHandleHost : KeyboardHeightHandle.Host {
+        override fun applyKeyScale(scale: Float) {
+            KeyboardPrefs.setKeyScale(this@MyKeyboardService, isLandscape(), scale)
+            redrawKeyboard()
         }
+        override fun drawnHeight() = drawnKeyScale to drawnHeightPx
+        override fun rowsHeightPx() = keyboardContainer.height
+        override fun label(percent: Int): String = themedCtx.getString(
+            if (isLandscape()) R.string.main_key_height_landscape else R.string.main_key_height, percent
+        )
+        // Like the side button icons: the key text color if it stands out on the background
+        override fun color() =
+            KeyboardPrefs.themeSideIconColor(this@MyKeyboardService, lastIsDark == true, keyColors().second)
+        override fun onDragStart() {
+            stopSwipeGestures()
+            hideLongPressPopup()
+            keyPreviewManager.hide()
+        }
+        override fun onStep() = hapticManager.onTick()
     }
 
     /** The landscape builder's view of this service. */
@@ -1789,7 +1490,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override val currentShape get() = this@MyKeyboardService.currentShape
         override val currentRows get() = currentKeyboardConfig.rows
         override fun effectiveShape() = this@MyKeyboardService.effectiveShape()
-        override fun landscapeShape() = this@MyKeyboardService.landscapeShape()
         override fun keyHeightStretch() = this@MyKeyboardService.keyHeightStretch()
         override fun portraitRowSizing() = this@MyKeyboardService.portraitRowSizing()
         override fun portraitBaseShapeHeightPx() = this@MyKeyboardService.portraitBaseShapeHeightPx()
@@ -1802,9 +1502,23 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             hideLongPressPopup()
             hideEmojiPopup()
         }
-        override fun commitText(text: String) {
-            currentInputConnection?.commitText(text, 1)
-        }
+        override fun keyFeedback() = hapticManager.onKeyDown()
+        override fun quietFill() = KeyboardPrefs.resolveQuietFill(this@MyKeyboardService, lastIsDark == true)
+        override fun commitText(text: String) = commitExactText(text)
+    }
+
+    /** The portrait builder's view of this service. */
+    private inner class PortraitHost : PortraitLayoutBuilder.Host {
+        override val keyboardContainer get() = this@MyKeyboardService.keyboardContainer
+        override val currentShape get() = this@MyKeyboardService.currentShape
+        override val currentConfig get() = currentKeyboardConfig
+        override val rowCount get() = KeyboardPrefs.getRowCount(this@MyKeyboardService)
+        override fun availableWidthPx() = availableKeyboardWidthPx()
+        override fun computeRowSizing(count: Int, availW: Int) = this@MyKeyboardService.computeRowSizing(count, availW)
+        override fun rowSpacingPx() = this@MyKeyboardService.rowSpacingPx()
+        override fun createKey(key: KeyConfig) = this@MyKeyboardService.createKey(key)
+        override fun applySpecialKeyColors(kv: KeyView, key: KeyConfig, spaceIndex: Int) =
+            this@MyKeyboardService.applySpecialKeyColors(kv, key, spaceIndex)
     }
 
     /** The classic layout builder's view of this service. */
@@ -1822,7 +1536,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             if (page == Page.ALPHABET && !KeyboardPrefs.hidesNumberRow(this@MyKeyboardService)) 1 else 0
         override fun slotLayout(): KeyboardConfig? = when (page) {
             Page.ALPHABET -> ClassicLayouts.visibleAlphabet(
-                KeyboardPrefs.defaultAlphabetLayoutForRowCount(KeyboardPrefs.getLayoutId(this@MyKeyboardService)),
+                LayoutStorage.defaultAlphabet(KeyboardPrefs.getLayoutId(this@MyKeyboardService)),
                 numberRow = !KeyboardPrefs.hidesNumberRow(this@MyKeyboardService)
             )
             Page.SYMBOLS -> symbolPages.getOrNull(symbolPage)?.slots
@@ -1835,8 +1549,11 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             val (fill, icon) = edgeOverlayManager.sideButtonColors()
             kv.customBgColor = fill
             kv.setTextColor(icon)
-            kv.customStrokeColor = icon
-            kv.customStrokeWidthPx = 1f
+            // Without a fill a thin outline in the icon color shows the key
+            if ((fill ushr 24) == 0) {
+                kv.customStrokeColor = icon
+                kv.customStrokeWidthPx = 1f
+            }
         }
         override fun createSideButton(slot: EdgeSlot) =
             edgeOverlayManager.createRowSideButton(slot, isLandscape())
@@ -1874,8 +1591,27 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         )
     }
 
+    /** What every key of one drawing shares: worked out once per redraw, not once per key. */
+    private class KeyLook(
+        val shape: KeyShape,
+        val forceSquare: Boolean,
+        val heightStretch: Float,
+        val visibleRows: Int
+    )
+
+    /** The current drawing's [KeyLook]; [redrawKeyboard] forgets it, so each drawing works it out anew. */
+    private var keyLook: KeyLook? = null
+
+    private fun keyLook(): KeyLook = keyLook ?: KeyLook(
+        shape = effectiveShape(),
+        forceSquare = keysForcedSquare(),
+        heightStretch = keyHeightStretch(),
+        visibleRows = KeyboardPrefs.getVisibleRowCount(this)
+    ).also { keyLook = it }
+
     private fun createKey(keyConfig: KeyConfig): KeyView = KeyView(themedCtx).apply {
-        val activeShape = effectiveShape()
+        val look = keyLook()
+        val activeShape = look.shape
         val label = keyConfig.label
         setTextIsSelectable(false)
         highlightColor = Color.TRANSPARENT
@@ -1894,24 +1630,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             isClickable = false
             isFocusable = false
 
-            when {
-                isEdgeGhost -> {
-                    hideCompletely = true
-                    alpha = 0f
-                    Color.TRANSPARENT
-                }
-
-                isUserEmpty -> {
-                    hideCompletely = false
-                    alpha = 0.65f
-                    customBgColor = keyColors().first
-                }
-
-                else -> {
-                    hideCompletely = true
-                    alpha = 0f
-                    Color.TRANSPARENT
-                }
+            // An empty place the user chose shows a faint key; a ghost (Shift / ⌫ on a side button) nothing
+            if (isUserEmpty && !isEdgeGhost) {
+                hideCompletely = false
+                alpha = 0.65f
+                customBgColor = keyColors().first
+            } else {
+                hideCompletely = true
+                alpha = 0f
             }
 
             return@apply
@@ -1943,7 +1669,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         mainLabel = ""
         swipeUpLabel = null
 
-        val rowCount = KeyboardPrefs.getVisibleRowCount(this@MyKeyboardService)
+        val rowCount = look.visibleRows
 
         when (label) {
             "." -> {
@@ -1970,39 +1696,27 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         // Page switches (123, abc, 1/2 …) are tinted like the keys with a swipe up
         tinted = label in KeyMarkers.PAGE_KEYS && !useSplitLabels
+        // A space key as small as a letter shows a quiet ␣ (classic shapes have a wide space key)
+        spaceMark = label == " " && !currentShape.isClassic
 
         isAllCaps = false
         shape = activeShape
 
-        forceSquare = keysForcedSquare()
+        forceSquare = look.forceSquare
         // Key height slider: the key draws its shape taller/shorter and grows by that much
-        heightStretch = keyHeightStretch()
+        heightStretch = look.heightStretch
 
         isSpecial = (label == "↵")
         gravity = Gravity.CENTER
         includeFontPadding = false
         setPadding(0, 0, 0, 0)
-
-        textSize = when (activeShape) {
-            KeyShape.HEX,
-            KeyShape.HEX_TALL,
-            KeyShape.HEX_HALF_LEFT,
-            KeyShape.HEX_HALF_RIGHT -> if (isLandscape()) 14f else 18f
-
-            KeyShape.TRIANGLE -> if (isLandscape()) 13f else 16f
-            KeyShape.CIRCLE -> if (isLandscape()) 14f else 18f
-            KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> if (isLandscape()) 14f else 18f
-        }
-
-        if (label in setOf("⇧", "⌫", "↵", "😊") || label in KeyMarkers.PAGE_KEYS) {
-            textSize = if (isLandscape()) 13f else 16f
-        }
+        // Label sizes and the Shift / ⌫ / Enter icons are KeyView's own (drawDefaultLabel)
 
         // Final key colors (incl. Shift's active look) are set by applySpecialKeyColors()
         setTextColor(keyColors(label).second)
 
         isLongClickable = true
-        setOnTouchListener(KeyTouchListener(this@MyKeyboardService, this, keyConfig, rowCount, keyTouchHost))
+        setOnTouchListener(KeyTouchListener(this@MyKeyboardService, this, keyConfig, keyTouchHost))
     }
 
     private fun hasEmojiKey(): Boolean = currentKeyboardConfig.rows.any { row -> row.keys.any { it.label == "😊" } }
@@ -2021,8 +1735,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             " " -> {
                 val (left, right) = KeyboardPrefs.resolveSpaceColors(this, lastIsDark == true)
                 kv.customBgColor = when {
-                    isLeftSpace(key) -> left
-                    isRightSpace(key) -> right
+                    key.isSpaceLeftMarked() -> left
+                    key.isSpaceRightMarked() -> right
                     spaceIndex == 0 -> left
                     else -> right
                 }
@@ -2068,9 +1782,11 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
     private fun restoreNormalBackground() {
         stopRgbAnimation()
+        applyBackground(KeyboardPrefs.resolveKeyboardBackground(this, lastIsDark == true))
+    }
 
-        val bg = KeyboardPrefs.resolveKeyboardBackground(this, lastIsDark == true)
-
+    /** The keyboard background [bg] on every surface (and the window behind them). */
+    private fun applyBackground(bg: Int) {
         rootView.setBackgroundColor(bg)
         overlayLayer.setBackgroundColor(bg)
         keyboardContainer.setBackgroundColor(bg)

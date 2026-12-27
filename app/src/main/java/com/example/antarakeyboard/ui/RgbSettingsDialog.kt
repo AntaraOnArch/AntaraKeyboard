@@ -5,7 +5,6 @@ import android.app.Dialog
 import android.graphics.Typeface
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -98,8 +97,7 @@ object RgbSettingsDialog {
             changed(settings.copy(brightness = it / 100f))
         }
 
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
         dialog.setContentView(root)
         dialog.setOnDismissListener {
             scope.cancel()

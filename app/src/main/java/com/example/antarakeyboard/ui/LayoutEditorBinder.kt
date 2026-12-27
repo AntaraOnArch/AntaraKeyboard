@@ -18,6 +18,7 @@ import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.deepCopy
 import com.example.antarakeyboard.model.ensureSpaceMarkers
 
 class LayoutEditorBinder(
@@ -49,7 +50,7 @@ class LayoutEditorBinder(
 
     private var keyboardContainer: LinearLayout? = null
 
-    private val cfg: KeyboardConfig = deepCopy(initial).ensureSpaceMarkers()
+    private val cfg: KeyboardConfig = initial.deepCopy().ensureSpaceMarkers()
 
     private data class KeyPos(
         val row: Int,
@@ -148,9 +149,8 @@ class LayoutEditorBinder(
         }
 
         val keyView = KeyView(context).apply {
-            text = editorLabel(key.label, pageKeyText, KeyboardPrefs.getShape(context).isClassic)
+            text = editorLabel(key.label, pageKeyText)
             gravity = Gravity.CENTER
-            textSize = 16f
             includeFontPadding = false
             isAllCaps = false
             shape = userShape
@@ -466,32 +466,8 @@ class LayoutEditorBinder(
     fun replaceLayout(layout: KeyboardConfig) {
         stopAllAnims()
         cfg.rows.clear()
-        cfg.rows.addAll(deepCopy(layout).ensureSpaceMarkers().rows)
+        cfg.rows.addAll(layout.deepCopy().ensureSpaceMarkers().rows)
         afterLayoutChanged()
         startIdleShake()
-    }
-
-    private fun deepCopy(src: KeyboardConfig): KeyboardConfig {
-        return KeyboardConfig(
-            rows = src.rows.map { row ->
-                row.copy(
-                    keys = row.keys.map { key ->
-                        key.copy(
-                            longPressBindings = key.longPressBindings.toMutableList()
-                        )
-                    }.toMutableList()
-                )
-            }.toMutableList(),
-            specialLeft = src.specialLeft.map { key ->
-                key.copy(
-                    longPressBindings = key.longPressBindings.toMutableList()
-                )
-            }.toMutableList(),
-            specialRight = src.specialRight.map { key ->
-                key.copy(
-                    longPressBindings = key.longPressBindings.toMutableList()
-                )
-            }.toMutableList()
-        )
     }
 }

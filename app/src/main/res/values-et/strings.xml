@@ -7,6 +7,7 @@
     <string name="main_key_shape">Klahvide kuju</string>
     <string name="main_keyboard_rows">Klaviatuuri read</string>
     <string name="main_key_height">Klahvide kõrgus: %1$d%%</string>
+    <string name="main_key_height_landscape">Klahvide kõrgus (horisontaalne): %1$d%%</string>
     <string name="main_row_spacing">Ridade vahe: %1$s</string>
     <string name="main_bind_long_press">Pikk vajutus</string>
     <string name="main_colors">Värvid</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Teeb Antarast klaviatuuri, millega kirjutad. Klaviatuuri saab vahetada ka navigeerimisriba klaviatuuriikoonist.</string>
     <string name="help_key_shape">Kuusnurksed, kolmnurksed, ümmargused või kuubikujulised klahvid. Allolev eelvaade näitab valitud kuju. Klassikaline-1 ja Klassikaline-2 on telefoni klaviatuurid; nende numbririda saab sisse või välja lülitada.</string>
     <string name="help_rows">3, 4 või 5 klahvirida. Paigutused, külgnupud ja pika vajutuse märgid järgivad ridade arvu.</string>
-    <string name="help_key_height">Muudab klahvid kõrgemaks või madalamaks. Muutub ainult kõrgus, mitte kunagi laius ega klahvidevahelised vahed.</string>
+    <string name="help_key_height">Muudab klahvid kõrgemaks või madalamaks. Muutub ainult kõrgus, mitte kunagi laius ega klahvidevahelised vahed. Püst- ja rõhtpaigutusel on kummalgi oma kõrgus; seda muudab ka väike käepide klaviatuuri ülaservas.</string>
     <string name="help_row_spacing">Lisab või vähendab vahet klahviridade vahel. Muud ei muutu.</string>
     <string name="help_side_offsets">Nihutab külgnuppe veidi vasakule või paremale, nt eemale ümardatud ekraaniservast, eraldi püst- ja rõhtpaigutuse jaoks.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Vali eelseade (QWERTZ, QWERTY, AZERTY, Dvorak…) või paiguta tähed ise: puuduta kahte klahvi või lohista üks teise peale, et need vahetada. All on numbripaigutus ja sümbolite lehed, mille avab selle klahv 1/2 – seal saab lehti lisada ja kustutada; 0–9, ABC, lehe klahvi ja Enterit saab ainult liigutada. Klassikaline-1 ja Klassikaline-2 puhul koosneb tühik neljast osast (␣), mis kõrvuti moodustavad ühe klahvi.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Kus kuvatakse emojikategooriad ning sulgemise, kustutamise ja tühiku nuppude järjekord ja pool.</string>
     <string name="help_saved_layouts">Sinu salvestatud paigutused ning lähtestamise ja impordi varukoopiad. Vaata eelvaadet, taasta paigutus ja/või värvid, nimeta ümber või kustuta.</string>
     <string name="help_lp_alphabet">Tähe all hoidmine näitab lisamärke. Puuduta siin klahvi, et lisada sellele erimärke, sümboleid või emojisid.</string>
-    <string name="help_lp_numeric">Sama numbripaigutuse ja sümbolite lehtede klahvide jaoks.</string>
+    <string name="help_lp_numeric">Sama numbripaigutuse ja sümbolite lehtede klahvide jaoks. Klahvil, mis on ka teisel lehel või tähtede seas (nt ? või .), on kõikjal samad märgid.</string>
     <string name="help_lp_my_binds">Kõik pika vajutuse märkidega klahvid ühes loendis. Puuduta klahvi, et seda muuta.</string>
     <string name="help_lp_custom">Paneb klahvi pikale vajutusele mis tahes teksti, nt sinu e-posti aadressi või terve sõnumi. See sisestatakse täpselt nii, nagu kirjutatud.</string>
     <string name="help_colors_space">Tühikuklahvide värv: teema värv, mõlemad ühesugused või kummalgi oma.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Pühi üles . peal koma ja ? peal hüüumärgi jaoks.</string>
     <string name="help_q_emoji">Emojid</string>
     <string name="help_emoji">Puuduta 😊 või pühi üles 123 peal (4 ja 5 rea korral).</string>
+    <string name="help_q_height">Klaviatuuri kõrgus</string>
+    <string name="help_height">Lohista klaviatuuri ülaservas olevat kahe täpiga väikest käepidet üles või alla, et klahvid oleksid kõrgemad või madalamad. See muudab praeguse paigutuse (püst- või rõhtpaigutus) kõrgust ja salvestab selle kohe, nagu klahvide kõrguse liugurid.</string>
     <string name="about_version">Versioon %1$s</string>
     <string name="about_privacy">Antara klaviatuuril pole internetiühendust ja see ei kogu midagi. Kõik, mida kirjutad, ja kõik seaded jäävad sinu seadmesse, kui sa neid ise ei ekspordi.</string>
     <string name="about_licenses">Avatud lähtekoodiga litsentsid</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Keel</string>
     <string name="language_system_default">Süsteemi keel</string>
     <string name="main_theme">Teema</string>
+    <string name="main_section_keyboard">Klaviatuur</string>
+    <string name="main_section_layout">Paigutus</string>
+    <string name="main_section_shape">Kuju ja suurus</string>
+    <string name="main_section_customize">Kohandamine</string>
+    <string name="main_section_language_theme">Keel ja teema</string>
+    <string name="main_section_typing">Trükkimine</string>
     <string name="shape_hexagon">Kuusnurk</string>
     <string name="shape_triangle">Kolmnurk</string>
     <string name="shape_circle">Ring</string>

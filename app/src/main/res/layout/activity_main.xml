@@ -47,6 +47,13 @@
                 android:src="@drawable/ic_help" />
         </FrameLayout>
 
+        <!-- The controls in titled groups, each on a card (MainSectionTitle, MainCard) -->
+        <TextView
+            style="@style/MainSectionTitle"
+            android:text="@string/main_section_keyboard" />
+
+        <LinearLayout style="@style/MainCard">
+
         <!-- Enable + Choose -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -76,13 +83,20 @@
                 app:textAllCaps="false" />
         </LinearLayout>
 
+        </LinearLayout>
+
+        <TextView
+            style="@style/MainSectionTitle"
+            android:text="@string/main_section_layout" />
+
+        <LinearLayout style="@style/MainCard">
+
         <!-- SET LAYOUT - full width -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSetLayout"
             style="@style/MainRoundedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:text="@string/main_set_layout"
             app:textAllCaps="false" />
 
@@ -97,11 +111,18 @@
             android:visibility="gone"
             app:textAllCaps="false" />
 
+        </LinearLayout>
+
+        <TextView
+            style="@style/MainSectionTitle"
+            android:text="@string/main_section_shape" />
+
+        <LinearLayout style="@style/MainCard">
+
         <!-- Key shape and row count side by side -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
@@ -173,7 +194,7 @@
             android:textSize="18sp"
             android:visibility="gone" />
 
-        <!-- Key height (keyboard height follows) -->
+        <!-- Key height in portrait (keyboard height follows) -->
         <TextView
             android:id="@+id/tvKeySize"
             android:layout_width="wrap_content"
@@ -183,6 +204,21 @@
 
         <SeekBar
             android:id="@+id/seekKeySize"
+            android:saveEnabled="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <!-- Key height in landscape (its own value) -->
+        <TextView
+            android:id="@+id/tvKeySizeLandscape"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:textSize="18sp" />
+
+        <SeekBar
+            android:id="@+id/seekKeySizeLandscape"
             android:saveEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -203,11 +239,18 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
 
+        </LinearLayout>
+
+        <TextView
+            style="@style/MainSectionTitle"
+            android:text="@string/main_section_customize" />
+
+        <LinearLayout style="@style/MainCard">
+
         <!-- Bind + Reset -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatButton
@@ -295,11 +338,18 @@
                 app:textAllCaps="false" />
         </LinearLayout>
 
+        </LinearLayout>
+
+        <TextView
+            style="@style/MainSectionTitle"
+            android:text="@string/main_section_language_theme" />
+
+        <LinearLayout style="@style/MainCard">
+
         <!-- App language and theme side by side -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
@@ -363,13 +413,20 @@
             android:visibility="gone"
             app:textAllCaps="false" />
 
+        </LinearLayout>
+
+        <TextView
+            style="@style/MainSectionTitle"
+            android:text="@string/main_section_typing" />
+
+        <LinearLayout style="@style/MainCard">
+
         <!-- Vibration, word suggestions and double space → period: on / off switches -->
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchVibration"
             android:saveEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
             android:minHeight="48dp"
             android:text="@string/main_vibration"
             android:textSize="18sp" />
@@ -393,6 +450,8 @@
             android:minHeight="48dp"
             android:text="@string/main_double_space_period"
             android:textSize="18sp" />
+
+        </LinearLayout>
 
         <!-- About & open-source licenses -->
         <androidx.appcompat.widget.AppCompatButton

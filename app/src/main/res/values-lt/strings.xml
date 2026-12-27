@@ -7,6 +7,7 @@
     <string name="main_key_shape">Klavišų forma</string>
     <string name="main_keyboard_rows">Klaviatūros eilutės</string>
     <string name="main_key_height">Klavišų aukštis: %1$d %%</string>
+    <string name="main_key_height_landscape">Klavišų aukštis (gulsčiai): %1$d %%</string>
     <string name="main_row_spacing">Tarpas tarp eilučių: %1$s</string>
     <string name="main_bind_long_press">Ilgas paspaudimas</string>
     <string name="main_colors">Spalvos</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Padaro Antara klaviatūra, kuria rašote. Klaviatūrą taip pat galite pakeisti klaviatūros piktograma naršymo juostoje.</string>
     <string name="help_key_shape">Šešiakampiai, trikampiai, apskriti ar kubo formos klavišai. Peržiūra žemiau rodo pasirinktą formą. Klasikinė-1 ir Klasikinė-2 – telefono klaviatūros; jų skaičių eilę galima įjungti arba išjungti.</string>
     <string name="help_rows">3, 4 arba 5 klavišų eilės. Išdėstymai, šoniniai mygtukai ir ilgo paspaudimo simboliai seka eilių skaičių.</string>
-    <string name="help_key_height">Padaro klavišus aukštesnius ar žemesnius. Keičiasi tik aukštis, niekada plotis ar tarpai tarp klavišų.</string>
+    <string name="help_key_height">Padaro klavišus aukštesnius ar žemesnius. Keičiasi tik aukštis, niekada plotis ar tarpai tarp klavišų. Stačias ir gulsčias vaizdas turi savo aukštį; jį keičia ir maža rankenėlė klaviatūros viršuje.</string>
     <string name="help_row_spacing">Padidina ar sumažina tarpą tarp klavišų eilių. Daugiau niekas nesikeičia.</string>
     <string name="help_side_offsets">Šiek tiek pastumia šoninius mygtukus kairėn ar dešinėn, pvz., nuo užapvalinto ekrano krašto, atskirai stačiam ir gulsčiam vaizdui.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Pasirinkite šabloną (QWERTZ, QWERTY, AZERTY, Dvorak…) arba išdėliokite raides patys: palieskite du klavišus arba nutempkite vieną ant kito, kad juos sukeistumėte. Žemiau yra skaičių išdėstymas ir simbolių puslapiai, kuriuos atveria jo klavišas 1/2 – ten puslapius galima pridėti ir ištrinti; 0–9, ABC, puslapio klavišą ir Enter galima tik perkelti. Klasikinėje-1 ir Klasikinėje-2 tarpas sudarytas iš keturių dalių (␣), kurios greta viena kitos sudaro vieną klavišą.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Kur rodomos jaustukų kategorijos ir uždarymo, trynimo bei tarpo mygtukų tvarka ir pusė.</string>
     <string name="help_saved_layouts">Jūsų išsaugoti išdėstymai ir atsarginės kopijos, sukurtos atkuriant ir importuojant. Peržiūrėkite, atkurkite išdėstymą ir (arba) spalvas, pervadinkite ar ištrinkite.</string>
     <string name="help_lp_alphabet">Palaikius raidę rodomi papildomi simboliai. Čia palieskite klavišą, kad pridėtumėte jam specialių raidžių, simbolių ar jaustukų.</string>
-    <string name="help_lp_numeric">Tas pats skaičių išdėstymo ir simbolių puslapių klavišams.</string>
+    <string name="help_lp_numeric">Tas pats skaičių išdėstymo ir simbolių puslapių klavišams. Klavišas, kuris yra ir kitame puslapyje ar tarp raidžių (pvz., ? ar .), visur turi tuos pačius simbolius.</string>
     <string name="help_lp_my_binds">Visi klavišai su ilgo paspaudimo simboliais viename sąraše. Palieskite klavišą, kad jį pakeistumėte.</string>
     <string name="help_lp_custom">Priskiria ilgam klavišo paspaudimui bet kokį tekstą, pvz., el. pašto adresą ar visą žinutę. Jis įvedamas tiksliai taip, kaip parašytas.</string>
     <string name="help_colors_space">Tarpo klavišų spalva: temos spalva, abu vienodi arba kiekvienas savo.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Perbraukite aukštyn per . kableliui ir per ? šauktukui.</string>
     <string name="help_q_emoji">Jaustukai</string>
     <string name="help_emoji">Palieskite 😊 arba perbraukite aukštyn per 123 (kai yra 4 ir 5 eilės).</string>
+    <string name="help_q_height">Klaviatūros aukštis</string>
+    <string name="help_height">Vilkite mažą rankenėlę su dviem taškais klaviatūros viršuje aukštyn arba žemyn, kad klavišai būtų aukštesni ar žemesni. Ji keičia dabartinio vaizdo (stataus ar gulsčio) aukštį ir iškart jį išsaugo, kaip klavišų aukščio slankikliai.</string>
     <string name="about_version">Versija %1$s</string>
     <string name="about_privacy">Antara klaviatūra neturi interneto prieigos ir nieko nerenka. Viskas, ką rašote, ir visi nustatymai lieka jūsų įrenginyje, nebent juos eksportuojate patys.</string>
     <string name="about_licenses">Atvirojo kodo licencijos</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Kalba</string>
     <string name="language_system_default">Sistemos kalba</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Klaviatūra</string>
+    <string name="main_section_layout">Išdėstymas</string>
+    <string name="main_section_shape">Forma ir dydis</string>
+    <string name="main_section_customize">Tinkinimas</string>
+    <string name="main_section_language_theme">Kalba ir tema</string>
+    <string name="main_section_typing">Rašymas</string>
     <string name="shape_hexagon">Šešiakampis</string>
     <string name="shape_triangle">Trikampis</string>
     <string name="shape_circle">Apskritimas</string>

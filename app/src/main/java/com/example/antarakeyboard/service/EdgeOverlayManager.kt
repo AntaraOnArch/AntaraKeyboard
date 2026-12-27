@@ -3,6 +3,9 @@ package com.example.antarakeyboard.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -11,6 +14,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isEmpty
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.EdgePos
@@ -18,9 +23,14 @@ import com.example.antarakeyboard.data.EdgeSlotsStorage
 import com.example.antarakeyboard.data.KeyboardPrefs
 import com.example.antarakeyboard.data.PrefsManager
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.extensions.dpF
 import com.example.antarakeyboard.model.EdgeActionType
 import com.example.antarakeyboard.model.EdgeSlot
 import com.example.antarakeyboard.model.KeyMarkers
+import com.example.antarakeyboard.model.KeyShape
+import com.example.antarakeyboard.ui.KeyIcons
+import com.example.antarakeyboard.ui.KeyShapeDrawable
+import com.example.antarakeyboard.ui.KeyTints
 
 /**
  * Callback interface for edge button actions.
@@ -32,6 +42,8 @@ interface EdgeActionCallback {
     fun onCommitSpace()
     fun onCommitChar(char: String)
     fun onShowEmojiPicker()
+    /** A side button was touched (vibration, like a key). */
+    fun onSideButtonDown()
     fun onScheduleBackspaceHold()
     fun onCancelPendingBackspaceHold()
     fun isBackspaceHoldRunning(): Boolean
@@ -43,26 +55,16 @@ interface EdgeActionCallback {
  * Manages edge overlay buttons (side buttons) for the keyboard.
  * Extracted from MyKeyboardService for better separation of concerns.
  */
-class EdgeOverlayManager(
+internal class EdgeOverlayManager(
     private val context: Context,
     private val overlayLayerProvider: () -> FrameLayout,
     private val keyboardContainerProvider: () -> LinearLayout,
     private val themedCtxProvider: () -> Context,
     private val landscapeKeySizePxProvider: () -> Int,
     private val availableKeyboardWidthPxProvider: () -> Int,
-    private val computeRowSizingProvider: (count: Int, availW: Int) -> RowSizing,
+    private val computeRowSizingProvider: (count: Int, availW: Int) -> KeySizing.RowSizing,
     private val actionCallback: EdgeActionCallback
 ) {
-
-    data class RowSizing(
-        val keyW: Int,
-        val keyH: Int,
-        val gapPx: Int,
-        val outerPadPx: Int,
-        val overlapPx: Int,
-        val triOverlapX: Int,
-        val triOverlapY: Int
-    )
 
     data class EdgeBinding(
         val visualIndex: Int,
@@ -79,6 +81,26 @@ class EdgeOverlayManager(
         val iconY: Int = 0,
         val iconTextSizeSp: Float? = null
     )
+
+    /** The overlay a layout listener waits on, and the drawing it runs then (the latest asked for). */
+    private var layoutWaitView: View? = null
+    private var drawAfterLayout: (() -> Unit)? = null
+
+    /**
+     * The keys have no size yet (not laid out, or the keyboard is hidden): draws once the overlay is
+     * laid out instead of posting the drawing again and again, which would spin until then.
+     */
+    private fun drawAfterNextLayout(draw: () -> Unit) {
+        val overlayLayer = overlayLayerProvider()
+        drawAfterLayout = draw
+        // A recreated input view has a new overlay; a listener on the old one never fires
+        if (layoutWaitView === overlayLayer) return
+        layoutWaitView = overlayLayer
+        overlayLayer.doOnNextLayout { view ->
+            if (layoutWaitView === view) layoutWaitView = null
+            drawAfterLayout?.also { drawAfterLayout = null }?.invoke()
+        }
+    }
 
     /* ───────── CLEAR ───────── */
 
@@ -114,19 +136,17 @@ class EdgeOverlayManager(
 
             if (keyboardContainer.isEmpty()) return@post
             if (overlayLayer.width <= 0 || overlayLayer.height <= 0) {
-                overlayLayer.post { drawEdgeSlots() }
+                drawAfterNextLayout(::drawEdgeSlots)
                 return@post
             }
 
-            val rowCount = KeyboardPrefs.getRowCount(context)
-            val liftY = when (rowCount) {
+            val liftY = when (KeyboardPrefs.getRowCount(context)) {
                 5 -> 2.dp(context)
                 4 -> 12.dp(context)
                 else -> 6.dp(context)
             }
 
-            val sizing = computeRowSizingProvider(7, availableKeyboardWidthPxProvider())
-            val keyW = sizing.keyW
+            val keyW = computeRowSizingProvider(7, availableKeyboardWidthPxProvider()).keyW
             val totalRows = keyboardContainer.childCount
 
             val slotW = when (totalRows) {
@@ -134,215 +154,75 @@ class EdgeOverlayManager(
                 4 -> (keyW * 0.70f).toInt().coerceIn(28.dp(context), 56.dp(context))
                 else -> (keyW * 0.72f).toInt().coerceIn(30.dp(context), 58.dp(context))
             }
+            // How far past the screen edge a button may reach (share of its width)
+            val outsetRatio = when (totalRows) {
+                5, 4 -> 0.55f
+                3 -> 0.40f
+                else -> 0.14f
+            }
+            // A button with a fill is bigger, around the same center as the bare icon
+            val grow = sideFillGrow()
 
             val ovLoc = IntArray(2)
             overlayLayer.getLocationOnScreen(ovLoc)
+            val keyRows = sideButtonKeyRows(totalRows)
 
-            fun firstKey(row: View): View? {
-                val vg = row as? ViewGroup ?: return null
-                if (vg.isEmpty()) return null
-                return vg.getChildAt(0)
-            }
+            activeEdgeBindings(totalRows).forEach { binding ->
+                val row = keyRows.getOrNull(binding.visualIndex)
+                    ?.let { keyboardContainer.getChildAt(it) as? ViewGroup }
+                    ?.takeIf { !it.isEmpty() } ?: return@forEach
+                val first = row.getChildAt(0)
+                val last = row.getChildAt(row.childCount - 1)
 
-            fun lastKey(row: View): View? {
-                val vg = row as? ViewGroup ?: return null
-                if (vg.isEmpty()) return null
-                return vg.getChildAt(vg.childCount - 1)
-            }
+                if (first.width <= 0 || first.height <= 0 || last.width <= 0 || last.height <= 0) {
+                    drawAfterNextLayout(::drawEdgeSlots)
+                    return@post
+                }
 
-            fun addSideButtonAt(
-                tag: String,
-                slot: EdgeSlot,
-                tuning: SideButtonTuning,
-                side: EdgePos.Side,
-                left: Int,
-                top: Int,
-                width: Int,
-                height: Int
-            ) {
+                val firstLoc = IntArray(2)
+                val lastLoc = IntArray(2)
+                first.getLocationOnScreen(firstLoc)
+                last.getLocationOnScreen(lastLoc)
+
+                val rowLeft = firstLoc[0] - ovLoc[0]
+                val rowRight = lastLoc[0] - ovLoc[0] + last.width
+                val baseTop = safeOverlayTop(
+                    requestedTop = firstLoc[1] - ovLoc[1] - liftY,
+                    childHeight = first.height
+                )
+
+                val isLeft = binding.side == EdgePos.Side.LEFT
+                val tuning = portraitSideButtonTuning(totalRows, binding.visualIndex, binding.side)
+                val width = (slotW * tuning.widthScale).toInt().coerceAtLeast(18.dp(context))
+                val height = (first.height * tuning.heightScale).toInt().coerceAtLeast(18.dp(context))
+                val left = (if (isLeft) rowLeft - width else rowRight) + tuning.x.dp(context)
+                val top = baseTop + tuning.y.dp(context)
+                val sideOutset = (width * outsetRatio).toInt()
+                val boxW = (width * grow).toInt()
+                val boxH = (height * grow).toInt()
+
                 val btn = createSideButtonView(
-                    tagName = tag,
-                    slot = slot,
+                    tagName = "edge_slot_${if (isLeft) "left" else "right"}_${binding.visualIndex}",
+                    slot = binding.slot,
                     tuning = tuning,
                     isLandscapeMode = false
                 )
-
-                val sideOutset = when (totalRows) {
-                    5 -> (width * 0.55f).toInt()
-                    4 -> (width * 0.55f).toInt()
-                    3 -> (width * 0.40f).toInt()
-                    else -> (width * 0.14f).toInt()
-                }
-
-                val finalHeight = (height * tuning.heightScale).toInt()
-                    .coerceAtLeast(18.dp(context))
-
                 overlayLayer.addView(
                     btn,
-                    FrameLayout.LayoutParams(width, finalHeight).apply {
+                    FrameLayout.LayoutParams(boxW, boxH).apply {
                         gravity = Gravity.START
 
                         // The user's offset applies after the clamp, so it always moves the button
                         leftMargin = left.coerceIn(
                             -sideOutset,
                             overlayLayer.width - width + sideOutset
-                        ) + sideOffsetPx(side, landscape = false)
+                        ) + sideOffsetPx(binding.side, landscape = false) - (boxW - width) / 2
 
                         topMargin = safeOverlayTop(
-                            requestedTop = top + (height - finalHeight) / 2,
-                            childHeight = finalHeight
-                        )
+                            requestedTop = top + (first.height - height) / 2,
+                            childHeight = height
+                        ) - (boxH - height) / 2
                     }
-                )
-            }
-
-            if (totalRows == 5) {
-                val visualRows = edgeRowIndices(totalRows)
-                val slots = EdgeSlotsStorage.load(context)
-                    .filter { it.type != EdgeActionType.NONE }
-
-                visualRows.forEachIndexed { visualIndex, rowIndex ->
-                    val row = keyboardContainer.getChildAt(rowIndex) ?: return@forEachIndexed
-                    val first = firstKey(row) ?: return@forEachIndexed
-                    val last = lastKey(row) ?: return@forEachIndexed
-
-                    if (first.width <= 0 || first.height <= 0 || last.width <= 0) {
-                        first.post { drawEdgeSlots() }
-                        return@post
-                    }
-
-                    val firstLoc = IntArray(2)
-                    val lastLoc = IntArray(2)
-
-                    first.getLocationOnScreen(firstLoc)
-                    last.getLocationOnScreen(lastLoc)
-
-                    val rowLeft = firstLoc[0] - ovLoc[0]
-                    val rowRight = lastLoc[0] - ovLoc[0] + last.width
-
-                    val baseTop = safeOverlayTop(
-                        requestedTop = firstLoc[1] - ovLoc[1] - liftY,
-                        childHeight = first.height
-                    )
-
-                    val leftSlot = slots.firstOrNull {
-                        (it.index / 2).coerceIn(0, 2) == visualIndex &&
-                                it.side == EdgePos.Side.LEFT
-                    }
-
-                    val rightSlot = slots.firstOrNull {
-                        (it.index / 2).coerceIn(0, 2) == visualIndex &&
-                                it.side == EdgePos.Side.RIGHT
-                    }
-
-                    leftSlot?.let { slot ->
-                        val tuning = sideButtonTuning(
-                            isLandscapeMode = false,
-                            rowCount = totalRows,
-                            visualIndex = visualIndex,
-                            side = EdgePos.Side.LEFT,
-                            slotType = slot.type
-                        )
-
-                        val width = (slotW * tuning.widthScale).toInt()
-                            .coerceAtLeast(18.dp(context))
-
-                        addSideButtonAt(
-                            tag = "edge_slot_left_$visualIndex",
-                            slot = slot,
-                            tuning = tuning,
-                            side = EdgePos.Side.LEFT,
-                            left = rowLeft - width + tuning.x.dp(context),
-                            top = baseTop + tuning.y.dp(context),
-                            width = width,
-                            height = first.height
-                        )
-                    }
-
-                    rightSlot?.let { slot ->
-                        val tuning = sideButtonTuning(
-                            isLandscapeMode = false,
-                            rowCount = totalRows,
-                            visualIndex = visualIndex,
-                            side = EdgePos.Side.RIGHT,
-                            slotType = slot.type
-                        )
-
-                        val width = (slotW * tuning.widthScale).toInt()
-                            .coerceAtLeast(18.dp(context))
-
-                        addSideButtonAt(
-                            tag = "edge_slot_right_$visualIndex",
-                            slot = slot,
-                            tuning = tuning,
-                            side = EdgePos.Side.RIGHT,
-                            left = rowRight + tuning.x.dp(context),
-                            top = baseTop + tuning.y.dp(context),
-                            width = width,
-                            height = first.height
-                        )
-                    }
-                }
-
-                return@post
-            }
-
-            val bindings = activeEdgeBindings(totalRows)
-
-            bindings.forEach { binding ->
-                val row = keyboardContainer.getChildAt(binding.visualIndex) ?: return@forEach
-                val first = firstKey(row) ?: return@forEach
-                val last = lastKey(row) ?: return@forEach
-
-                if (first.width <= 0 || first.height <= 0 || last.width <= 0 || last.height <= 0) {
-                    first.post { drawEdgeSlots() }
-                    return@post
-                }
-
-                val firstLoc = IntArray(2)
-                val lastLoc = IntArray(2)
-
-                first.getLocationOnScreen(firstLoc)
-                last.getLocationOnScreen(lastLoc)
-
-                val rowLeft = firstLoc[0] - ovLoc[0]
-                val rowRight = lastLoc[0] - ovLoc[0] + last.width
-
-                val baseTop = safeOverlayTop(
-                    requestedTop = firstLoc[1] - ovLoc[1] - liftY,
-                    childHeight = first.height
-                )
-
-                val tuning = sideButtonTuning(
-                    isLandscapeMode = false,
-                    rowCount = totalRows,
-                    visualIndex = binding.visualIndex,
-                    side = binding.side,
-                    slotType = binding.slot.type
-                )
-
-                val width = (slotW * tuning.widthScale).toInt()
-                    .coerceAtLeast(18.dp(context))
-
-                val left = if (binding.side == EdgePos.Side.LEFT) {
-                    rowLeft - width + tuning.x.dp(context)
-                } else {
-                    rowRight + tuning.x.dp(context)
-                }
-
-                addSideButtonAt(
-                    tag = if (binding.side == EdgePos.Side.LEFT) {
-                        "edge_slot_left_${binding.visualIndex}"
-                    } else {
-                        "edge_slot_right_${binding.visualIndex}"
-                    },
-                    slot = binding.slot,
-                    tuning = tuning,
-                    side = binding.side,
-                    left = left,
-                    top = baseTop + tuning.y.dp(context),
-                    width = width,
-                    height = first.height
                 )
             }
         }
@@ -355,6 +235,8 @@ class EdgeOverlayManager(
         val keyboardContainer = keyboardContainerProvider()
 
         overlayLayer.post {
+            // Also when drawn again after a layout: no row gets its side buttons twice
+            clearEdgeSlots()
             if (keyboardContainer.isEmpty()) return@post
 
             val root = keyboardContainer.getChildAt(0) as? ViewGroup ?: return@post
@@ -364,46 +246,21 @@ class EdgeOverlayManager(
             val rightBlock = root.getChildAt(2) as? ViewGroup ?: return@post
 
             val savedRowCount = KeyboardPrefs.getRowCount(context)
-
-            val slots = EdgeSlotsStorage.load(context)
-                .filter { it.type != EdgeActionType.NONE }
-
-            val landscapeBindings = if (savedRowCount == 5) {
-                emptyList()
-            } else {
-                activeEdgeBindings(savedRowCount)
-            }
+            val bindings = activeEdgeBindings(savedRowCount)
 
             val ovLoc = IntArray(2)
             overlayLayer.getLocationOnScreen(ovLoc)
 
             val keySize = landscapeKeySizePxProvider()
+            // A button with a fill is bigger, around the same center as the bare icon
+            val grow = sideFillGrow()
 
-            val visualRows = edgeRowIndices(leftBlock.childCount)
-
-            fun rowView(block: ViewGroup, rowIndex: Int): View? {
-                if (rowIndex !in 0 until block.childCount) return null
-                return block.getChildAt(rowIndex)
-            }
-
-            fun firstChild(row: View): View? {
-                val vg = row as? ViewGroup ?: return null
-                if (vg.isEmpty()) return null
-                return vg.getChildAt(0)
-            }
-
-            fun lastChild(row: View): View? {
-                val vg = row as? ViewGroup ?: return null
-                if (vg.isEmpty()) return null
-                return vg.getChildAt(vg.childCount - 1)
-            }
-
-            visualRows.forEachIndexed { visualIndex, rowIndex ->
-                val leftRow = rowView(leftBlock, rowIndex)
-                val rightRow = rowView(rightBlock, rowIndex)
-
-                val leftAnchor = leftRow?.let { firstChild(it) }
-                val rightAnchor = rightRow?.let { lastChild(it) }
+            sideButtonKeyRows(leftBlock.childCount).forEachIndexed { visualIndex, rowIndex ->
+                // The left half's first key and the right half's last key of the row
+                val leftAnchor = (leftBlock.getChildAt(rowIndex) as? ViewGroup)
+                    ?.takeIf { !it.isEmpty() }?.getChildAt(0)
+                val rightAnchor = (rightBlock.getChildAt(rowIndex) as? ViewGroup)
+                    ?.takeIf { !it.isEmpty() }?.let { it.getChildAt(it.childCount - 1) }
 
                 if (leftAnchor == null || rightAnchor == null) return@forEachIndexed
 
@@ -411,121 +268,48 @@ class EdgeOverlayManager(
                     leftAnchor.width <= 0 || leftAnchor.height <= 0 ||
                     rightAnchor.width <= 0 || rightAnchor.height <= 0
                 ) {
-                    overlayLayer.post { drawLandscapeSideSlots() }
+                    drawAfterNextLayout(::drawLandscapeSideSlots)
                     return@post
                 }
 
-                val leftSlot = if (savedRowCount == 5) {
-                    slots.firstOrNull {
-                        (it.index / 2).coerceIn(0, 2) == visualIndex &&
-                                it.side == EdgePos.Side.LEFT
-                    }
-                } else {
-                    landscapeBindings.firstOrNull {
-                        it.visualIndex == visualIndex &&
-                                it.side == EdgePos.Side.LEFT
-                    }?.slot
-                }
-
-                val rightSlot = if (savedRowCount == 5) {
-                    slots.firstOrNull {
-                        (it.index / 2).coerceIn(0, 2) == visualIndex &&
-                                it.side == EdgePos.Side.RIGHT
-                    }
-                } else {
-                    landscapeBindings.firstOrNull {
-                        it.visualIndex == visualIndex &&
-                                it.side == EdgePos.Side.RIGHT
-                    }?.slot
-                }
-
-                val leftLoc = IntArray(2)
-                val rightLoc = IntArray(2)
-
-                leftAnchor.getLocationOnScreen(leftLoc)
-                rightAnchor.getLocationOnScreen(rightLoc)
-
-                val leftAnchorLeft = leftLoc[0] - ovLoc[0]
-                val rightAnchorRight = (rightLoc[0] - ovLoc[0]) + rightAnchor.width
-
-                leftSlot?.let { slot ->
-                    val tuning = sideButtonTuning(
-                        isLandscapeMode = true,
-                        rowCount = savedRowCount,
-                        visualIndex = visualIndex,
-                        side = EdgePos.Side.LEFT,
-                        slotType = slot.type
-                    )
+                for ((side, anchor) in listOf(EdgePos.Side.LEFT to leftAnchor, EdgePos.Side.RIGHT to rightAnchor)) {
+                    val slot = bindings.firstOrNull { it.visualIndex == visualIndex && it.side == side }?.slot
+                        ?: continue
+                    val isLeft = side == EdgePos.Side.LEFT
+                    val tuning = landscapeSideButtonTuning(savedRowCount, visualIndex, side)
 
                     val sideW = (keySize * tuning.widthScale).toInt()
                         .coerceAtLeast(14.dp(context))
+                    val sideH = (anchor.height * tuning.heightScale).toInt()
+                        .coerceAtLeast(18.dp(context))
 
-                    val left = leftAnchorLeft - sideW + tuning.x.dp(context)
-                    val top = leftLoc[1] - ovLoc[1] + tuning.y.dp(context)
+                    val loc = IntArray(2)
+                    anchor.getLocationOnScreen(loc)
+                    val anchorLeft = loc[0] - ovLoc[0]
+                    val left = (if (isLeft) anchorLeft - sideW else anchorLeft + anchor.width - sideW) +
+                        tuning.x.dp(context)
+                    val top = loc[1] - ovLoc[1] + tuning.y.dp(context)
+                    val boxW = (sideW * grow).toInt()
+                    val boxH = (sideH * grow).toInt()
 
                     val btn = createSideButtonView(
-                        tagName = "edge_slot_left_$visualIndex",
+                        tagName = "edge_slot_${if (isLeft) "left" else "right"}_$visualIndex",
                         slot = slot,
                         tuning = tuning,
                         isLandscapeMode = true
                     )
-
-                    val sideH = (leftAnchor.height * tuning.heightScale).toInt()
-                        .coerceAtLeast(18.dp(context))
-
                     overlayLayer.addView(
                         btn,
-                        FrameLayout.LayoutParams(sideW, sideH).apply {
+                        FrameLayout.LayoutParams(boxW, boxH).apply {
                             leftMargin = left.coerceIn(
-                                -sideW / 2,
+                                if (isLeft) -sideW / 2 else 0,
                                 overlayLayer.width - sideW
-                            ) + sideOffsetPx(EdgePos.Side.LEFT, landscape = true)
+                            ) + sideOffsetPx(side, landscape = true) - (boxW - sideW) / 2
 
                             topMargin = safeOverlayTop(
-                                requestedTop = top + (leftAnchor.height - sideH) / 2,
+                                requestedTop = top + (anchor.height - sideH) / 2,
                                 childHeight = sideH
-                            )
-                        }
-                    )
-                }
-
-                rightSlot?.let { slot ->
-                    val tuning = sideButtonTuning(
-                        isLandscapeMode = true,
-                        rowCount = savedRowCount,
-                        visualIndex = visualIndex,
-                        side = EdgePos.Side.RIGHT,
-                        slotType = slot.type
-                    )
-
-                    val sideW = (keySize * tuning.widthScale).toInt()
-                        .coerceAtLeast(14.dp(context))
-
-                    val left = rightAnchorRight - sideW + tuning.x.dp(context)
-                    val top = rightLoc[1] - ovLoc[1] + tuning.y.dp(context)
-
-                    val btn = createSideButtonView(
-                        tagName = "edge_slot_right_$visualIndex",
-                        slot = slot,
-                        tuning = tuning,
-                        isLandscapeMode = true
-                    )
-
-                    val sideH = (rightAnchor.height * tuning.heightScale).toInt()
-                        .coerceAtLeast(18.dp(context))
-
-                    overlayLayer.addView(
-                        btn,
-                        FrameLayout.LayoutParams(sideW, sideH).apply {
-                            leftMargin = left.coerceIn(
-                                0,
-                                overlayLayer.width - sideW
-                            ) + sideOffsetPx(EdgePos.Side.RIGHT, landscape = true)
-
-                            topMargin = safeOverlayTop(
-                                requestedTop = top + (rightAnchor.height - sideH) / 2,
-                                childHeight = sideH
-                            )
+                            ) - (boxH - sideH) / 2
                         }
                     )
                 }
@@ -559,7 +343,8 @@ class EdgeOverlayManager(
         tagName: String,
         slot: EdgeSlot,
         tuning: SideButtonTuning,
-        isLandscapeMode: Boolean
+        isLandscapeMode: Boolean,
+        keySized: Boolean = false
     ): FrameLayout {
         val themedCtx = themedCtxProvider()
         val isShifted = actionCallback.isShifted()
@@ -567,19 +352,19 @@ class EdgeOverlayManager(
         // 1. Label
         val label = sideButtonLabel(slot, isShifted)
 
-        // 2. Colors
-        val useThemeBg = KeyboardPrefs.getSideButtonsUseThemeBg(context)
+        // 2. Colors (an active Shift in the accent color)
         val (sideBg, sideTextColor) = sideButtonColors()
+        val filled = (sideBg ushr 24) != 0
+        val iconColor = if (slot.type == EdgeActionType.SHIFT && isShifted) {
+            edgeIconActiveColor(themedCtx)
+        } else {
+            sideTextColor
+        }
 
-        // 3. FrameLayout
+        // 3. FrameLayout: its key-like fill (or none), a shade of it while pressed
         val box = FrameLayout(context).apply {
             tag = tagName
-
-            if (!useThemeBg) {
-                setBackgroundColor(sideBg)
-            } else {
-                setBackgroundColor(Color.TRANSPARENT)
-            }
+            background = sideButtonBackground(sideBg, iconColor, if (keySized) KeyShape.CLASSIC else KeyboardPrefs.getShape(context))
 
             isClickable = true
             isFocusable = false
@@ -587,26 +372,28 @@ class EdgeOverlayManager(
             isSelected = false
         }
 
-        // 4. TextView with label
-        val icon = TextView(context).apply {
-            text = label
-            gravity = Gravity.CENTER
-            includeFontPadding = false
-            setTextColor(
-                if (slot.type == EdgeActionType.SHIFT && isShifted) {
-                    edgeIconActiveColor(themedCtx)
+        // 4. Shift, ⌫, Enter, Space as icons (like the keys); a character or 😊 as text
+        val iconKind = KeyIcons.kindOf(label)
+        val icon: View = if (iconKind != null) {
+            box.contentDescription = context.getString(a11yLabel(iconKind))
+            View(context).apply {
+                // A classic side button: as big as the icon of a classic key of its height
+                background = if (keySized) {
+                    KeyIcons.keyDrawable(iconKind, iconColor, KeyIcons.MAX_KEY_ICON_DP.dpF(context))
                 } else {
-                    sideTextColor
+                    KeyIcons.sideDrawable(iconKind, iconColor, KeyIcons.MAX_SIDE_ICON_DP.dpF(context), filled)
                 }
-            )
-
-            textSize = tuning.iconTextSizeSp ?: when {
-                slot.type == EdgeActionType.SHIFT && isLandscapeMode -> 17f
-                slot.type == EdgeActionType.SHIFT -> 21f
-                isLandscapeMode -> 13.5f
-                else -> 13f
             }
-
+        } else {
+            TextView(context).apply {
+                text = label
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                setTextColor(iconColor)
+                textSize = tuning.iconTextSizeSp ?: if (isLandscapeMode) 13.5f else 13f
+            }
+        }
+        icon.apply {
             translationX = tuning.iconX.dp(context).toFloat()
             translationY = tuning.iconY.dp(context).toFloat()
 
@@ -626,7 +413,8 @@ class EdgeOverlayManager(
         box.setOnTouchListener { view, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    view.alpha = 0.75f
+                    view.isPressed = true
+                    actionCallback.onSideButtonDown()
 
                     if (slot.type == EdgeActionType.BACKSPACE) {
                         actionCallback.onScheduleBackspaceHold()
@@ -637,7 +425,7 @@ class EdgeOverlayManager(
 
                 MotionEvent.ACTION_UP -> {
                     view.performClick()
-                    view.alpha = 1f
+                    view.isPressed = false
 
                     if (slot.type == EdgeActionType.BACKSPACE) {
                         actionCallback.onCancelPendingBackspaceHold()
@@ -655,7 +443,7 @@ class EdgeOverlayManager(
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
-                    view.alpha = 1f
+                    view.isPressed = false
 
                     if (slot.type == EdgeActionType.BACKSPACE) {
                         actionCallback.onCancelPendingBackspaceHold()
@@ -673,17 +461,64 @@ class EdgeOverlayManager(
     }
 
     /**
-     * Fill and icon color of the side buttons (Colors → Side buttons): no fill and the theme icon
-     * color (contrasting with the keyboard background) with "Use theme colors", else the custom ones.
+     * A side button's fill in the keys' [shape], and a shade of it while pressed; a button without
+     * fill shows a rounded veil of its icon color while pressed.
+     */
+    private fun sideButtonBackground(fill: Int, iconColor: Int, shape: KeyShape): Drawable {
+        val pressed = KeyTints.pressed(fill, iconColor)
+        // Classic side buttons sit in a row: inset like the keys' outline
+        val inset = if (shape.isClassic) KeyShapeDrawable.CLASSIC_INSET_DP.dpF(context) else 0f
+        val (resting, pressedDrawable) = if ((fill ushr 24) == 0) {
+            Color.TRANSPARENT.toDrawable() to GradientDrawable().apply {
+                setColor(pressed)
+                cornerRadius = PRESSED_CORNER_DP.dp(context).toFloat()
+            }
+        } else {
+            KeyShapeDrawable(shape, fill, inset) to KeyShapeDrawable(shape, pressed, inset)
+        }
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pressedDrawable)
+            addState(intArrayOf(), resting)
+        }
+    }
+
+    /**
+     * How much bigger than the bare icon's box a side button with a fill is drawn (and touched),
+     * around the same center: room for the key-like shape around the icon, as much as the row
+     * ends of each shape leave.
+     */
+    private fun sideFillGrow(): Float {
+        if ((sideButtonColors().first ushr 24) == 0) return 1f
+        return when (KeyboardPrefs.getShape(context)) {
+            KeyShape.CIRCLE -> 1.2f
+            KeyShape.TRIANGLE -> 1.15f
+            KeyShape.CUBE -> 1.3f
+            else -> 1.6f
+        }
+    }
+
+    private fun a11yLabel(kind: KeyIcons.Kind): Int = when (kind) {
+        KeyIcons.Kind.SHIFT, KeyIcons.Kind.SHIFT_ON -> R.string.a11y_shift
+        KeyIcons.Kind.BACKSPACE -> R.string.a11y_backspace
+        KeyIcons.Kind.ENTER -> R.string.a11y_enter
+        KeyIcons.Kind.SPACE -> R.string.a11y_space
+        KeyIcons.Kind.CLOSE -> R.string.action_close
+    }
+
+    /**
+     * Fill and icon color of the side buttons (Colors → Side buttons): with "Use theme colors" the
+     * quiet fill ([KeyboardPrefs.resolveQuietFill]) and the theme icon color (contrasting with the
+     * keyboard background), else the custom ones (the fill may be none).
      */
     fun sideButtonColors(): Pair<Int, Int> {
         if (!KeyboardPrefs.getSideButtonsUseThemeBg(context)) {
             return KeyboardPrefs.getSideButtonsBg(context) to KeyboardPrefs.getSideButtonsTextColor(context)
         }
+        val isDark = PrefsManager.isDarkMode(context)
         val icon = KeyboardPrefs.themeSideIconColor(
-            context, PrefsManager.isDarkMode(context), themeColor(themedCtxProvider(), R.attr.edgeIconText, Color.WHITE)
+            context, isDark, themeColor(themedCtxProvider(), R.attr.edgeIconText, Color.WHITE)
         )
-        return Color.TRANSPARENT to icon
+        return KeyboardPrefs.resolveQuietFill(context, isDark) to icon
     }
 
     /**
@@ -694,7 +529,8 @@ class EdgeOverlayManager(
         tagName = "classic_side_${slot.index}",
         slot = slot,
         tuning = SideButtonTuning(),
-        isLandscapeMode = landscape
+        isLandscapeMode = landscape,
+        keySized = true
     )
 
     /* ───────── HELPER FUNCTIONS ───────── */
@@ -715,164 +551,43 @@ class EdgeOverlayManager(
         return requestedTop.coerceIn(minTop, maxTop)
     }
 
-    private fun edgeRowIndices(totalRows: Int): List<Int> = sideButtonKeyRows(totalRows)
-
     private fun activeEdgeBindings(totalRows: Int): List<EdgeBinding> =
         edgeBindings(totalRows, EdgeSlotsStorage.load(context))
 
-    private fun sideButtonTuning(
-        isLandscapeMode: Boolean,
-        rowCount: Int,
-        visualIndex: Int,
-        side: EdgePos.Side,
-        slotType: EdgeActionType
-    ): SideButtonTuning {
-        return if (isLandscapeMode) {
-            landscapeSideButtonTuning(rowCount, visualIndex, side, slotType)
-        } else {
-            portraitSideButtonTuning(rowCount, visualIndex, side, slotType)
+    /**
+     * Tuned place and size of a portrait side button. 3 and 4 rows put the buttons on alternate
+     * sides (right, left, right …, [edgeBindings]); 5 rows have three button rows on both sides.
+     */
+    private fun portraitSideButtonTuning(rowCount: Int, visualIndex: Int, side: EdgePos.Side): SideButtonTuning {
+        val left = side == EdgePos.Side.LEFT
+        return when (rowCount) {
+            5 -> SideButtonTuning(
+                x = if (left) -18 else 2,
+                y = (if (left) listOf(-5, -3, -1) else listOf(-2, -1, -1)).getOrElse(visualIndex) { 0 },
+                widthScale = 0.48f, heightScale = 0.58f
+            )
+            4 -> SideButtonTuning(x = if (left) -15 else -6, y = 7, widthScale = 0.48f, heightScale = 0.48f)
+            3 -> SideButtonTuning(x = if (left) -12 else -4, widthScale = 0.2f, heightScale = 0.4f)
+            else -> SideButtonTuning()
         }
     }
 
-    private fun portraitSideButtonTuning(
-        rowCount: Int,
-        visualIndex: Int,
-        side: EdgePos.Side,
-        slotType: EdgeActionType
-    ): SideButtonTuning {
+    /** Tuned place and size of a landscape side button (beside the halves), see [portraitSideButtonTuning]. */
+    private fun landscapeSideButtonTuning(rowCount: Int, visualIndex: Int, side: EdgePos.Side): SideButtonTuning {
+        val left = side == EdgePos.Side.LEFT
         return when (rowCount) {
-            5 -> when (side) {
-                EdgePos.Side.LEFT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = -18, y = -5, widthScale = 0.48f, heightScale = 0.58f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = -18, y = -3, widthScale = 0.48f, heightScale = 0.58f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = -18, y = -1, widthScale = 0.48f, heightScale = 0.58f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-
-                EdgePos.Side.RIGHT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = 2, y = -2, widthScale = 0.48f, heightScale = 0.58f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = 2, y = -1, widthScale = 0.48f, heightScale = 0.58f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = 2, y = -1, widthScale = 0.48f, heightScale = 0.58f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-            }
-
-            4 -> when (side) {
-                EdgePos.Side.LEFT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = -15, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = -15, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = -15, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    3 -> SideButtonTuning(x = -15, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-
-                EdgePos.Side.RIGHT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = -6, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = -6, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = -6, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    3 -> SideButtonTuning(x = -6, y = 7, widthScale = 0.48f, heightScale = 0.48f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-            }
-
-            3 -> when (side) {
-                EdgePos.Side.LEFT -> when (visualIndex) {
-                    1 -> SideButtonTuning(x = -12, y = 0, widthScale = 0.2f, heightScale = 0.4f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-
-                EdgePos.Side.RIGHT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = -4, y = 0, widthScale = 0.2f, heightScale = 0.4f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = -4, y = 0, widthScale = 0.2f, heightScale = 0.4f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-            }
-
-            else -> SideButtonTuning()
-        }.let { base ->
-            if (slotType == EdgeActionType.SHIFT) {
-                base.copy(
-                    iconTextSizeSp = when (rowCount) {
-                        5 -> 21f
-                        4 -> 18f
-                        3 -> 18f
-                        else -> 18f
-                    },
-                    iconY = base.iconY - 3
-                )
+            5 -> SideButtonTuning(
+                x = if (left) -14 else 17, y = if (visualIndex == 2) -4 else -5,
+                widthScale = 0.55f, heightScale = 0.55f
+            )
+            4 -> SideButtonTuning(x = if (left) -18 else 18, y = -5, widthScale = 0.55f, heightScale = 0.55f)
+            3 -> if (left) {
+                SideButtonTuning(x = -17, y = -6, widthScale = 0.8f, heightScale = 0.4f, iconX = 5)
             } else {
-                base
+                SideButtonTuning(x = 22, y = if (visualIndex == 0) -8 else -2, widthScale = 0.8f, heightScale = 0.4f, iconX = -3)
             }
-        }
-    }
-
-    private fun landscapeSideButtonTuning(
-        rowCount: Int,
-        visualIndex: Int,
-        side: EdgePos.Side,
-        slotType: EdgeActionType
-    ): SideButtonTuning {
-        return when (rowCount) {
-            5 -> when (side) {
-                EdgePos.Side.LEFT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = -14, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = -14, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = -14, y = -4, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning(widthScale = 0.55f, heightScale = 0.55f)
-                }
-
-                EdgePos.Side.RIGHT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = 17, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = 17, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = 17, y = -4, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning(widthScale = 0.55f, heightScale = 0.55f)
-                }
-            }
-
-            4 -> when (side) {
-                EdgePos.Side.LEFT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = -18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = -18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = -18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    3 -> SideButtonTuning(x = -18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning(widthScale = 0.55f, heightScale = 0.55f)
-                }
-
-                EdgePos.Side.RIGHT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = 18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    1 -> SideButtonTuning(x = 18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    2 -> SideButtonTuning(x = 18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    3 -> SideButtonTuning(x = 18, y = -5, widthScale = 0.55f, heightScale = 0.55f, iconX = 0, iconY = 0)
-                    else -> SideButtonTuning(widthScale = 0.55f, heightScale = 0.55f)
-                }
-            }
-
-            3 -> when (side) {
-                EdgePos.Side.LEFT -> when (visualIndex) {
-                    1 -> SideButtonTuning(x = -17, y = -6, widthScale = 0.8f, heightScale = 0.4f, iconX = 5, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-
-                EdgePos.Side.RIGHT -> when (visualIndex) {
-                    0 -> SideButtonTuning(x = 22, y = -8, widthScale = 0.8f, heightScale = 0.4f, iconX = -3, iconY = 0)
-                    2 -> SideButtonTuning(x = 22, y = -2, widthScale = 0.8f, heightScale = 0.4f, iconX = -3, iconY = 0)
-                    else -> SideButtonTuning()
-                }
-            }
-
             else -> SideButtonTuning()
-        }.let { base ->
-            if (slotType == EdgeActionType.SHIFT) {
-                base.copy(
-                    iconTextSizeSp = 17f,
-                    iconY = base.iconY - 2
-                )
-            } else {
-                base.copy(
-                    iconTextSizeSp = 13.5f
-                )
-            }
-        }
+        }.copy(iconTextSizeSp = 13.5f)
     }
 
     private fun themeColor(ctx: Context, attr: Int, fallback: Int): Int {
@@ -895,6 +610,9 @@ class EdgeOverlayManager(
         themeColor(ctx, R.attr.edgeIconTextActive, edgeIconTextColor(ctx))
 
     companion object {
+        /** Corners of the pressed veil of a side button without background. */
+        private const val PRESSED_CORNER_DP = 8
+
         /** Key rows that carry side buttons: all rows with 3 or 4 rows, rows 0, 2, 4 with 5. */
         fun sideButtonKeyRows(totalRows: Int): List<Int> = when {
             totalRows <= 0 -> emptyList()

@@ -7,6 +7,7 @@
     <string name="main_key_shape">Tangentform</string>
     <string name="main_keyboard_rows">Tangentbordsrader</string>
     <string name="main_key_height">Tangenthöjd: %1$d %%</string>
+    <string name="main_key_height_landscape">Tangenthöjd (liggande): %1$d %%</string>
     <string name="main_row_spacing">Radavstånd: %1$s</string>
     <string name="main_bind_long_press">Långt tryck</string>
     <string name="main_colors">Färger</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Gör Antara till tangentbordet du skriver med. Du kan också byta tangentbord med tangentbordsikonen i navigeringsfältet.</string>
     <string name="help_key_shape">Sexkantiga, trekantiga, runda eller kubformade tangenter. Förhandsvisningen nedan visar vald form. Klassisk-1 och Klassisk-2 är telefontangentbord; deras sifferrad kan slås på eller av.</string>
     <string name="help_rows">3, 4 eller 5 rader tangenter. Layouter, sidoknappar och tecken vid långt tryck följer antalet rader.</string>
-    <string name="help_key_height">Gör tangenterna högre eller lägre. Bara höjden ändras, aldrig bredden eller avstånden mellan tangenterna.</string>
+    <string name="help_key_height">Gör tangenterna högre eller lägre. Bara höjden ändras, aldrig bredden eller avstånden mellan tangenterna. Stående och liggande har var sin höjd; det lilla handtaget överst på tangentbordet ändrar den också.</string>
     <string name="help_row_spacing">Lägger till eller tar bort utrymme mellan tangentraderna. Inget annat ändras.</string>
     <string name="help_side_offsets">Flyttar sidoknapparna lite åt vänster eller höger, t.ex. bort från en rundad skärmkant, separat för stående och liggande läge.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Välj en mall (QWERTZ, QWERTY, AZERTY, Dvorak…) eller placera bokstäverna själv: tryck på två tangenter eller dra en till en annan för att byta plats på dem. Nedanför finns sifferlayouten och symbolsidorna som dess tangent 1/2 öppnar – där läggs sidor till och tas bort; 0–9, ABC, sidtangenten och Enter kan bara flyttas. På Klassisk-1 och Klassisk-2 består blanksteget av fyra delar (␣) som bildar en tangent när de står bredvid varandra.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Var emojikategorierna visas, och ordning och sida för knapparna för stäng, radera och mellanslag.</string>
     <string name="help_saved_layouts">Dina sparade layouter och säkerhetskopiorna från återställning och import. Förhandsgranska, återställ layout och/eller färger, byt namn eller radera.</string>
     <string name="help_lp_alphabet">När du håller en bokstav visas fler tecken. Tryck på en tangent här för att lägga till specialbokstäver, symboler eller emoji.</string>
-    <string name="help_lp_numeric">Samma sak för tangenterna i sifferlayouten och på symbolsidorna.</string>
+    <string name="help_lp_numeric">Samma sak för tangenterna i sifferlayouten och på symbolsidorna. En tangent som också finns på en annan sida eller bland bokstäverna (t.ex. ? eller .) har samma tecken överallt.</string>
     <string name="help_lp_my_binds">Alla tangenter med tecken vid långt tryck i en lista. Tryck på en för att ändra den.</string>
     <string name="help_lp_custom">Lägger valfri text på en tangents långa tryck, t.ex. din e-postadress eller ett helt meddelande. Den skrivs exakt som den står.</string>
     <string name="help_colors_space">Färgen på mellanslagstangenterna: temafärgen, båda lika eller var sin.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Svep uppåt på . för komma och på ? för utropstecken.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Tryck på 😊 eller svep uppåt på 123 (med 4 och 5 rader).</string>
+    <string name="help_q_height">Tangentbordshöjd</string>
+    <string name="help_height">Dra det lilla handtaget med två prickar överst på tangentbordet uppåt eller nedåt för att göra tangenterna högre eller lägre. Det ändrar höjden för det läge du använder (stående eller liggande) och sparar den direkt, precis som reglagen för tangenthöjd.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">Antara tangentbord har ingen internetåtkomst och samlar inte in något. Allt du skriver och alla inställningar stannar på din enhet, om du inte själv exporterar dem.</string>
     <string name="about_licenses">Licenser för öppen källkod</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Språk</string>
     <string name="language_system_default">Systemets språk</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Tangentbord</string>
+    <string name="main_section_layout">Layout</string>
+    <string name="main_section_shape">Form och storlek</string>
+    <string name="main_section_customize">Anpassa</string>
+    <string name="main_section_language_theme">Språk och tema</string>
+    <string name="main_section_typing">Skrivande</string>
     <string name="shape_hexagon">Sexhörning</string>
     <string name="shape_triangle">Triangel</string>
     <string name="shape_circle">Cirkel</string>

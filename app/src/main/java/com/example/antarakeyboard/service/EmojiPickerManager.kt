@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.annotation.StringRes
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Paint
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -20,6 +21,8 @@ import com.example.antarakeyboard.data.EmojiPickerStorage.EmojiButtonAction
 import com.example.antarakeyboard.data.EmojiPickerStorage.TabsPosition
 import com.example.antarakeyboard.data.EmojiPickerStorage.ButtonsSide
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.ui.KeyIconDrawable
+import com.example.antarakeyboard.ui.KeyIcons
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +61,18 @@ enum class EmojiCategory(
                 EmojiData.mediaControls + EmojiData.extraSymbols + EmojiData.keycaps +
                 EmojiData.buttonSymbols + EmojiData.geometricShapes
     }),
-    FLAGS("🏳️", R.string.emoji_cat_flags, { EmojiData.flags })
+    FLAGS("🏳️", R.string.emoji_cat_flags, { EmojiData.flags });
+
+    /** The category's emojis the device can draw (older Android shows newer ones as empty boxes). */
+    val drawableEmojis: List<String> by lazy { EmojiGlyphs.drawable(emojisProvider()) }
+}
+
+/** Which emojis the device's font draws: [Paint.hasGlyph] is true when a whole sequence is one glyph. */
+private object EmojiGlyphs {
+    private val paint = Paint()
+
+    @Synchronized
+    fun drawable(emojis: List<String>): List<String> = emojis.filter { paint.hasGlyph(it) }
 }
 
 /**
@@ -66,9 +80,18 @@ enum class EmojiCategory(
  */
 interface EmojiPickerCallback {
     fun onEmojiSelected(emoji: String)
+    /** ⌫ tapped: deletes once. */
     fun onBackspace()
+    /** ⌫ touched: held, it keeps deleting like the keyboard's ⌫ (after the long-press time). */
+    fun onBackspaceDown()
+    /** ⌫ let go: true when it was held and deleted (then the tap does not delete once more). */
+    fun onBackspaceRelease(): Boolean
     fun onSpace()
     fun onClose()
+    /** An emoji or a button was touched (vibration, like a key). */
+    fun onButtonDown()
+    /** False in incognito fields: a picked emoji is not added to the recent ones. */
+    fun remembersRecent(): Boolean
 }
 
 /**
@@ -441,12 +464,24 @@ class EmojiPickerManager(
     // onClick (and performClick), so calling performClick here would fire twice
     @SuppressLint("ClickableViewAccessibility")
     private fun createActionButton(action: EmojiButtonAction): View {
+        val label = EmojiPickerStorage.getButtonLabel(action)
         return TextView(context).apply {
-            text = EmojiPickerStorage.getButtonLabel(action)
-            textSize = when (action) {
-                EmojiButtonAction.CLOSE -> 20f
-                EmojiButtonAction.BACKSPACE -> 18f
-                EmojiButtonAction.SPACE -> 16f
+            // ✕ ⌫ ␣ drawn as the keys' icons
+            val kind = KeyIcons.kindOf(label)
+            if (kind != null) {
+                foreground = KeyIconDrawable(kind, colors.text) { w, h ->
+                    (minOf(w, h) * ACTION_ICON_RATIO).coerceAtMost(MAX_ACTION_ICON_DP.dp(context).toFloat())
+                }
+                contentDescription = context.getString(
+                    when (action) {
+                        EmojiButtonAction.CLOSE -> R.string.action_close
+                        EmojiButtonAction.BACKSPACE -> R.string.a11y_backspace
+                        EmojiButtonAction.SPACE -> R.string.a11y_space
+                    }
+                )
+            } else {
+                text = label
+                textSize = 18f
             }
             gravity = Gravity.CENTER
             setTextColor(colors.text)
@@ -460,14 +495,25 @@ class EmojiPickerManager(
                 }
             }
 
-            // Visual feedback
+            // Visual feedback; ⌫ held keeps deleting (a tap still goes through the click listener)
+            val backspace = action == EmojiButtonAction.BACKSPACE
             setOnTouchListener { v, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         v.alpha = 0.7f
+                        callback.onButtonDown()
+                        if (backspace) callback.onBackspaceDown()
                     }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    MotionEvent.ACTION_UP -> {
                         v.alpha = 1f
+                        if (backspace && callback.onBackspaceRelease()) {
+                            v.isPressed = false
+                            return@setOnTouchListener true
+                        }
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        v.alpha = 1f
+                        if (backspace) callback.onBackspaceRelease()
                     }
                 }
                 false
@@ -514,7 +560,7 @@ class EmojiPickerManager(
                 if (category == EmojiCategory.RECENT) {
                     EmojiPickerStorage.getRecentEmojis(context)
                 } else {
-                    category.emojisProvider()
+                    category.drawableEmojis
                 }
             }
 
@@ -580,8 +626,8 @@ class EmojiPickerManager(
             includeFontPadding = false
 
             setOnClickListener {
-                // Save to recent
-                EmojiPickerStorage.addRecentEmoji(context, emoji)
+                // Save to recent (not in incognito fields)
+                if (callback.remembersRecent()) EmojiPickerStorage.addRecentEmoji(context, emoji)
 
                 // Notify callback
                 callback.onEmojiSelected(emoji)
@@ -592,6 +638,7 @@ class EmojiPickerManager(
                     MotionEvent.ACTION_DOWN -> {
                         v.scaleX = 1.2f
                         v.scaleY = 1.2f
+                        callback.onButtonDown()
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         v.scaleX = 1f
@@ -611,5 +658,8 @@ class EmojiPickerManager(
         /** Narrowest emoji cell in dp; decides how many emojis fit in a row. */
         const val EMOJI_CELL_MIN_W = 64
         const val PANEL_Z = 16
+        /** Icon of the ✕ ⌫ ␣ buttons: this share of the button, at most [MAX_ACTION_ICON_DP]. */
+        const val ACTION_ICON_RATIO = 0.5f
+        const val MAX_ACTION_ICON_DP = 22
     }
 }

@@ -9,6 +9,7 @@
     <string name="main_key_shape">Key shape</string>
     <string name="main_keyboard_rows">Keyboard rows</string>
     <string name="main_key_height">Key height: %1$d%%</string>
+    <string name="main_key_height_landscape">Key height (landscape): %1$d%%</string>
     <string name="main_row_spacing">Row spacing: %1$s</string>
     <string name="main_bind_long_press">Bind long press</string>
     <string name="main_colors">Colors</string>
@@ -79,7 +80,7 @@
     <string name="help_choose">Makes Antara the keyboard you type with. You can also switch keyboards from the keyboard icon in the navigation bar.</string>
     <string name="help_key_shape">Hexagon, triangle, circle or cube keys. The preview below shows the selected shape. Classic-1 and Classic-2 are phone-style keyboards; their number row can be switched on or off.</string>
     <string name="help_rows">3, 4 or 5 rows of keys. Layouts, side buttons and long-press characters follow the row count.</string>
-    <string name="help_key_height">Makes the keys taller or shorter. Only the height changes, never the width or the gaps between keys.</string>
+    <string name="help_key_height">Makes the keys taller or shorter. Only the height changes, never the width or the gaps between keys. Portrait and landscape each have their own height; the small handle at the top of the keyboard changes it too.</string>
     <string name="help_row_spacing">Adds or removes space between the rows of keys. Nothing else changes.</string>
     <string name="help_side_offsets">Moves the side buttons a little left or right, e.g. away from a rounded screen edge, separately for portrait and landscape.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Choose a preset (QWERTZ, QWERTY, AZERTY, Dvorak…) or arrange the letters yourself: tap two keys or drag one onto another to swap them. Below are the numeric layout and the symbols pages its 1/2 key opens – add or delete pages there; 0–9, ABC, the page key and Enter can only be moved. On Classic-1 and Classic-2 the space is four pieces (␣) that make one key while they are next to each other.</string>
@@ -88,7 +89,7 @@
     <string name="help_layout_emoji">Where the emoji categories are shown, and the order and side of the close, backspace and space buttons.</string>
     <string name="help_saved_layouts">Your saved layouts and the backups made by Reset and Import. Preview one, restore its layout and/or colors, rename or delete it.</string>
     <string name="help_lp_alphabet">Holding a letter shows extra characters. Tap a key here to add special letters, symbols or emoji to it.</string>
-    <string name="help_lp_numeric">The same for the keys of the numeric layout and of the symbols pages.</string>
+    <string name="help_lp_numeric">The same for the keys of the numeric layout and of the symbols pages. A key that is also on another page or among the letters (like ? or .) has the same characters everywhere.</string>
     <string name="help_lp_my_binds">All keys that have long-press characters, in one list. Tap one to change it.</string>
     <string name="help_lp_custom">Puts any text on a key\'s long press, e.g. your e-mail address or a whole message. It is typed exactly as written.</string>
     <string name="help_colors_space">The color of the space keys: the theme color, both the same, or each one its own.</string>
@@ -120,6 +121,8 @@
     <string name="help_punctuation">Swipe up on . for a comma and on ? for an exclamation mark.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Tap 😊 or swipe up on 123 (with 4 and 5 rows).</string>
+    <string name="help_q_height">Keyboard height</string>
+    <string name="help_height">Drag the small handle with two dots at the top of the keyboard up or down to make the keys taller or shorter. It changes the height of the orientation you are in (portrait or landscape) and saves it at once, like the Key height sliders.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy">Antara Keyboard has no internet access and collects nothing. Everything you type and all settings stay on your device, unless you export them yourself.</string>
     <string name="about_licenses">Open-source licenses</string>
@@ -127,6 +130,13 @@
     <string name="main_language">Language</string>
     <string name="language_system_default">System default</string>
     <string name="main_theme">Theme</string>
+    <!-- Main screen: titles of the groups of controls -->
+    <string name="main_section_keyboard">Keyboard</string>
+    <string name="main_section_layout">Layout</string>
+    <string name="main_section_shape">Shape and size</string>
+    <string name="main_section_customize">Customize</string>
+    <string name="main_section_language_theme">Language and theme</string>
+    <string name="main_section_typing">Typing</string>
     <string name="shape_hexagon">Hexagon</string>
     <string name="shape_triangle">Triangle</string>
     <string name="shape_circle">Circle</string>

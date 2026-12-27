@@ -11,8 +11,5 @@
     <attr name="edgeIconTextActive" format="color"/>
 
     <attr name="enterFill" format="color"/>
-    <attr name="enterFillPressed" format="color" />
     <attr name="enterText" format="color"/>
-
-    <attr name="keyFillPressed" format="color"/>
 </resources>

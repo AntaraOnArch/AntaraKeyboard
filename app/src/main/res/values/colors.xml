@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- UNIFIED - Auto-switch between light/dark via values-night -->
-    <color name="keyboard_bg">#FFFFFFFF</color>
-    <color name="key_fill">#FFF0F0F0</color>
-    <color name="key_fill_pressed">#FFE0E0E0</color>
+    <!-- Light keyboard: white keys on a light gray background (KeyboardPrefs.FactoryDefaults) -->
+    <color name="keyboard_bg">#FFE5E6EA</color>
+    <color name="key_fill">#FFFFFFFF</color>
     <color name="key_stroke">#FFDDDDDD</color>
     <color name="key_text">#FF000000</color>
 
@@ -14,10 +14,13 @@
     <color name="main_button_text">#FF1A1A1A</color>
     <color name="main_spinner_bg">#FFFFFFFF</color>
     <color name="main_spinner_border">#FFAAAAAA</color>
+    <!-- Main screen: the groups' cards and their titles -->
+    <color name="main_card_bg">#FFF3F3F6</color>
+    <color name="main_section_title">#FF6E6E7A</color>
 
     <!-- Legacy names for compatibility -->
-    <color name="keyboard_bg_light">#FFFFFFFF</color>
-    <color name="key_fill_light">#FFF0F0F0</color>
+    <color name="keyboard_bg_light">#FFE5E6EA</color>
+    <color name="key_fill_light">#FFFFFFFF</color>
     <color name="key_stroke_light">#FFDDDDDD</color>
     <color name="key_text_light">#FF000000</color>
 

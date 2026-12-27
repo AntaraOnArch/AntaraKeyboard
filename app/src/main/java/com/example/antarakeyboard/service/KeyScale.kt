@@ -1,9 +1,10 @@
 package com.example.antarakeyboard.service
 
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Key height and row spacing sliders (main app).
+ * Key height and row spacing sliders (main app) and the keyboard's height handle.
  *
  * Key height changes only the drawn key height ([com.example.antarakeyboard.ui.KeyView.heightStretch]); key widths and the
  * spacing between keys and rows stay as tuned. Row spacing adds (or removes) vertical space
@@ -35,4 +36,34 @@ object KeyScale {
      */
     fun honeycombOverlap(baseOverlap: Int, hexHeight: Float, stretch: Float): Int =
         (baseOverlap + hexHeight * 0.25f * (stretch - 1f)).roundToInt()
+
+    /** Steps of the key height slider and the height handle (5 %). */
+    const val STEP = 0.05f
+
+    /** [scale] on the slider's 5 % steps, within its range. */
+    fun snap(scale: Float): Float = clamp((scale / STEP).roundToInt() * STEP)
+
+    /**
+     * Key height for the height handle dragged so the keyboard would be [targetPx] tall. The
+     * keyboard height grows linearly with the key height (only the drawn keys stretch), by
+     * [pxPerScale] for 1.0, from [startPx] at [startScale]. Stays at [current] until the finger
+     * is well past the middle between two steps, so a trembling finger doesn't flip between them.
+     */
+    fun handleScale(targetPx: Float, startPx: Float, startScale: Float, pxPerScale: Float, current: Float): Float {
+        val wanted = startScale + (targetPx - startPx) / pxPerScale
+        return if (abs(wanted - current) < STEP * HANDLE_HYSTERESIS) current else snap(wanted)
+    }
+
+    /**
+     * Keyboard height per 1.0 of key height, measured from two drawn heights; [guess] while both
+     * are the same key height, or when the keyboard stopped growing (it is capped at a share of
+     * the screen), so the handle never jumps.
+     */
+    fun pxPerScale(startScale: Float, startPx: Float, scale: Float, px: Float, guess: Float): Float {
+        if (abs(scale - startScale) < STEP / 2) return guess
+        val measured = (px - startPx) / (scale - startScale)
+        return if (measured > guess / 4) measured else guess
+    }
+
+    private const val HANDLE_HYSTERESIS = 0.7f
 }

@@ -30,7 +30,8 @@ class SuggestionStrip(
         val inputConnection: InputConnection?
         /** Text color of the strip (the keys' text color). */
         fun textColor(): Int
-        fun performHapticFeedback(view: View)
+        /** Vibration of a tapped suggestion (the same click as a key). */
+        fun keyFeedback()
         /** A suggestion was committed (other typed text clears the swipe-restore buffer too). */
         fun onSuggestionApplied()
     }
@@ -74,7 +75,7 @@ class SuggestionStrip(
                     setOnClickListener { view ->
                         val suggestion = (view as TextView).text?.toString().orEmpty()
                         if (suggestion.isNotEmpty()) {
-                            host.performHapticFeedback(view)
+                            host.keyFeedback()
                             applySuggestion(suggestion)
                         }
                     }

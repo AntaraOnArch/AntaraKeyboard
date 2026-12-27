@@ -20,6 +20,8 @@ import com.example.antarakeyboard.R
 import com.example.antarakeyboard.extensions.dpF
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
+import com.example.antarakeyboard.ui.KeyIcons
+import com.example.antarakeyboard.ui.KeyTints
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.ceil
@@ -52,6 +54,8 @@ class TutorialDemoView @JvmOverloads constructor(
         val CAPS_KEYS = listOf("a", "s", "d", "f", "g", "h")
         /** Key radius the sizes below are tuned for; smaller views scale everything down. */
         const val KEY_DP = 24f
+        /** Icon size of a function key relative to its letter size. */
+        const val ICON_SCALE = 1.1f
     }
 
     enum class Demo(val cycleMs: Long, val hasField: Boolean = true) {
@@ -76,9 +80,10 @@ class TutorialDemoView @JvmOverloads constructor(
 
     private val bg = ContextCompat.getColor(context, R.color.keyboard_bg)
     private val keyFill = ContextCompat.getColor(context, R.color.key_fill)
-    private val keyFillPressed = ContextCompat.getColor(context, R.color.key_fill_pressed)
     private val keyStroke = ContextCompat.getColor(context, R.color.key_stroke)
     private val keyText = ContextCompat.getColor(context, R.color.key_text)
+    // Pressed like the keyboard's keys
+    private val keyFillPressed = KeyTints.pressed(keyFill, keyText)
     private val accent = ContextCompat.getColor(context, R.color.special_fill)
     private val accentText = ContextCompat.getColor(context, R.color.special_text)
     private val fieldBg = ContextCompat.getColor(context, R.color.main_button_bg)
@@ -91,6 +96,8 @@ class TutorialDemoView @JvmOverloads constructor(
     private val hexPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { pathEffect = CornerPathEffect(4f.dpF(this@TutorialDemoView)) }
     private val path = Path()
     private val rect = RectF()
+    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val iconPath = Path()
 
     private val pad = 12f.dpF(this)
     private val baseR = KEY_DP.dpF(this)
@@ -529,7 +536,13 @@ class TutorialDemoView @JvmOverloads constructor(
 
         text.color = textColor
         text.textSize = (r / keyR) * sized(18f)
-        canvas.drawText(label, cx, centerY(cy), text)
+        // Shift, Enter …: the keyboard's icons
+        val icon = KeyIcons.kindOf(label)
+        if (icon != null) {
+            KeyIcons.draw(canvas, icon, cx, cy, text.textSize * ICON_SCALE, textColor, iconPaint, iconPath)
+        } else {
+            canvas.drawText(label, cx, centerY(cy), text)
+        }
         if (sub != null) {
             text.textSize = sized(if (subHighlighted) 14f else 10f)
             text.color = if (subHighlighted) accent else ColorUtils.setAlphaComponent(textColor, 0xAA)

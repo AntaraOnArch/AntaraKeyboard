@@ -10,7 +10,6 @@ import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -51,8 +50,7 @@ object HelpDialog {
     private const val BLUR_DP = 12
 
     fun show(activity: Activity, groups: List<Group>, footer: Footer? = null): Dialog {
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
         val pad = 16.dp(activity)
 
         val root = LinearLayout(activity).apply {

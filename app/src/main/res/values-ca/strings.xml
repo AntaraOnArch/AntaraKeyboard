@@ -7,6 +7,7 @@
     <string name="main_key_shape">Forma de les tecles</string>
     <string name="main_keyboard_rows">Files del teclat</string>
     <string name="main_key_height">Alçada de les tecles: %1$d %%</string>
+    <string name="main_key_height_landscape">Alçada de les tecles (horitzontal): %1$d %%</string>
     <string name="main_row_spacing">Espai entre files: %1$s</string>
     <string name="main_bind_long_press">Pulsació llarga</string>
     <string name="main_colors">Colors</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Fa d\'Antara el teclat amb què escrius. També pots canviar de teclat amb la icona de teclat de la barra de navegació.</string>
     <string name="help_key_shape">Tecles hexagonals, triangulars, rodones o de cub. La previsualització de sota mostra la forma triada. Clàssic-1 i Clàssic-2 són teclats de mòbil; la seva fila de números es pot activar o desactivar.</string>
     <string name="help_rows">3, 4 o 5 files de tecles. Les disposicions, els botons laterals i els caràcters de pulsació llarga segueixen el nombre de files.</string>
-    <string name="help_key_height">Fa les tecles més altes o més baixes. Només canvia l\'alçada, mai l\'amplada ni l\'espai entre tecles.</string>
+    <string name="help_key_height">Fa les tecles més altes o més baixes. Només canvia l\'alçada, mai l\'amplada ni l\'espai entre tecles. La vertical i l\'horitzontal tenen cadascuna la seva alçada; també la canvia la petita nansa de dalt del teclat.</string>
     <string name="help_row_spacing">Afegeix o treu espai entre les files de tecles. No canvia res més.</string>
     <string name="help_side_offsets">Mou una mica els botons laterals a l\'esquerra o a la dreta, p. ex. lluny d\'una vora de pantalla arrodonida, per separat en vertical i horitzontal.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Tria una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) o ordena tu les lletres: toca dues tecles o arrossega\'n una sobre l\'altra per intercanviar-les. A sota hi ha la disposició numèrica i les pàgines de símbols que obre la seva tecla 1/2 (s\'hi poden afegir i suprimir pàgines); 0–9, ABC, la tecla de pàgina i Retorn només es poden moure. A Clàssic-1 i Clàssic-2 l\'espai té quatre peces (␣) que, juntes, formen una sola tecla.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">On apareixen les categories d\'emojis, i l\'ordre i el costat dels botons de tancar, esborrar i espai.</string>
     <string name="help_saved_layouts">Les teves disposicions desades i les còpies de seguretat de Restableix i Importa. Previsualitza, restaura la disposició i/o els colors, canvia el nom o suprimeix.</string>
     <string name="help_lp_alphabet">Mantenir premuda una lletra mostra caràcters extra. Toca aquí una tecla per afegir-hi lletres especials, símbols o emojis.</string>
-    <string name="help_lp_numeric">El mateix per a les tecles de la disposició numèrica i de les pàgines de símbols.</string>
+    <string name="help_lp_numeric">El mateix per a les tecles de la disposició numèrica i de les pàgines de símbols. Una tecla que també és en una altra pàgina o entre les lletres (com ? o .) té els mateixos caràcters a tot arreu.</string>
     <string name="help_lp_my_binds">Totes les tecles amb caràcters de pulsació llarga, en una llista. Toca\'n una per canviar-la.</string>
     <string name="help_lp_custom">Posa qualsevol text a la pulsació llarga d\'una tecla, p. ex. la teva adreça electrònica o un missatge sencer. S\'escriu exactament com està.</string>
     <string name="help_colors_space">El color de les tecles d\'espai: el del tema, les dues iguals o cadascuna el seu.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Llisca cap amunt sobre . per a una coma i sobre ? per a un signe d\'exclamació.</string>
     <string name="help_q_emoji">Emojis</string>
     <string name="help_emoji">Toca 😊 o llisca cap amunt sobre 123 (amb 4 i 5 files).</string>
+    <string name="help_q_height">Alçada del teclat</string>
+    <string name="help_height">Arrossega amunt o avall la petita nansa amb dos punts de dalt del teclat per fer les tecles més altes o més baixes. Canvia l\'alçada de l\'orientació actual (vertical o horitzontal) i la desa de seguida, com els controls d\'alçada de les tecles.</string>
     <string name="about_version">Versió %1$s</string>
     <string name="about_privacy">El Teclat Antara no té accés a Internet i no recull res. Tot el que escrius i tota la configuració es queden al teu dispositiu, tret que els exportis tu.</string>
     <string name="about_licenses">Llicències de codi obert</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Idioma</string>
     <string name="language_system_default">Idioma del sistema</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Teclat</string>
+    <string name="main_section_layout">Disposició</string>
+    <string name="main_section_shape">Forma i mida</string>
+    <string name="main_section_customize">Personalització</string>
+    <string name="main_section_language_theme">Idioma i tema</string>
+    <string name="main_section_typing">Escriptura</string>
     <string name="shape_hexagon">Hexàgon</string>
     <string name="shape_triangle">Triangle</string>
     <string name="shape_circle">Cercle</string>

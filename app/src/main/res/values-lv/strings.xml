@@ -7,6 +7,7 @@
     <string name="main_key_shape">Taustiņu forma</string>
     <string name="main_keyboard_rows">Tastatūras rindas</string>
     <string name="main_key_height">Taustiņu augstums: %1$d%%</string>
+    <string name="main_key_height_landscape">Taustiņu augstums (ainava): %1$d%%</string>
     <string name="main_row_spacing">Atstarpe starp rindām: %1$s</string>
     <string name="main_bind_long_press">Ilgā nospiešana</string>
     <string name="main_colors">Krāsas</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Padara Antara par tastatūru, ar kuru rakstāt. Tastatūru var mainīt arī ar tastatūras ikonu navigācijas joslā.</string>
     <string name="help_key_shape">Sešstūra, trīsstūra, apļa vai kuba formas taustiņi. Priekšskatījums zemāk rāda izvēlēto formu. Klasiskā-1 un Klasiskā-2 ir tālruņa tastatūras; to ciparu rindu var ieslēgt vai izslēgt.</string>
     <string name="help_rows">3, 4 vai 5 taustiņu rindas. Izkārtojumi, sānu pogas un ilgās nospiešanas rakstzīmes seko rindu skaitam.</string>
-    <string name="help_key_height">Padara taustiņus augstākus vai zemākus. Mainās tikai augstums, nekad platums vai atstarpes starp taustiņiem.</string>
+    <string name="help_key_height">Padara taustiņus augstākus vai zemākus. Mainās tikai augstums, nekad platums vai atstarpes starp taustiņiem. Vertikālajam un horizontālajam skatam ir katram savs augstums; to maina arī mazais rokturis tastatūras augšā.</string>
     <string name="help_row_spacing">Palielina vai samazina atstarpi starp taustiņu rindām. Nekas cits nemainās.</string>
     <string name="help_side_offsets">Pabīda sānu pogas nedaudz pa kreisi vai pa labi, piem., prom no noapaļotas ekrāna malas, atsevišķi vertikālajam un horizontālajam skatam.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Izvēlieties sagatavi (QWERTZ, QWERTY, AZERTY, Dvorak…) vai sakārtojiet burtus paši: pieskarieties diviem taustiņiem vai velciet vienu uz otru, lai tos samainītu. Zemāk ir ciparu izkārtojums un simbolu lapas, ko atver tā taustiņš 1/2, – tur lapas var pievienot un dzēst; 0–9, ABC, lapas taustiņu un Enter var tikai pārvietot. Klasiskajā-1 un Klasiskajā-2 atstarpe sastāv no četrām daļām (␣), kas blakus veido vienu taustiņu.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Kur rāda emocijzīmju kategorijas, kā arī aizvēršanas, dzēšanas un atstarpes pogu secība un puse.</string>
     <string name="help_saved_layouts">Jūsu saglabātie izkārtojumi un rezerves kopijas no atiestatīšanas un importa. Priekšskatiet, atjaunojiet izkārtojumu un/vai krāsas, pārdēvējiet vai dzēsiet.</string>
     <string name="help_lp_alphabet">Turot burtu, tiek parādītas papildu rakstzīmes. Šeit pieskarieties taustiņam, lai pievienotu tam īpašus burtus, simbolus vai emocijzīmes.</string>
-    <string name="help_lp_numeric">Tas pats ciparu izkārtojuma un simbolu lapu taustiņiem.</string>
+    <string name="help_lp_numeric">Tas pats ciparu izkārtojuma un simbolu lapu taustiņiem. Taustiņam, kas ir arī citā lapā vai starp burtiem (piem., ? vai .), visur ir tās pašas rakstzīmes.</string>
     <string name="help_lp_my_binds">Visi taustiņi ar ilgās nospiešanas rakstzīmēm vienā sarakstā. Pieskarieties taustiņam, lai to mainītu.</string>
     <string name="help_lp_custom">Piešķir taustiņa ilgajai nospiešanai jebkuru tekstu, piem., e-pasta adresi vai visu ziņu. Tas tiek ievadīts tieši tā, kā uzrakstīts.</string>
     <string name="help_colors_space">Atstarpes taustiņu krāsa: motīva krāsa, abi vienādi vai katram sava.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Pavelciet uz augšu pa . komatam un pa ? izsaukuma zīmei.</string>
     <string name="help_q_emoji">Emocijzīmes</string>
     <string name="help_emoji">Pieskarieties 😊 vai pavelciet uz augšu pa 123 (ar 4 un 5 rindām).</string>
+    <string name="help_q_height">Tastatūras augstums</string>
+    <string name="help_height">Velciet mazo rokturi ar diviem punktiem tastatūras augšā uz augšu vai uz leju, lai taustiņi būtu augstāki vai zemāki. Tas maina pašreizējā skata (vertikālā vai horizontālā) augstumu un uzreiz to saglabā, tāpat kā taustiņu augstuma slīdņi.</string>
     <string name="about_version">Versija %1$s</string>
     <string name="about_privacy">Antara tastatūrai nav piekļuves internetam, un tā neko nevāc. Viss, ko rakstāt, un visi iestatījumi paliek jūsu ierīcē, ja vien jūs tos paši neeksportējat.</string>
     <string name="about_licenses">Atvērtā pirmkoda licences</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Valoda</string>
     <string name="language_system_default">Sistēmas valoda</string>
     <string name="main_theme">Motīvs</string>
+    <string name="main_section_keyboard">Tastatūra</string>
+    <string name="main_section_layout">Izkārtojums</string>
+    <string name="main_section_shape">Forma un izmērs</string>
+    <string name="main_section_customize">Pielāgošana</string>
+    <string name="main_section_language_theme">Valoda un motīvs</string>
+    <string name="main_section_typing">Rakstīšana</string>
     <string name="shape_hexagon">Sešstūris</string>
     <string name="shape_triangle">Trijstūris</string>
     <string name="shape_circle">Aplis</string>

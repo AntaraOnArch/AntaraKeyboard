@@ -7,6 +7,7 @@
     <string name="main_key_shape">Oblika tipk</string>
     <string name="main_keyboard_rows">Vrstice tipkovnice</string>
     <string name="main_key_height">Višina tipk: %1$d %%</string>
+    <string name="main_key_height_landscape">Višina tipk (ležeče): %1$d %%</string>
     <string name="main_row_spacing">Razmik med vrsticami: %1$s</string>
     <string name="main_bind_long_press">Dolg pritisk</string>
     <string name="main_colors">Barve</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Nastavi Antaro kot tipkovnico, s katero tipkate. Tipkovnico lahko zamenjate tudi z ikono tipkovnice v vrstici za krmarjenje.</string>
     <string name="help_key_shape">Tipke v obliki šestkotnika, trikotnika, kroga ali kocke. Predogled spodaj pokaže izbrano obliko. Klasična-1 in Klasična-2 sta tipkovnici kot na telefonu; njuno vrstico s številkami je mogoče vklopiti ali izklopiti.</string>
     <string name="help_rows">3, 4 ali 5 vrstic tipk. Postavitve, stranski gumbi in znaki dolgega pritiska sledijo številu vrstic.</string>
-    <string name="help_key_height">Naredi tipke višje ali nižje. Spremeni se samo višina, nikoli širina ali razmiki med tipkami.</string>
+    <string name="help_key_height">Naredi tipke višje ali nižje. Spremeni se samo višina, nikoli širina ali razmiki med tipkami. Pokončni in ležeči prikaz imata vsak svojo višino; spreminja jo tudi majhna ročica na vrhu tipkovnice.</string>
     <string name="help_row_spacing">Doda ali zmanjša prostor med vrsticami tipk. Nič drugega se ne spremeni.</string>
     <string name="help_side_offsets">Premakne stranske gumbe malo levo ali desno, npr. stran od zaobljenega roba zaslona, posebej za pokončni in ležeči prikaz.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Izberite predlogo (QWERTZ, QWERTY, AZERTY, Dvorak…) ali sami razporedite črke: tapnite dve tipki ali povlecite eno na drugo, da ju zamenjate. Spodaj so številska postavitev in strani simbolov, ki jih odpre njena tipka 1/2 – tam se strani dodajajo in brišejo; 0–9, ABC, tipko strani in Enter je mogoče samo premikati. Pri Klasični-1 in Klasični-2 je preslednica iz štirih kosov (␣), ki drug ob drugem tvorijo eno tipko.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Kje so prikazane kategorije emojijev ter vrstni red in stran gumbov za zapiranje, brisanje in presledek.</string>
     <string name="help_saved_layouts">Vaše shranjene postavitve in varnostne kopije, ustvarjene ob ponastavitvi in uvozu. Predogled, obnovitev postavitve in/ali barv, preimenovanje ali brisanje.</string>
     <string name="help_lp_alphabet">Držanje črke pokaže dodatne znake. Tukaj tapnite tipko, da ji dodate posebne črke, simbole ali emojije.</string>
-    <string name="help_lp_numeric">Enako za tipke številske postavitve in strani simbolov.</string>
+    <string name="help_lp_numeric">Enako za tipke številske postavitve in strani simbolov. Tipka, ki je tudi na drugi strani ali med črkami (npr. ? ali .), ima povsod enake znake.</string>
     <string name="help_lp_my_binds">Vse tipke z znaki dolgega pritiska na enem seznamu. Tapnite tipko, da jo spremenite.</string>
     <string name="help_lp_custom">Na dolgi pritisk tipke postavi poljubno besedilo, npr. vaš e-poštni naslov ali celo sporočilo. Vnese se natanko tako, kot je napisano.</string>
     <string name="help_colors_space">Barva preslednic: barva teme, obe enaki ali vsaka svoja.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Podrsajte navzgor po . za vejico in po ? za klicaj.</string>
     <string name="help_q_emoji">Emojiji</string>
     <string name="help_emoji">Tapnite 😊 ali podrsajte navzgor po 123 (pri 4 in 5 vrsticah).</string>
+    <string name="help_q_height">Višina tipkovnice</string>
+    <string name="help_height">Povlecite majhno ročico z dvema pikama na vrhu tipkovnice gor ali dol, da bodo tipke višje ali nižje. Spremeni višino trenutnega prikaza (pokončnega ali ležečega) in jo takoj shrani, tako kot drsniki za višino tipk.</string>
     <string name="about_version">Različica %1$s</string>
     <string name="about_privacy">Tipkovnica Antara nima dostopa do interneta in ničesar ne zbira. Vse, kar natipkate, in vse nastavitve ostanejo v vaši napravi, razen če jih sami izvozite.</string>
     <string name="about_licenses">Odprtokodne licence</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Jezik</string>
     <string name="language_system_default">Sistemski jezik</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Tipkovnica</string>
+    <string name="main_section_layout">Postavitev</string>
+    <string name="main_section_shape">Oblika in velikost</string>
+    <string name="main_section_customize">Prilagajanje</string>
+    <string name="main_section_language_theme">Jezik in tema</string>
+    <string name="main_section_typing">Tipkanje</string>
     <string name="shape_hexagon">Šestkotnik</string>
     <string name="shape_triangle">Trikotnik</string>
     <string name="shape_circle">Krog</string>

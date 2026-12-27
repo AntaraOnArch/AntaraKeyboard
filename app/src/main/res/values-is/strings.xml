@@ -7,6 +7,7 @@
     <string name="main_key_shape">Lögun lykla</string>
     <string name="main_keyboard_rows">Raðir lyklaborðs</string>
     <string name="main_key_height">Hæð lykla: %1$d%%</string>
+    <string name="main_key_height_landscape">Hæð lykla (lárétt): %1$d%%</string>
     <string name="main_row_spacing">Bil milli raða: %1$s</string>
     <string name="main_bind_long_press">Langt ýtt</string>
     <string name="main_colors">Litir</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Gerir Antara að lyklaborðinu sem þú skrifar með. Þú getur líka skipt um lyklaborð með lyklaborðstákninu á yfirlitsstikunni.</string>
     <string name="help_key_shape">Sexhyrndir, þríhyrndir, kringlóttir eða teningslaga lyklar. Forskoðunin fyrir neðan sýnir valið form. Klassískt-1 og Klassískt-2 eru símalyklaborð; hægt er að kveikja eða slökkva á talnaröð þeirra.</string>
     <string name="help_rows">3, 4 eða 5 lyklaraðir. Uppsetningar, hliðarhnappar og stafir við langt ýt fylgja fjölda raða.</string>
-    <string name="help_key_height">Gerir lyklana hærri eða lægri. Aðeins hæðin breytist, aldrei breiddin eða bilið milli lykla.</string>
+    <string name="help_key_height">Gerir lyklana hærri eða lægri. Aðeins hæðin breytist, aldrei breiddin eða bilið milli lykla. Lóðrétt og lárétt staða hafa hvor sína hæð; litla handfangið efst á lyklaborðinu breytir henni líka.</string>
     <string name="help_row_spacing">Bætir við eða minnkar bilið milli lyklaraða. Ekkert annað breytist.</string>
     <string name="help_side_offsets">Færir hliðarhnappana aðeins til vinstri eða hægri, t.d. frá ávölum skjábrún, sér fyrir lóðrétta og lárétta stöðu.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Veldu forstillingu (QWERTZ, QWERTY, AZERTY, Dvorak…) eða raðaðu stöfunum sjálf(ur): ýttu á tvo lykla eða dragðu einn á annan til að víxla þeim. Fyrir neðan eru talnauppsetningin og táknasíðurnar sem lykill hennar 1/2 opnar – þar er síðum bætt við og þeim eytt; 0–9, ABC, síðulykilinn og Enter er aðeins hægt að færa. Í Klassískt-1 og Klassískt-2 er bilstöngin úr fjórum hlutum (␣) sem mynda einn lykil þegar þeir eru hlið við hlið.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Hvar emoji-flokkarnir birtast, og röð og hlið hnappanna fyrir loka, eyða og bil.</string>
     <string name="help_saved_layouts">Vistaðar uppsetningar og afritin sem verða til við endurstillingu og innflutning. Forskoðaðu, endurheimtu uppsetningu og/eða liti, endurnefndu eða eyddu.</string>
     <string name="help_lp_alphabet">Ef haldið er á staf birtast fleiri stafir. Ýttu hér á lykil til að bæta við hann sérstöfum, táknum eða emoji.</string>
-    <string name="help_lp_numeric">Sama fyrir lyklana í talnauppsetningunni og á táknasíðunum.</string>
+    <string name="help_lp_numeric">Sama fyrir lyklana í talnauppsetningunni og á táknasíðunum. Lykill sem er líka á annarri síðu eða meðal stafanna (t.d. ? eða .) hefur alls staðar sömu stafi.</string>
     <string name="help_lp_my_binds">Allir lyklar með stafi við langt ýt á einum lista. Ýttu á einn til að breyta honum.</string>
     <string name="help_lp_custom">Setur hvaða texta sem er á langt ýt lykils, t.d. netfangið þitt eða heil skilaboð. Hann er sleginn inn nákvæmlega eins og hann er skrifaður.</string>
     <string name="help_colors_space">Litur bilstanganna: litur þemans, báðar eins eða hvor með sinn.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Strjúktu upp á . fyrir kommu og á ? fyrir upphrópunarmerki.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Ýttu á 😊 eða strjúktu upp á 123 (með 4 og 5 röðum).</string>
+    <string name="help_q_height">Hæð lyklaborðs</string>
+    <string name="help_height">Dragðu litla handfangið með tveimur punktum efst á lyklaborðinu upp eða niður til að gera lyklana hærri eða lægri. Það breytir hæðinni fyrir núverandi stöðu (lóðrétta eða lárétta) og vistar hana strax, eins og sleðarnir fyrir hæð lykla.</string>
     <string name="about_version">Útgáfa %1$s</string>
     <string name="about_privacy">Antara lyklaborð hefur engan netaðgang og safnar engu. Allt sem þú skrifar og allar stillingar haldast á tækinu þínu, nema þú flytjir þær út sjálf(ur).</string>
     <string name="about_licenses">Opnar hugbúnaðarleyfisveitingar</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Tungumál</string>
     <string name="language_system_default">Tungumál kerfis</string>
     <string name="main_theme">Þema</string>
+    <string name="main_section_keyboard">Lyklaborð</string>
+    <string name="main_section_layout">Uppsetning</string>
+    <string name="main_section_shape">Lögun og stærð</string>
+    <string name="main_section_customize">Sérsnið</string>
+    <string name="main_section_language_theme">Tungumál og þema</string>
+    <string name="main_section_typing">Innsláttur</string>
     <string name="shape_hexagon">Sexhyrningur</string>
     <string name="shape_triangle">Þríhyrningur</string>
     <string name="shape_circle">Hringur</string>

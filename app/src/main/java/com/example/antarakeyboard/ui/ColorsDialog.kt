@@ -1,12 +1,10 @@
 package com.example.antarakeyboard.ui
 
 import android.app.Activity
-import android.app.Dialog
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.AdapterView
 import android.widget.Button
 import android.widget.CheckBox
@@ -18,6 +16,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isNotEmpty
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.data.PrefsManager
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.extensions.themeColor
@@ -59,8 +58,7 @@ class ColorsDialog(
     )
 
     fun show(initialSection: Int = SECTION_SPACE): OpenPopup {
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
         dialog.setContentView(R.layout.dialog_colors)
 
         val spinnerSection = dialog.findViewById<Spinner>(R.id.spinnerColorsSection)
@@ -219,10 +217,10 @@ class ColorsDialog(
 
     private fun buildSideButtonsColorsPage(page: LinearLayout, onChanged: () -> Unit) {
         var useThemeBg = KeyboardPrefs.getSideButtonsUseThemeBg(activity)
-        // Theme look = no background + theme icon color; start from it so turning the theme off keeps the look
-        var bg = if (useThemeBg) Color.TRANSPARENT else KeyboardPrefs.getSideButtonsBg(activity)
+        val isDark = PrefsManager.isDarkMode(activity)
+        // Theme look = the quiet fill + theme icon color; start from it so turning the theme off keeps the look
+        var bg = if (useThemeBg) KeyboardPrefs.resolveQuietFill(activity, isDark) else KeyboardPrefs.getSideButtonsBg(activity)
         var textColor = if (useThemeBg) {
-            val isDark = PrefsManager.isDarkMode(activity)
             KeyboardPrefs.themeSideIconColor(
                 activity, isDark, activity.themeColor(R.attr.edgeIconText, if (isDark) Color.WHITE else Color.BLACK)
             )
@@ -298,7 +296,7 @@ class ColorsDialog(
         // Per-key colors: tap a key to edit it
         val individualContainer = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         val grid = GridLayout(activity).apply { columnCount = 5 }
-        val layout = KeyboardPrefs.loadAlphabetLayoutForRowCount(activity, KeyboardPrefs.getLayoutId(activity))
+        val layout = LayoutStorage.loadAlphabet(activity, KeyboardPrefs.getLayoutId(activity))
         val labels = layout.rows.asSequence().flatMap { it.keys }
             .map { it.label }
             .filter { it.isNotBlank() && it !in setOf(" ", "↵", "⇧", "⌫", "😊") }
@@ -373,8 +371,7 @@ class ColorsDialog(
         var bg = current?.first ?: themeColors.keyFill
         var textColor = current?.second ?: themeColors.keyText
 
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
 
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL

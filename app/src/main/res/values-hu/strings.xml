@@ -7,6 +7,7 @@
     <string name="main_key_shape">Billentyűforma</string>
     <string name="main_keyboard_rows">Billentyűsorok</string>
     <string name="main_key_height">Billentyűmagasság: %1$d%%</string>
+    <string name="main_key_height_landscape">Billentyűmagasság (fekvő): %1$d%%</string>
     <string name="main_row_spacing">Sorköz: %1$s</string>
     <string name="main_bind_long_press">Hosszú nyomás</string>
     <string name="main_colors">Színek</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Az Antarát teszi azzá a billentyűzetté, amellyel gépel. A navigációs sáv billentyűzetikonjával is válthat.</string>
     <string name="help_key_shape">Hatszög, háromszög, kör vagy kocka alakú billentyűk. Az alábbi előnézet a kiválasztott formát mutatja. A Klasszikus-1 és a Klasszikus-2 telefonos billentyűzet; a számsoruk be- és kikapcsolható.</string>
     <string name="help_rows">3, 4 vagy 5 billentyűsor. A kiosztások, oldalsó gombok és hosszú nyomásos karakterek a sorok számát követik.</string>
-    <string name="help_key_height">Magasabbá vagy alacsonyabbá teszi a billentyűket. Csak a magasság változik, a szélesség és a billentyűk közti hézag soha.</string>
+    <string name="help_key_height">Magasabbá vagy alacsonyabbá teszi a billentyűket. Csak a magasság változik, a szélesség és a billentyűk közti hézag soha. Álló és fekvő nézetben külön magasság van; a billentyűzet tetején lévő kis fogantyú is ezt módosítja.</string>
     <string name="help_row_spacing">Növeli vagy csökkenti a billentyűsorok közti helyet. Más nem változik.</string>
     <string name="help_side_offsets">Kicsit balra vagy jobbra tolja az oldalsó gombokat, pl. a lekerekített képernyőszéltől távolabb, külön álló és fekvő nézetben.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Válasszon sablont (QWERTZ, QWERTY, AZERTY, Dvorak…), vagy rendezze el saját maga a betűket: koppintson két billentyűre, vagy húzzon egyet a másikra a cseréhez. Alatta a számkiosztás és a szimbólumoldalak, amelyeket az 1/2 billentyűje nyit meg – ott lehet oldalakat hozzáadni és törölni; a 0–9, az ABC, az oldalbillentyű és az Enter csak áthelyezhető. A Klasszikus-1 és a Klasszikus-2 szóköze négy darabból (␣) áll, amelyek egymás mellett egy billentyűt alkotnak.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Hol jelennek meg az emojikategóriák, valamint a bezárás, törlés és szóköz gombok sorrendje és oldala.</string>
     <string name="help_saved_layouts">A mentett kiosztásai és a visszaállításkor és importáláskor készült biztonsági mentések. Előnézet, kiosztás és/vagy színek visszaállítása, átnevezés vagy törlés.</string>
     <string name="help_lp_alphabet">Egy betű nyomva tartása további karaktereket mutat. Itt koppintson egy billentyűre, hogy különleges betűket, szimbólumokat vagy emojikat adjon hozzá.</string>
-    <string name="help_lp_numeric">Ugyanez a számkiosztás és a szimbólumoldalak billentyűire.</string>
+    <string name="help_lp_numeric">Ugyanez a számkiosztás és a szimbólumoldalak billentyűire. Az a billentyű, amely egy másik oldalon vagy a betűk között is szerepel (pl. ? vagy .), mindenhol ugyanazokat a karaktereket kínálja.</string>
     <string name="help_lp_my_binds">Minden hosszú nyomásos karakterrel rendelkező billentyű egy listában. Koppintson egyre a módosításhoz.</string>
     <string name="help_lp_custom">Bármilyen szöveget tesz egy billentyű hosszú nyomására, pl. az e-mail-címét vagy egy egész üzenetet. Pontosan úgy íródik be, ahogy megadta.</string>
     <string name="help_colors_space">A szóközbillentyűk színe: a téma színe, mindkettő azonos, vagy mindegyiknek saját.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Húzza felfelé az ujját a . billentyűn vesszőért, a ? billentyűn felkiáltójelért.</string>
     <string name="help_q_emoji">Emojik</string>
     <string name="help_emoji">Koppintson a 😊-ra, vagy húzza felfelé az ujját a 123-on (4 és 5 sornál).</string>
+    <string name="help_q_height">Billentyűzet magassága</string>
+    <string name="help_height">Húzza fel vagy le a billentyűzet tetején lévő kis, kétpöttyös fogantyút, hogy a billentyűk magasabbak vagy alacsonyabbak legyenek. Az aktuális nézet (álló vagy fekvő) magasságát módosítja, és azonnal menti, mint a billentyűmagasság csúszkái.</string>
     <string name="about_version">Verzió: %1$s</string>
     <string name="about_privacy">Az Antara billentyűzet nem fér hozzá az internethez, és semmit sem gyűjt. Minden, amit begépel, és minden beállítás az eszközén marad, hacsak nem exportálja őket.</string>
     <string name="about_licenses">Nyílt forráskódú licencek</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Nyelv</string>
     <string name="language_system_default">Rendszer nyelve</string>
     <string name="main_theme">Téma</string>
+    <string name="main_section_keyboard">Billentyűzet</string>
+    <string name="main_section_layout">Kiosztás</string>
+    <string name="main_section_shape">Forma és méret</string>
+    <string name="main_section_customize">Testreszabás</string>
+    <string name="main_section_language_theme">Nyelv és téma</string>
+    <string name="main_section_typing">Gépelés</string>
     <string name="shape_hexagon">Hatszög</string>
     <string name="shape_triangle">Háromszög</string>
     <string name="shape_circle">Kör</string>

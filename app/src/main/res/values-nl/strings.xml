@@ -7,6 +7,7 @@
     <string name="main_key_shape">Toetsvorm</string>
     <string name="main_keyboard_rows">Toetsenbordrijen</string>
     <string name="main_key_height">Toetshoogte: %1$d%%</string>
+    <string name="main_key_height_landscape">Toetshoogte (liggend): %1$d%%</string>
     <string name="main_row_spacing">Rijafstand: %1$s</string>
     <string name="main_bind_long_press">Lang indrukken</string>
     <string name="main_colors">Kleuren</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Maakt Antara het toetsenbord waarmee je typt. Je kunt ook wisselen via het toetsenbordpictogram in de navigatiebalk.</string>
     <string name="help_key_shape">Zeshoekige, driehoekige, ronde of kubusvormige toetsen. Het voorbeeld eronder toont de gekozen vorm. Klassiek-1 en Klassiek-2 zijn telefoontoetsenborden; hun cijferrij kan aan- of uitgezet worden.</string>
     <string name="help_rows">3, 4 of 5 rijen toetsen. Indelingen, zijknoppen en tekens voor lang indrukken volgen het aantal rijen.</string>
-    <string name="help_key_height">Maakt de toetsen hoger of lager. Alleen de hoogte verandert, nooit de breedte of de ruimte tussen toetsen.</string>
+    <string name="help_key_height">Maakt de toetsen hoger of lager. Alleen de hoogte verandert, nooit de breedte of de ruimte tussen toetsen. Staand en liggend hebben elk een eigen hoogte; het kleine handvat boven aan het toetsenbord verandert die ook.</string>
     <string name="help_row_spacing">Voegt ruimte toe tussen de toetsenrijen of haalt die weg. Verder verandert er niets.</string>
     <string name="help_side_offsets">Verschuift de zijknoppen een beetje naar links of rechts, bijv. weg van een afgeronde schermrand, apart voor staand en liggend.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Kies een voorinstelling (QWERTZ, QWERTY, AZERTY, Dvorak…) of zet de letters zelf neer: tik op twee toetsen of sleep er één op een andere om ze te wisselen. Daaronder staan de cijferindeling en de symbolenpagina\'s die de toets 1/2 opent – daar voeg je pagina\'s toe en verwijder je ze; 0–9, ABC, de paginatoets en Enter kunnen alleen verplaatst worden. Bij Klassiek-1 en Klassiek-2 bestaat de spatie uit vier stukken (␣) die naast elkaar één toets vormen.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Waar de emojicategorieën staan, en de volgorde en kant van de knoppen voor sluiten, wissen en spatie.</string>
     <string name="help_saved_layouts">Je opgeslagen indelingen en de back-ups van Resetten en Importeren. Bekijk er één, zet de indeling en/of kleuren terug, wijzig de naam of verwijder.</string>
     <string name="help_lp_alphabet">Een letter vasthouden toont extra tekens. Tik hier op een toets om er speciale letters, symbolen of emoji aan toe te voegen.</string>
-    <string name="help_lp_numeric">Hetzelfde voor de toetsen van de cijferindeling en de symbolenpagina\'s.</string>
+    <string name="help_lp_numeric">Hetzelfde voor de toetsen van de cijferindeling en de symbolenpagina\'s. Een toets die ook op een andere pagina of tussen de letters staat (zoals ? of .), heeft overal dezelfde tekens.</string>
     <string name="help_lp_my_binds">Alle toetsen met tekens voor lang indrukken in één lijst. Tik erop om ze te wijzigen.</string>
     <string name="help_lp_custom">Zet willekeurige tekst onder lang indrukken van een toets, bijv. je e-mailadres of een heel bericht. Die wordt precies zo getypt als geschreven.</string>
     <string name="help_colors_space">De kleur van de spatietoetsen: themakleur, beide gelijk of elk een eigen kleur.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Veeg omhoog over . voor een komma en over ? voor een uitroepteken.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Tik op 😊 of veeg omhoog over 123 (bij 4 en 5 rijen).</string>
+    <string name="help_q_height">Toetsenbordhoogte</string>
+    <string name="help_height">Sleep het kleine handvat met twee puntjes boven aan het toetsenbord omhoog of omlaag om de toetsen hoger of lager te maken. Het verandert de hoogte van de huidige stand (staand of liggend) en slaat die meteen op, net als de schuifregelaars voor de toetshoogte.</string>
     <string name="about_version">Versie %1$s</string>
     <string name="about_privacy">Antara Toetsenbord heeft geen internettoegang en verzamelt niets. Alles wat je typt en alle instellingen blijven op je apparaat, tenzij je ze zelf exporteert.</string>
     <string name="about_licenses">Opensourcelicenties</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Taal</string>
     <string name="language_system_default">Systeemtaal</string>
     <string name="main_theme">Thema</string>
+    <string name="main_section_keyboard">Toetsenbord</string>
+    <string name="main_section_layout">Indeling</string>
+    <string name="main_section_shape">Vorm en grootte</string>
+    <string name="main_section_customize">Aanpassen</string>
+    <string name="main_section_language_theme">Taal en thema</string>
+    <string name="main_section_typing">Typen</string>
     <string name="shape_hexagon">Zeshoek</string>
     <string name="shape_triangle">Driehoek</string>
     <string name="shape_circle">Cirkel</string>

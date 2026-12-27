@@ -7,6 +7,7 @@
     <string name="main_key_shape">Форма клавиш</string>
     <string name="main_keyboard_rows">Ряды клавиатуры</string>
     <string name="main_key_height">Высота клавиш: %1$d %%</string>
+    <string name="main_key_height_landscape">Высота клавиш (альбомная): %1$d %%</string>
     <string name="main_row_spacing">Расстояние между рядами: %1$s</string>
     <string name="main_bind_long_press">Долгое нажатие</string>
     <string name="main_colors">Цвета</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Делает Антару клавиатурой для ввода. Сменить клавиатуру можно и значком клавиатуры на панели навигации.</string>
     <string name="help_key_shape">Клавиши-шестиугольники, треугольники, круги или кубы. Ниже показан выбранный вид. Классическая-1 и Классическая-2 — клавиатуры как на телефоне; их ряд цифр можно включить или выключить.</string>
     <string name="help_rows">3, 4 или 5 рядов клавиш. Раскладки, боковые кнопки и символы долгого нажатия следуют числу рядов.</string>
-    <string name="help_key_height">Делает клавиши выше или ниже. Меняется только высота, никогда не ширина и не промежутки между клавишами.</string>
+    <string name="help_key_height">Делает клавиши выше или ниже. Меняется только высота, никогда не ширина и не промежутки между клавишами. У книжной и альбомной ориентации своя высота; её также меняет маленькая ручка вверху клавиатуры.</string>
     <string name="help_row_spacing">Добавляет или убирает промежуток между рядами клавиш. Больше ничего не меняется.</string>
     <string name="help_side_offsets">Сдвигает боковые кнопки немного влево или вправо, например от закруглённого края экрана, отдельно для книжной и альбомной ориентации.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Выберите готовую раскладку (QWERTZ, QWERTY, AZERTY, Dvorak…) или расставьте буквы сами: нажмите две клавиши или перетащите одну на другую, чтобы поменять их местами. Ниже цифровая раскладка и страницы символов, которые открывает её клавиша 1/2, – там страницы можно добавлять и удалять; 0–9, ABC, клавишу страницы и Enter можно только перемещать. В Классической-1 и Классической-2 пробел состоит из четырёх частей (␣), которые рядом образуют одну клавишу.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Где показаны категории эмодзи, а также порядок и сторона кнопок закрытия, удаления и пробела.</string>
     <string name="help_saved_layouts">Ваши сохранённые раскладки и резервные копии, созданные сбросом и импортом. Просмотр, восстановление раскладки и/или цветов, переименование, удаление.</string>
     <string name="help_lp_alphabet">Удержание буквы показывает дополнительные символы. Нажмите здесь на клавишу, чтобы добавить ей особые буквы, символы или эмодзи.</string>
-    <string name="help_lp_numeric">То же для клавиш цифровой раскладки и страниц символов.</string>
+    <string name="help_lp_numeric">То же для клавиш цифровой раскладки и страниц символов. Клавиша, которая есть и на другой странице или среди букв (например ? или .), везде имеет одинаковые символы.</string>
     <string name="help_lp_my_binds">Все клавиши с символами долгого нажатия в одном списке. Нажмите на клавишу, чтобы изменить её.</string>
     <string name="help_lp_custom">Назначает долгому нажатию клавиши любой текст, например адрес электронной почты или целое сообщение. Он вводится в точности как написан.</string>
     <string name="help_colors_space">Цвет клавиш пробела: цвет темы, обе одинаковые или у каждой свой.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Проведите вверх по . для запятой и по ? для восклицательного знака.</string>
     <string name="help_q_emoji">Эмодзи</string>
     <string name="help_emoji">Нажмите 😊 или проведите вверх по 123 (при 4 и 5 рядах).</string>
+    <string name="help_q_height">Высота клавиатуры</string>
+    <string name="help_height">Потяните маленькую ручку с двумя точками вверху клавиатуры вверх или вниз, чтобы клавиши стали выше или ниже. Она меняет высоту для текущей ориентации (книжной или альбомной) и сразу её сохраняет, как ползунки высоты клавиш.</string>
     <string name="about_version">Версия %1$s</string>
     <string name="about_privacy">Антара клавиатура не имеет доступа к интернету и ничего не собирает. Всё, что вы вводите, и все настройки остаются на вашем устройстве, если вы сами их не экспортируете.</string>
     <string name="about_licenses">Лицензии открытого ПО</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Язык</string>
     <string name="language_system_default">Язык системы</string>
     <string name="main_theme">Тема</string>
+    <string name="main_section_keyboard">Клавиатура</string>
+    <string name="main_section_layout">Раскладка</string>
+    <string name="main_section_shape">Форма и размер</string>
+    <string name="main_section_customize">Настройка</string>
+    <string name="main_section_language_theme">Язык и тема</string>
+    <string name="main_section_typing">Набор текста</string>
     <string name="shape_hexagon">Шестиугольник</string>
     <string name="shape_triangle">Треугольник</string>
     <string name="shape_circle">Круг</string>

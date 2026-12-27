@@ -7,6 +7,7 @@
     <string name="main_key_shape">Forma dei tasti</string>
     <string name="main_keyboard_rows">Righe della tastiera</string>
     <string name="main_key_height">Altezza dei tasti: %1$d%%</string>
+    <string name="main_key_height_landscape">Altezza dei tasti (orizzontale): %1$d%%</string>
     <string name="main_row_spacing">Spazio tra le righe: %1$s</string>
     <string name="main_bind_long_press">Pressione prolungata</string>
     <string name="main_colors">Colori</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Rende Antara la tastiera con cui scrivi. Puoi cambiare tastiera anche dall\'icona della tastiera nella barra di navigazione.</string>
     <string name="help_key_shape">Tasti esagonali, triangolari, rotondi o a cubo. L\'anteprima sotto mostra la forma scelta. Classica-1 e Classica-2 sono tastiere da telefono; la loro riga dei numeri si può attivare o disattivare.</string>
     <string name="help_rows">3, 4 o 5 file di tasti. Layout, pulsanti laterali e caratteri a pressione prolungata seguono il numero di file.</string>
-    <string name="help_key_height">Rende i tasti più alti o più bassi. Cambia solo l\'altezza, mai la larghezza o lo spazio tra i tasti.</string>
+    <string name="help_key_height">Rende i tasti più alti o più bassi. Cambia solo l\'altezza, mai la larghezza o lo spazio tra i tasti. Verticale e orizzontale hanno ciascuno la propria altezza; la cambia anche la piccola maniglia in cima alla tastiera.</string>
     <string name="help_row_spacing">Aggiunge o toglie spazio tra le file di tasti. Nient\'altro cambia.</string>
     <string name="help_side_offsets">Sposta un po\' i pulsanti laterali a sinistra o a destra, ad es. lontano da un bordo arrotondato dello schermo, separatamente per verticale e orizzontale.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Scegli un modello (QWERTZ, QWERTY, AZERTY, Dvorak…) o disponi tu le lettere: tocca due tasti o trascinane uno sull\'altro per scambiarli. Sotto ci sono il layout numerico e le pagine di simboli che apre il suo tasto 1/2 – lì si aggiungono ed eliminano pagine; 0–9, ABC, il tasto pagina e Invio si possono solo spostare. In Classica-1 e Classica-2 lo spazio è di quattro pezzi (␣) che, uno accanto all\'altro, formano un solo tasto.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Dove compaiono le categorie emoji, e l\'ordine e il lato dei pulsanti chiudi, cancella e spazio.</string>
     <string name="help_saved_layouts">I tuoi layout salvati e i backup creati da Ripristina e Importa. Anteprima, ripristino di layout e/o colori, rinomina o eliminazione.</string>
     <string name="help_lp_alphabet">Tenendo premuta una lettera compaiono altri caratteri. Tocca qui un tasto per aggiungergli lettere speciali, simboli o emoji.</string>
-    <string name="help_lp_numeric">Lo stesso per i tasti del layout numerico e delle pagine di simboli.</string>
+    <string name="help_lp_numeric">Lo stesso per i tasti del layout numerico e delle pagine di simboli. Un tasto che si trova anche in un\'altra pagina o tra le lettere (come ? o .) ha ovunque gli stessi caratteri.</string>
     <string name="help_lp_my_binds">Tutti i tasti con caratteri a pressione prolungata, in un unico elenco. Toccane uno per modificarlo.</string>
     <string name="help_lp_custom">Mette qualsiasi testo sulla pressione prolungata di un tasto, ad es. il tuo indirizzo e-mail o un intero messaggio. Viene digitato esattamente come scritto.</string>
     <string name="help_colors_space">Il colore dei tasti spazio: colore del tema, entrambi uguali o ciascuno il suo.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Scorri verso l\'alto su . per la virgola e su ? per il punto esclamativo.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Tocca 😊 o scorri verso l\'alto su 123 (con 4 e 5 file).</string>
+    <string name="help_q_height">Altezza della tastiera</string>
+    <string name="help_height">Trascina in su o in giù la piccola maniglia con due punti in cima alla tastiera per rendere i tasti più alti o più bassi. Cambia l\'altezza dell\'orientamento attuale (verticale o orizzontale) e la salva subito, come i cursori dell\'altezza dei tasti.</string>
     <string name="about_version">Versione %1$s</string>
     <string name="about_privacy">La Tastiera Antara non ha accesso a Internet e non raccoglie nulla. Tutto ciò che scrivi e tutte le impostazioni restano sul tuo dispositivo, a meno che non le esporti tu.</string>
     <string name="about_licenses">Licenze open source</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Lingua</string>
     <string name="language_system_default">Lingua di sistema</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Tastiera</string>
+    <string name="main_section_layout">Layout</string>
+    <string name="main_section_shape">Forma e dimensioni</string>
+    <string name="main_section_customize">Personalizza</string>
+    <string name="main_section_language_theme">Lingua e tema</string>
+    <string name="main_section_typing">Digitazione</string>
     <string name="shape_hexagon">Esagono</string>
     <string name="shape_triangle">Triangolo</string>
     <string name="shape_circle">Cerchio</string>

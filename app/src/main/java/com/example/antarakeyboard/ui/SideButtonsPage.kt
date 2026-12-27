@@ -28,7 +28,7 @@ class SideButtonsPage(private val activity: Activity) {
         container.removeAllViews()
 
         // Layout id: 3 / 4 / 5 rows, or a classic shape (6 slots like 5 rows: left + right per letter row)
-        val selectedRowCount = KeyboardPrefs.getLayoutId(activity)
+        val layoutId = KeyboardPrefs.getLayoutId(activity)
 
         val title = TextView(activity).apply {
             text = activity.getString(R.string.side_title)
@@ -38,7 +38,7 @@ class SideButtonsPage(private val activity: Activity) {
         }
 
         val hint = TextView(activity).apply {
-            text = when (selectedRowCount) {
+            text = when (layoutId) {
                 4 -> activity.getString(R.string.side_hint_4)
                 3 -> activity.getString(R.string.side_hint_3)
                 ClassicLayouts.LAYOUT_CLASSIC -> activity.getString(R.string.side_hint_classic)
@@ -50,7 +50,7 @@ class SideButtonsPage(private val activity: Activity) {
         }
 
         val grid = GridLayout(activity).apply {
-            rowCount = when (selectedRowCount) {
+            rowCount = when (layoutId) {
                 3 -> 3
                 4 -> 4
                 else -> 3
@@ -58,7 +58,7 @@ class SideButtonsPage(private val activity: Activity) {
             columnCount = 2
         }
 
-        val slotCount = when (selectedRowCount) {
+        val slotCount = when (layoutId) {
             3 -> 3
             4 -> 4
             else -> 6
@@ -71,7 +71,7 @@ class SideButtonsPage(private val activity: Activity) {
             slots.add(
                 EdgeSlot(
                     index = i,
-                    side = fixedSideForRowCount(selectedRowCount, i),
+                    side = fixedSideForRowCount(layoutId, i),
                     type = EdgeActionType.NONE
                 )
             )
@@ -84,7 +84,7 @@ class SideButtonsPage(private val activity: Activity) {
         fun fixSlotPosition(i: Int, s: EdgeSlot): EdgeSlot {
             return s.copy(
                 index = i,
-                side = fixedSideForRowCount(selectedRowCount, i)
+                side = fixedSideForRowCount(layoutId, i)
             )
         }
 
@@ -110,7 +110,7 @@ class SideButtonsPage(private val activity: Activity) {
 
             slots.forEachIndexed { index, slot ->
                 val btn = activity.mainButton().apply {
-                    text = when (selectedRowCount) {
+                    text = when (layoutId) {
                         4 -> {
                             val rowLabel = activity.getString(R.string.side_row_label, index.coerceAtMost(3) + 1)
                             "$rowLabel • ${slot.label.ifBlank { activity.getString(R.string.edge_none) }}"
@@ -182,13 +182,13 @@ class SideButtonsPage(private val activity: Activity) {
                     }
                 }
 
-                val col = if (fixedSideForRowCount(selectedRowCount, index) == EdgePos.Side.LEFT) {
+                val col = if (fixedSideForRowCount(layoutId, index) == EdgePos.Side.LEFT) {
                     0
                 } else {
                     1
                 }
 
-                val row = when (selectedRowCount) {
+                val row = when (layoutId) {
                     4 -> index
                     else -> index / 2
                 }

@@ -2,7 +2,6 @@ package com.example.antarakeyboard.ui
 
 import androidx.core.content.ContextCompat
 import com.example.antarakeyboard.R
-import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -10,7 +9,6 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.Gravity
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -26,6 +24,7 @@ import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.deepCopy
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.MAX_LONG_PRESS_BINDINGS
 import com.example.antarakeyboard.service.EmojiCategory
@@ -49,7 +48,7 @@ class LongPressEditorBinder(
             buildKeyboardUI()
         }
 
-    private val cfg: KeyboardConfig = deepCopy(initial)
+    private val cfg: KeyboardConfig = initial.deepCopy()
 
     private var keyboardContainer: LinearLayout? = null
 
@@ -73,7 +72,8 @@ class LongPressEditorBinder(
             PickerCategory("→", context.getString(R.string.lp_cat_arrows)) { SpecialChars.ARROWS }
         ) + EmojiCategory.entries
             .filter { it != EmojiCategory.RECENT }
-            .map { PickerCategory(it.icon, context.getString(it.nameRes), it.emojisProvider) }
+            // Only emojis this device can draw, as in the keyboard's emoji panel
+            .map { category -> PickerCategory(category.icon, context.getString(category.nameRes)) { category.drawableEmojis } }
     }
 
     /** Symbols used in the default numeric / symbols / horizontal layouts that SpecialChars doesn't list. */
@@ -166,8 +166,8 @@ class LongPressEditorBinder(
     fun refresh() = buildKeyboardUI()
 
     /**
-     * Takes over the binds another binder saved (both symbols pages share the numeric binds, per
-     * key label), so this one never saves its older copy of them back.
+     * Takes over the binds another binder saved (every page shares the binds per key label), so
+     * this one never saves its older copy of them back.
      */
     fun syncBinds(binds: Map<String, List<String>>) {
         (cfg.rows.flatMap { it.keys } + cfg.specialLeft + cfg.specialRight).forEach { key ->
@@ -241,9 +241,8 @@ class LongPressEditorBinder(
 
         // Same look as the Set layout editor keys
         val keyView = KeyView(context).apply {
-            text = editorLabel(key.label, pageKeyText, KeyboardPrefs.getShape(context).isClassic)
+            text = editorLabel(key.label, pageKeyText)
             gravity = Gravity.CENTER
-            textSize = 16f
             includeFontPadding = false
             isAllCaps = false
             shape = userShape
@@ -304,8 +303,7 @@ class LongPressEditorBinder(
     private fun isMarker(s: String) = s.startsWith("__") && s.endsWith("__")
 
     private fun showLongPressPickerForKey(key: KeyConfig, onClosed: () -> Unit = {}) {
-        val dialog = Dialog(context)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = context.popupDialog()
 
         val selectedBg = GradientDrawable().apply {
             cornerRadius = 8.dp(context).toFloat()
@@ -502,23 +500,5 @@ class LongPressEditorBinder(
         dialog.show()
         dialog.window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         dialog.window?.setLayout(dialogW, ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
-
-    private fun deepCopy(src: KeyboardConfig): KeyboardConfig {
-        return KeyboardConfig(
-            rows = src.rows.map { row ->
-                row.copy(
-                    keys = row.keys.map {
-                        it.copy(longPressBindings = it.longPressBindings.toMutableList())
-                    }.toMutableList()
-                )
-            }.toMutableList(),
-            specialLeft = src.specialLeft.map {
-                it.copy(longPressBindings = it.longPressBindings.toMutableList())
-            }.toMutableList(),
-            specialRight = src.specialRight.map {
-                it.copy(longPressBindings = it.longPressBindings.toMutableList())
-            }.toMutableList()
-        )
     }
 }

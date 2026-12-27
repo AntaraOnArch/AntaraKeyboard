@@ -26,6 +26,16 @@ data class KeyboardConfig(
 /** Most long-press bindings one key can hold (keeps the popup on screen). */
 const val MAX_LONG_PRESS_BINDINGS = 46
 
+/** A copy whose rows, keys and binding lists can be changed without touching this one. */
+fun KeyboardConfig.deepCopy(): KeyboardConfig {
+    fun copyKey(key: KeyConfig) = key.copy(longPressBindings = key.longPressBindings.toMutableList())
+    return KeyboardConfig(
+        rows = rows.map { row -> row.copy(keys = row.keys.map(::copyKey).toMutableList()) }.toMutableList(),
+        specialLeft = specialLeft.map(::copyKey).toMutableList(),
+        specialRight = specialRight.map(::copyKey).toMutableList()
+    )
+}
+
 fun KeyboardConfig.findKey(label: String): KeyConfig? {
     rows.forEach { row ->
         row.keys.firstOrNull { it.label == label }?.let { return it }

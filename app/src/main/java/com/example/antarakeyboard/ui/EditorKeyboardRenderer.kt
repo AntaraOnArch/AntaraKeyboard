@@ -13,12 +13,12 @@ import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyboardConfig
 
 /**
- * A key's label in the editors: the page switch shows [pageKeyText] (`2/3`); on a classic shape
- * each space piece shows ␣, so the pieces of the space key can be told from empty places.
+ * A key's label in the editors: the page switch shows [pageKeyText] (`2/3`); a space key shows ␣
+ * (on a classic shape every piece of the space key), so it can be told from an empty place.
  */
-fun editorLabel(label: String, pageKeyText: String?, classic: Boolean): String = when {
+fun editorLabel(label: String, pageKeyText: String?): String = when {
     label in NumericPages.PAGE_SWITCH -> pageKeyText ?: label
-    label == " " && classic -> "␣"
+    label == " " -> "␣"
     else -> label.ifBlank { "" }
 }
 

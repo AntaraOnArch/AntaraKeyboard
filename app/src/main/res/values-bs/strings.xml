@@ -7,6 +7,7 @@
     <string name="main_key_shape">Oblik tipki</string>
     <string name="main_keyboard_rows">Broj redova</string>
     <string name="main_key_height">Visina tipki: %1$d%%</string>
+    <string name="main_key_height_landscape">Visina tipki (horizontalno): %1$d%%</string>
     <string name="main_row_spacing">Razmak između redova: %1$s</string>
     <string name="main_bind_long_press">Dugi pritisak</string>
     <string name="main_colors">Boje</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Postavlja Antaru kao tastaturu kojom kucate. Tastaturu možete promijeniti i ikonom tastature na navigacijskoj traci.</string>
     <string name="help_key_shape">Tipke u obliku šestougla, trougla, kruga ili kocke. Pregled ispod prikazuje odabrani oblik. Klasična-1 i Klasična-2 su tastature kao na telefonu; njihov red brojeva može se uključiti ili isključiti.</string>
     <string name="help_rows">3, 4 ili 5 redova tipki. Rasporedi, bočna dugmad i znakovi dugog pritiska prate broj redova.</string>
-    <string name="help_key_height">Tipke postaju više ili niže. Mijenja se samo visina, nikad širina ni razmaci između tipki.</string>
+    <string name="help_key_height">Tipke postaju više ili niže. Mijenja se samo visina, nikad širina ni razmaci između tipki. Uspravni i položeni prikaz imaju svaki svoju visinu; mijenja je i mala ručka na vrhu tastature.</string>
     <string name="help_row_spacing">Dodaje ili smanjuje razmak između redova tipki. Ništa drugo se ne mijenja.</string>
     <string name="help_side_offsets">Pomjera bočnu dugmad malo lijevo ili desno, npr. dalje od zaobljene ivice ekrana, posebno za uspravni i položeni prikaz.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Odaberite šablon (QWERTZ, QWERTY, AZERTY, Dvorak…) ili sami složite slova: dodirnite dvije tipke ili prevucite jednu na drugu da ih zamijenite. Ispod su numerički raspored i stranice znakova koje otvara njegova tipka 1/2 – tu se stranice dodaju i brišu; 0–9, ABC, tipka stranice i Enter mogu se samo pomjerati. Kod Klasične-1 i Klasične-2 razmak je od četiri dijela (␣) koji jedan do drugog čine jednu tipku.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Gdje se prikazuju kategorije emojija te redoslijed i strana dugmadi za zatvaranje, brisanje i razmak.</string>
     <string name="help_saved_layouts">Vaši sačuvani rasporedi i rezervne kopije nastale resetovanjem i uvozom. Pregledajte, vratite raspored i/ili boje, preimenujte ili izbrišite.</string>
     <string name="help_lp_alphabet">Držanje slova prikazuje dodatne znakove. Ovdje dodirnite tipku da joj dodate posebna slova, simbole ili emojije.</string>
-    <string name="help_lp_numeric">Isto za tipke numeričkog rasporeda i stranica znakova.</string>
+    <string name="help_lp_numeric">Isto za tipke numeričkog rasporeda i stranica znakova. Tipka koja je i na drugoj stranici ili među slovima (npr. ? ili .) svugdje ima iste znakove.</string>
     <string name="help_lp_my_binds">Sve tipke koje imaju znakove dugog pritiska, na jednoj listi. Dodirnite jednu da je promijenite.</string>
     <string name="help_lp_custom">Stavlja bilo koji tekst na dugi pritisak tipke, npr. vašu e-mail adresu ili cijelu poruku. Upisuje se tačno kako je napisan.</string>
     <string name="help_colors_space">Boja razmaknica: boja teme, obje iste ili svaka svoja.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Prevucite prema gore po . za zarez i po ? za uzvičnik.</string>
     <string name="help_q_emoji">Emojiji</string>
     <string name="help_emoji">Dodirnite 😊 ili prevucite prema gore po 123 (s 4 i 5 redova).</string>
+    <string name="help_q_height">Visina tastature</string>
+    <string name="help_height">Prevucite malu ručku s dvije tačkice na vrhu tastature gore ili dolje da tipke budu više ili niže. Mijenja visinu prikaza u kojem ste (uspravnog ili položenog) i odmah je sprema, kao klizači visine tipki.</string>
     <string name="about_version">Verzija %1$s</string>
     <string name="about_privacy">Antara tastatura nema pristup internetu i ništa ne prikuplja. Sve što kucate i sve postavke ostaju na vašem uređaju, osim ako ih sami ne izvezete.</string>
     <string name="about_licenses">Licence otvorenog koda</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Jezik</string>
     <string name="language_system_default">Jezik sistema</string>
     <string name="main_theme">Tema</string>
+    <string name="main_section_keyboard">Tastatura</string>
+    <string name="main_section_layout">Raspored</string>
+    <string name="main_section_shape">Oblik i veličina</string>
+    <string name="main_section_customize">Prilagođavanje</string>
+    <string name="main_section_language_theme">Jezik i tema</string>
+    <string name="main_section_typing">Kucanje</string>
     <string name="shape_hexagon">Šestougao</string>
     <string name="shape_triangle">Trougao</string>
     <string name="shape_circle">Krug</string>

@@ -37,7 +37,6 @@
 
         <item name="enterFill">@color/special_fill</item>
         <item name="enterText">@color/special_text</item>
-        <item name="keyFillPressed">@color/key_fill_pressed</item>
 
     </style>
 
@@ -56,7 +55,28 @@
 
         <item name="enterFill">@color/special_fill</item>
         <item name="enterText">@color/special_text</item>
-        <item name="keyFillPressed">@color/key_fill_pressed</item>
+    </style>
+
+    <!-- Main screen: a group of controls on a card, under its title -->
+    <style name="MainCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/main_card</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <style name="MainSectionTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/main_section_title</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
     </style>
 
     <style name="MainRoundedButton" parent="Widget.AppCompat.Button">

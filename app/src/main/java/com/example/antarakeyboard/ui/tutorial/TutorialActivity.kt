@@ -24,10 +24,12 @@ import androidx.core.view.isEmpty
 import androidx.core.view.isVisible
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.KeyboardPrefs
+import com.example.antarakeyboard.data.LayoutStorage
 import com.example.antarakeyboard.data.LongPressPresets
 import com.example.antarakeyboard.data.ScriptMapper
 import com.example.antarakeyboard.data.TutorialPrefs
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.extensions.matchSystemBarIcons
 import com.example.antarakeyboard.ui.tutorial.TutorialDemoView.Demo
 
 /**
@@ -76,6 +78,7 @@ class TutorialActivity : AppCompatActivity() {
         TutorialPrefs.setDone(this)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        matchSystemBarIcons()
         setContentView(R.layout.activity_tutorial)
         // Portrait: the column (tutorialRoot); landscape: the scrolling page (tutorialScroll)
         val root = findViewById<View>(R.id.tutorialScroll) ?: findViewById(R.id.tutorialRoot)
@@ -156,7 +159,7 @@ class TutorialActivity : AppCompatActivity() {
     /** Keys, script and long-press letters of the user's keyboard, so demos and hints match it. */
     private fun setupKeyboardData() {
         preset = KeyboardPrefs.getSelectedLongPressPreset(this)
-        val layout = KeyboardPrefs.loadAlphabetLayoutWithGlobalBinds(this, KeyboardPrefs.getLayoutId(this))
+        val layout = LayoutStorage.loadAlphabetWithBinds(this, KeyboardPrefs.getLayoutId(this))
         val keys = layout.rows.flatMap { it.keys }
         longPressLetters = TutorialChecks.longPressLetters(
             bindings = keys.flatMap { LongPressPresets.visibleFor(preset, it.longPressBindings) },

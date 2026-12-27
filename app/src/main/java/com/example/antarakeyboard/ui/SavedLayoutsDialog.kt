@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -17,11 +16,13 @@ import androidx.core.view.isEmpty
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.data.EdgePos
+import com.example.antarakeyboard.data.Json
 import com.example.antarakeyboard.data.KeyboardPrefs
 import com.example.antarakeyboard.data.LastCustomColors
 import com.example.antarakeyboard.data.PrefsManager
 import com.example.antarakeyboard.data.SavedLayoutStorage
 import com.example.antarakeyboard.extensions.dp
+import com.example.antarakeyboard.extensions.dpF
 import com.example.antarakeyboard.model.EdgeActionType
 import com.example.antarakeyboard.model.EdgeSlot
 import com.example.antarakeyboard.model.KeyShape
@@ -139,8 +140,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
     // Text built from data (names, key labels, color values), not from UI strings
     @SuppressLint("SetTextI18n")
     fun showSavedLayoutsPopup(onDone: (applied: Boolean) -> Unit): Dialog {
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
         var applied = false
 
         val root = LinearLayout(activity).apply {
@@ -219,6 +219,36 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
     }
 
     /** Rows the saved layout shows: classic shapes have their own row count (number row as switched now). */
+    /**
+     * A preview side button shows what the keyboard does: the icon of Shift, ⌫, Enter, Space
+     * ([keySized]: as big as on a classic key of its size) or its character / 😊.
+     */
+    private fun TextView.showSideLabel(slot: EdgeSlot, color: Int, keySized: Boolean) {
+        val label = EdgeOverlayManager.sideButtonLabel(slot)
+        val kind = KeyIcons.kindOf(label)
+        if (kind != null) {
+            foreground = if (keySized) {
+                KeyIcons.keyDrawable(kind, color, KeyIcons.MAX_KEY_ICON_DP.dpF(activity))
+            } else {
+                // The preview's side buttons are as big as the keyboard's filled ones
+                KeyIcons.sideDrawable(kind, color, KeyIcons.MAX_SIDE_ICON_DP.dpF(activity), filled = true)
+            }
+            return
+        }
+        text = label
+        textSize = 12f
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setTextColor(color)
+    }
+
+    /** The side button's fill in the keys' [shape] (none for "No background"), as on the keyboard. */
+    private fun TextView.showSideFill(fill: Int, shape: KeyShape) {
+        if ((fill ushr 24) == 0) return
+        val inset = if (shape.isClassic) KeyShapeDrawable.CLASSIC_INSET_DP.dpF(activity) else 0f
+        background = KeyShapeDrawable(shape, fill, inset)
+    }
+
     private fun shownRowCount(saved: SavedLayoutStorage.SavedLayout): Int {
         val shape = runCatching { KeyShape.valueOf(saved.keyShape) }.getOrNull()
         if (shape?.isClassic != true) return saved.rowCount
@@ -234,7 +264,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
         savedLayout: SavedLayoutStorage.SavedLayout,
         onApplied: (colorsApplied: Boolean) -> Unit
     ) {
-        val gson = com.google.gson.Gson()
+        val gson = Json.gson
 
         val hasColors = savedLayout.includesColors
 
@@ -254,8 +284,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
             KeyboardConfig::class.java
         )
 
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val dialog = activity.popupDialog()
 
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -377,20 +406,15 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 isAllCaps = false
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                textSize = 11f
                 this.shape = KeyShape.CUBE
                 customBgColor = fill
                 setTextColor(textColor)
             }
 
-            // Side buttons look like on the other shapes: the icon, a fill only with custom colors
+            // Side buttons look like on the keyboard: the icon on the quiet fill (or the custom one)
             fun sideKey(slot: EdgeSlot) = TextView(activity).apply {
-                text = EdgeOverlayManager.sideButtonLabel(slot)
-                textSize = if (slot.type == EdgeActionType.SHIFT) 18f else 12f
-                gravity = Gravity.CENTER
-                includeFontPadding = false
-                setTextColor(if (sideUseTheme) currentKeyText else sideText)
-                if (!sideUseTheme) setBackgroundColor(sideBg)
+                showSideLabel(slot, if (sideUseTheme) currentKeyText else sideText, keySized = true)
+                showSideFill(if (sideUseTheme) KeyboardPrefs.quietFill(currentBgColor, currentKeyFill) else sideBg, KeyShape.CLASSIC)
             }
 
             rows.forEachIndexed { rowIndex, (keys, widths, sides) ->
@@ -471,12 +495,8 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 } ?: 0
                 return TextView(activity).apply {
                     if (slot != null) {
-                        text = EdgeOverlayManager.sideButtonLabel(slot)
-                        textSize = if (slot.type == EdgeActionType.SHIFT) 18f else 12f
-                        gravity = Gravity.CENTER
-                        includeFontPadding = false
-                        setTextColor(if (sideUseTheme) currentKeyText else sideText)
-                        if (!sideUseTheme) setBackgroundColor(sideBg)
+                        showSideLabel(slot, if (sideUseTheme) currentKeyText else sideText, keySized = false)
+                        showSideFill(if (sideUseTheme) KeyboardPrefs.quietFill(currentBgColor, currentKeyFill) else sideBg, shape)
                         translationX = offsetDp.dp(activity).toFloat()
                     }
                     layoutParams = LinearLayout.LayoutParams(sideW, baseH)
@@ -504,10 +524,10 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                     }
                     keysLayout.addView(KeyView(activity).apply {
                         text = if (key.label == " ") "" else key.label
+                        spaceMark = key.label == " "
                         isAllCaps = false
                         gravity = Gravity.CENTER
                         includeFontPadding = false
-                        textSize = 11f
                         this.shape = shape
                         forceSquare = shape != KeyShape.TRIANGLE && shape != KeyShape.HEX_TALL
                         heightStretch = stretch

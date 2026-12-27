@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.view.Window
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
@@ -71,6 +72,12 @@ fun Context.usableScreenHeightPx(): Int =
     activity()?.usableScreenHeightPx() ?: resources.displayMetrics.heightPixels
 
 /** Gives the popup window the uniform width (call after `show()`); the height follows its content. */
+/**
+ * A popup without a title bar: the frame, the dimmed and blurred screen around it come from the
+ * activity's dialog theme (AntaraPopup), so every popup starts here.
+ */
+fun Context.popupDialog(): Dialog = Dialog(this).apply { requestWindowFeature(Window.FEATURE_NO_TITLE) }
+
 fun Dialog.fitPopupWidth(activity: Activity, fraction: Float = POPUP_WIDTH_FRACTION) {
     window?.setLayout(activity.popupWidthPx(fraction), ViewGroup.LayoutParams.WRAP_CONTENT)
 }

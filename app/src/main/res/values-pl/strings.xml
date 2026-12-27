@@ -7,6 +7,7 @@
     <string name="main_key_shape">Kształt klawiszy</string>
     <string name="main_keyboard_rows">Rzędy klawiatury</string>
     <string name="main_key_height">Wysokość klawiszy: %1$d%%</string>
+    <string name="main_key_height_landscape">Wysokość klawiszy (poziomo): %1$d%%</string>
     <string name="main_row_spacing">Odstęp między rzędami: %1$s</string>
     <string name="main_bind_long_press">Długie naciśnięcie</string>
     <string name="main_colors">Kolory</string>
@@ -76,7 +77,7 @@
     <string name="help_choose">Ustawia Antarę jako klawiaturę, którą piszesz. Klawiaturę możesz też zmienić ikoną klawiatury na pasku nawigacji.</string>
     <string name="help_key_shape">Klawisze w kształcie sześciokąta, trójkąta, koła lub sześcianu. Podgląd poniżej pokazuje wybrany kształt. Klasyczna-1 i Klasyczna-2 to klawiatury jak w telefonie; ich rząd cyfr można włączyć lub wyłączyć.</string>
     <string name="help_rows">3, 4 lub 5 rzędów klawiszy. Układy, przyciski boczne i znaki długiego naciśnięcia zależą od liczby rzędów.</string>
-    <string name="help_key_height">Podwyższa lub obniża klawisze. Zmienia się tylko wysokość, nigdy szerokość ani odstępy między klawiszami.</string>
+    <string name="help_key_height">Podwyższa lub obniża klawisze. Zmienia się tylko wysokość, nigdy szerokość ani odstępy między klawiszami. Pion i poziom mają osobną wysokość; zmienia ją też mały uchwyt u góry klawiatury.</string>
     <string name="help_row_spacing">Dodaje lub zmniejsza odstęp między rzędami klawiszy. Nic innego się nie zmienia.</string>
     <string name="help_side_offsets">Przesuwa przyciski boczne nieco w lewo lub w prawo, np. od zaokrąglonej krawędzi ekranu, osobno dla pionu i poziomu.</string>
     <string name="help_layout_keys" tools:ignore="TypographyFractions">Wybierz gotowy układ (QWERTZ, QWERTY, AZERTY, Dvorak…) albo ułóż litery sam: dotknij dwóch klawiszy lub przeciągnij jeden na drugi, aby je zamienić. Poniżej jest układ numeryczny i strony symboli, które otwiera jego klawisz 1/2 – tam dodaje się i usuwa strony; 0–9, ABC, klawisz strony i Enter można tylko przesuwać. W Klasycznej-1 i Klasycznej-2 spacja składa się z czterech części (␣), które obok siebie tworzą jeden klawisz.</string>
@@ -85,7 +86,7 @@
     <string name="help_layout_emoji">Gdzie są kategorie emoji oraz kolejność i strona przycisków zamykania, usuwania i spacji.</string>
     <string name="help_saved_layouts">Twoje zapisane układy i kopie zapasowe utworzone przy resetowaniu i imporcie. Podgląd, przywrócenie układu i/lub kolorów, zmiana nazwy lub usunięcie.</string>
     <string name="help_lp_alphabet">Przytrzymanie litery pokazuje dodatkowe znaki. Dotknij tu klawisza, aby dodać mu znaki diakrytyczne, symbole lub emoji.</string>
-    <string name="help_lp_numeric">To samo dla klawiszy układu numerycznego i stron symboli.</string>
+    <string name="help_lp_numeric">To samo dla klawiszy układu numerycznego i stron symboli. Klawisz, który jest też na innej stronie lub wśród liter (np. ? lub .), wszędzie ma te same znaki.</string>
     <string name="help_lp_my_binds">Wszystkie klawisze ze znakami długiego naciśnięcia na jednej liście. Dotknij klawisza, aby go zmienić.</string>
     <string name="help_lp_custom">Przypisuje długiemu naciśnięciu klawisza dowolny tekst, np. adres e-mail lub całą wiadomość. Jest wpisywany dokładnie tak, jak go napisano.</string>
     <string name="help_colors_space">Kolor spacji: kolor motywu, obie takie same lub każda własny.</string>
@@ -117,6 +118,8 @@
     <string name="help_punctuation">Przesuń w górę po . dla przecinka i po ? dla wykrzyknika.</string>
     <string name="help_q_emoji">Emoji</string>
     <string name="help_emoji">Dotknij 😊 lub przesuń w górę po 123 (przy 4 i 5 rzędach).</string>
+    <string name="help_q_height">Wysokość klawiatury</string>
+    <string name="help_height">Przeciągnij mały uchwyt z dwiema kropkami u góry klawiatury w górę lub w dół, aby klawisze były wyższe lub niższe. Zmienia wysokość dla bieżącej orientacji (pion lub poziom) i od razu ją zapisuje, tak jak suwaki wysokości klawiszy.</string>
     <string name="about_version">Wersja %1$s</string>
     <string name="about_privacy">Klawiatura Antara nie ma dostępu do internetu i niczego nie zbiera. Wszystko, co piszesz, i wszystkie ustawienia zostają na urządzeniu, chyba że sam je wyeksportujesz.</string>
     <string name="about_licenses">Licencje open source</string>
@@ -124,6 +127,12 @@
     <string name="main_language">Język</string>
     <string name="language_system_default">Język systemu</string>
     <string name="main_theme">Motyw</string>
+    <string name="main_section_keyboard">Klawiatura</string>
+    <string name="main_section_layout">Układ</string>
+    <string name="main_section_shape">Kształt i rozmiar</string>
+    <string name="main_section_customize">Dostosowywanie</string>
+    <string name="main_section_language_theme">Język i motyw</string>
+    <string name="main_section_typing">Pisanie</string>
     <string name="shape_hexagon">Sześciokąt</string>
     <string name="shape_triangle">Trójkąt</string>
     <string name="shape_circle">Koło</string>
