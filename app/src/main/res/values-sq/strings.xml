@@ -21,6 +21,9 @@
     <string name="main_vibration">Dridhja</string>
     <string name="main_suggestions">Sugjerime fjalësh</string>
     <string name="main_double_space_period">Hapësirë e dyfishtë për pikë</string>
+    <string name="main_auto_caps">Shkronjë e madhe në fillim të fjalisë</string>
+    <string name="main_antara_emoji">Paneli i emoji i Antarës</string>
+    <string name="main_vibration_strength">Forca e dridhjes: %1$d%%</string>
     <string name="main_number_row">Rreshti i numrave</string>
     <string name="main_export">Eksporto cilësimet</string>
     <string name="main_import">Importo cilësimet</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">I bën tastet më të larta ose më të ulëta. Ndryshon vetëm lartësia, kurrë gjerësia apo hapësirat mes tasteve. Vertikali dhe horizontali kanë secili lartësinë e vet; e ndryshon edhe doreza e vogël në krye të tastierës.</string>
     <string name="help_row_spacing">Shton ose heq hapësirë mes rreshtave të tasteve. Asgjë tjetër nuk ndryshon.</string>
     <string name="help_side_offsets">I zhvendos pak butonat anësorë majtas ose djathtas, p.sh. larg një skaji të rrumbullakët të ekranit, veçmas për vertikal dhe horizontal.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Zgjidh një model (QWERTZ, QWERTY, AZERTY, Dvorak…) ose rendit vetë shkronjat: prek dy taste ose tërhiq njërën mbi tjetrën për t\'i ndërruar. Më poshtë janë paraqitja numerike dhe faqet e simboleve që hap tasti i saj 1/2 – aty shtohen dhe fshihen faqe; 0–9, ABC, tasti i faqes dhe Enter mund vetëm të zhvendosen. Te Klasike-1 dhe Klasike-2 hapësira ka katër copa (␣) që, pranë njëra-tjetrës, formojnë një tast.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Zgjidh një model (QWERTZ, QWERTY, AZERTY, Dvorak…) ose rendit vetë shkronjat: prek dy taste ose tërhiq njërën mbi tjetrën për t\'i ndërruar. Më poshtë janë faqet e simboleve, një nga një – faqja 1 është paraqitja numerike; aty faqet shfletohen, shtohen dhe fshihen. 0–9, ABC, tasti i faqes dhe Enter mund vetëm të zhvendosen. Te Klasike-1 dhe Klasike-2 hapësira ka katër copa (␣) që, pranë njëra-tjetrës, formojnë një tast, dhe faqet me rreshtin e numrave dhe pa të janë të veçanta.</string>
     <string name="help_layout_side">Butonat në skajet e ekranit. Prek një për t\'i dhënë një veprim (Shift, Backspace, Enter, hapësirë, një karakter ose zgjedhësin e emoji), tërhiqi për të ndryshuar rendin.</string>
     <string name="help_layout_horizontal">Simbolet mes dy gjysmave të tastierës në horizontal. Secili mund të ndryshohet ose të lihet bosh.</string>
-    <string name="help_layout_emoji">Ku shfaqen kategoritë e emoji, si dhe rendi dhe ana e butonave të mbylljes, fshirjes dhe hapësirës.</string>
+    <string name="help_layout_emoji">Për panelin e emoji të Antarës (çelësi i tij është në ekranin kryesor): cilat emoji shfaq dhe ku janë skedat e kategorive. Për të dy panelet: rendi dhe ana e butonave të mbylljes, fshirjes dhe hapësirës.</string>
     <string name="help_saved_layouts">Paraqitjet e tua të ruajtura dhe kopjet rezervë nga rivendosja dhe importi. Shiko paraprakisht, rikthe paraqitjen dhe/ose ngjyrat, riemërto ose fshi.</string>
     <string name="help_lp_alphabet">Mbajtja e një shkronje tregon karaktere shtesë. Prek këtu një tast për t\'i shtuar shkronja të veçanta, simbole ose emoji.</string>
     <string name="help_lp_numeric">E njëjta për tastet e paraqitjes numerike dhe të faqeve të simboleve. Një tast që është edhe në një faqe tjetër ose mes shkronjave (si ? ose .) ka kudo të njëjtat karaktere.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Një dridhje e shkurtër në çdo shtypje tasti.</string>
     <string name="help_suggestions">Deri në tri fjalë mbi tastet; prek njërën për ta përdorur. Pa korrigjim automatik, dhe asgjë që shkruan nuk ruhet.</string>
     <string name="help_double_space_period">Dy hapësira pas një fjale shkruajnë pikë dhe hapësirë. Jo në fjalëkalime, adresa email ose lidhje.</string>
-    <string name="help_number_row">Klasike-1 dhe Klasike-2: shfaq ose fsheh rreshtin e numrave mbi shkronjat, veçmas për secilën. Kur është i çaktivizuar, një faqe simbolesh me më shumë rreshta se shkronjat shfaqet si dy faqe.</string>
+    <string name="help_auto_caps">Shkronja e parë e fjalisë është e madhe (në fushat e emrit, e çdo fjale). Prek Shift për ta shkruar të vogël. Vetëm në fusha që duan shkronja të mëdha, kurrë në fjalëkalime, adresa email ose lidhje.</string>
+    <string name="help_antara_emoji">Paneli i emoji i vetë Antarës në vend të atij të Android: cilat emoji shfaq i zgjedh me butonin „Emoji të shfaqura” poshtë çelësit, dhe ku janë skedat e kategorive te „Modifiko paraqitjen”. Paneli i Android ka ngjyra lëkure.</string>
+    <string name="help_shown_emojis">Cilat emoji shfaq paneli i emoji i Antarës: prek një emoji për ta fshehur ose për ta shfaqur përsëri, „Shfaqi të gjitha” / „Fshihi të gjitha” e bëjnë këtë për gjithë kategorinë. Një kategori pa emoji të shfaqura nuk ka skedë.</string>
+    <string name="help_vibration_strength">Sa e fortë është dridhja. Në telefonat që nuk mund ta ndryshojnë forcën, ajo bëhet në vend të kësaj më e gjatë ose më e shkurtër.</string>
+    <string name="help_number_row">Klasike-1 dhe Klasike-2: shfaq ose fsheh rreshtin e numrave mbi shkronjat, veçmas për secilën. Me të dhe pa të faqet e simboleve janë të veçanta, secila aq e lartë sa shkronjat.</string>
     <string name="help_reset">Ngjyrat, paraqitja ose të dyja te parazgjedhjet. Gjendja aktuale ruhet fillimisht te Paraqitjet e ruajtura; karakteret me shtypje të gjatë dhe forma e tasteve mbeten.</string>
     <string name="help_export">Ruan të gjitha cilësimet në një skedar, p.sh. për t\'i kaluar në një telefon të ri. Emoji-t e fundit nuk përfshihen.</string>
     <string name="help_import">Ngarkon cilësimet nga një skedar i eksportuar. Cilësimet aktuale mbahen si kopje rezervë te Paraqitjet e ruajtura.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Presje dhe pikëçuditëse</string>
     <string name="help_punctuation">Rrëshqit lart mbi . për presje dhe mbi ? për pikëçuditëse.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Prek 😊 ose rrëshqit lart mbi 123 (me 4 dhe 5 rreshta).</string>
+    <string name="help_emoji">Prek 😊 ose rrëshqit lart mbi 123 (me 4 dhe 5 rreshta). Në faqet e simboleve të Klasike-1 dhe Klasike-2, rrëshqit lart mbi abc.</string>
     <string name="help_q_height">Lartësia e tastierës</string>
     <string name="help_height">Tërhiq lart ose poshtë dorezën e vogël me dy pika në krye të tastierës që tastet të bëhen më të larta ose më të ulëta. Ndryshon lartësinë e orientimit aktual (vertikal ose horizontal) dhe e ruan menjëherë, si rrëshqitësit e lartësisë së tasteve.</string>
     <string name="about_version">Versioni %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Shtypje e gjatë – faqe simbolesh</string>
     <string name="lp_group_alphabet">Shkronja</string>
     <string name="lp_group_numeric">Numra</string>
-    <string name="lp_group_symbols">Simbole</string>
     <string name="lp_group_symbols_page">Simbole %1$s</string>
     <string name="lp_no_binds">Ende nuk ka lidhje</string>
     <string name="lp_section_custom">Tekst i personalizuar</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Rreshtat e shkronjave: secili me një buton anësor majtas dhe një djathtas, brenda rreshtit</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Paraqitja e shkronjave</string>
-    <string name="layout_section_numeric">Paraqitja numerike</string>
     <string name="layout_section_symbols">Faqet e simboleve</string>
     <string name="symbols_page_add">Shto faqe</string>
     <string name="symbols_page_delete">Fshi faqen</string>
     <string name="symbols_page_previous">Faqja e mëparshme</string>
     <string name="symbols_page_next">Faqja tjetër</string>
     <string name="symbols_page_delete_confirm">Të fshihet faqja e simboleve %1$s? Simbolet e saj largohen nga tastiera.</string>
+    <string name="layout_pages_with_number_row">Këto janë faqet me rreshtin e numrave të aktivizuar. Pa të ka faqe të veçanta.</string>
+    <string name="layout_pages_without_number_row">Këto janë faqet me rreshtin e numrave të çaktivizuar. Me të ka faqe të veçanta.</string>
     <string name="layout_section_keys">Shkronja dhe numra</string>
     <string name="layout_preset_label">Shabllon:</string>
     <string name="layout_preset_custom">Paraqitje e vetja</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Pozicioni i kategorive</string>
     <string name="emoji_buttons_side">Ana e butonave</string>
     <string name="emoji_button_order">Rendi i butonave (shtyp gjatë për ta tërhequr)</string>
+    <string name="emoji_shown_button">Emoji të shfaqura</string>
+    <string name="emoji_shown_title">Emoji të shfaqura</string>
+    <string name="emoji_shown_hint">Prek një emoji për ta fshehur nga paneli i emoji i Antarës dhe prek përsëri për ta shfaqur. Një kategori pa emoji të shfaqura nuk ka skedë.</string>
+    <string name="emoji_shown_count">Të shfaqura: %1$d / %2$d</string>
+    <string name="emoji_show_all">Shfaqi të gjitha</string>
+    <string name="emoji_hide_all">Fshihi të gjitha</string>
+    <string name="emoji_antara_only_hint">Emoji-t e shfaqura dhe pozicioni i kategorive vlejnë vetëm për panelin e emoji të Antarës – ai ka çelësin e vet në ekranin kryesor.</string>
     <string name="emoji_pos_left">Majtas</string>
     <string name="emoji_pos_right">Djathtas</string>
     <string name="emoji_pos_top">Lart</string>

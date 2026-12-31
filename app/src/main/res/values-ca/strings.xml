@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibració</string>
     <string name="main_suggestions">Suggeriments de paraules</string>
     <string name="main_double_space_period">Doble espai per a punt</string>
+    <string name="main_auto_caps">Majúscula a l\'inici de frase</string>
+    <string name="main_antara_emoji">Tauler d\'emojis d\'Antara</string>
+    <string name="main_vibration_strength">Intensitat de la vibració: %1$d %%</string>
     <string name="main_number_row">Fila de números</string>
     <string name="main_export">Exporta la configuració</string>
     <string name="main_import">Importa la configuració</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Fa les tecles més altes o més baixes. Només canvia l\'alçada, mai l\'amplada ni l\'espai entre tecles. La vertical i l\'horitzontal tenen cadascuna la seva alçada; també la canvia la petita nansa de dalt del teclat.</string>
     <string name="help_row_spacing">Afegeix o treu espai entre les files de tecles. No canvia res més.</string>
     <string name="help_side_offsets">Mou una mica els botons laterals a l\'esquerra o a la dreta, p. ex. lluny d\'una vora de pantalla arrodonida, per separat en vertical i horitzontal.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Tria una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) o ordena tu les lletres: toca dues tecles o arrossega\'n una sobre l\'altra per intercanviar-les. A sota hi ha la disposició numèrica i les pàgines de símbols que obre la seva tecla 1/2 (s\'hi poden afegir i suprimir pàgines); 0–9, ABC, la tecla de pàgina i Retorn només es poden moure. A Clàssic-1 i Clàssic-2 l\'espai té quatre peces (␣) que, juntes, formen una sola tecla.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Tria una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) o ordena tu les lletres: toca dues tecles o arrossega\'n una sobre l\'altra per intercanviar-les. A sota hi ha les pàgines de símbols, d\'una en una – la pàgina 1 és la disposició numèrica; s\'hi poden recórrer, afegir i suprimir pàgines. 0–9, ABC, la tecla de pàgina i Retorn només es poden moure. A Clàssic-1 i Clàssic-2 l\'espai té quatre peces (␣) que, juntes, formen una sola tecla, i les pàgines amb fila de números i sense són separades.</string>
     <string name="help_layout_side">Els botons de les vores de la pantalla. Toca\'n un per donar-li una acció (Maj, Retrocés, Retorn, espai, un caràcter o el selector d\'emojis), arrossega\'ls per canviar l\'ordre.</string>
     <string name="help_layout_horizontal">Els símbols entre les dues meitats del teclat en horitzontal. Qualsevol es pot canviar o deixar buit.</string>
-    <string name="help_layout_emoji">On apareixen les categories d\'emojis, i l\'ordre i el costat dels botons de tancar, esborrar i espai.</string>
+    <string name="help_layout_emoji">Per al tauler d\'emojis d\'Antara (el seu interruptor és a la pantalla principal): quins emojis mostra i on són les pestanyes de categories. Per als dos taulers: l\'ordre i el costat dels botons de tancar, esborrar i espai.</string>
     <string name="help_saved_layouts">Les teves disposicions desades i les còpies de seguretat de Restableix i Importa. Previsualitza, restaura la disposició i/o els colors, canvia el nom o suprimeix.</string>
     <string name="help_lp_alphabet">Mantenir premuda una lletra mostra caràcters extra. Toca aquí una tecla per afegir-hi lletres especials, símbols o emojis.</string>
     <string name="help_lp_numeric">El mateix per a les tecles de la disposició numèrica i de les pàgines de símbols. Una tecla que també és en una altra pàgina o entre les lletres (com ? o .) té els mateixos caràcters a tot arreu.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Una vibració curta a cada pulsació.</string>
     <string name="help_suggestions">Fins a tres paraules sobre les tecles; toca\'n una per fer-la servir. Sense correcció automàtica, i no es desa res del que escrius.</string>
     <string name="help_double_space_period">Dos espais després d\'una paraula escriuen un punt i un espai. No en contrasenyes, adreces electròniques ni enllaços.</string>
-    <string name="help_number_row">Clàssic-1 i Clàssic-2: mostra o amaga la fila de números sobre les lletres, per a cadascun per separat. Si està desactivada, una pàgina de símbols amb més files que les lletres es mostra com a dues pàgines.</string>
+    <string name="help_auto_caps">La primera lletra d\'una frase és majúscula (als camps de nom, la de cada paraula). Toca Maj per escriure-la en minúscula. Només en camps que volen majúscules, mai en contrasenyes, adreces electròniques ni enllaços.</string>
+    <string name="help_antara_emoji">El tauler d\'emojis propi d\'Antara en lloc del d\'Android: quins emojis mostra ho tries amb «Emojis visibles» sota l\'interruptor, i on són les pestanyes de categories a «Edita la disposició». El tauler d\'Android té tons de pell.</string>
+    <string name="help_shown_emojis">Quins emojis mostra el tauler d\'emojis d\'Antara: toca un emoji per amagar-lo o tornar-lo a mostrar, «Mostra-ho tot» / «Amaga-ho tot» ho fan amb tota la categoria. Una categoria sense emojis visibles no té pestanya.</string>
+    <string name="help_vibration_strength">Com de forta és la vibració. Als telèfons que no en poden canviar la intensitat, en lloc d\'això es fa més llarga o més curta.</string>
+    <string name="help_number_row">Clàssic-1 i Clàssic-2: mostra o amaga la fila de números sobre les lletres, per a cadascun per separat. Amb ella i sense, les pàgines de símbols són separades, cadascuna tan alta com les lletres.</string>
     <string name="help_reset">Colors, disposició o tots dos als valors predeterminats. L\'estat actual es desa abans a Disposicions desades; els caràcters de pulsació llarga i la forma de les tecles es mantenen.</string>
     <string name="help_export">Desa tots els ajustos en un fitxer, p. ex. per passar-los a un mòbil nou. Els emojis recents no s\'hi inclouen.</string>
     <string name="help_import">Carrega els ajustos d\'un fitxer exportat. Els ajustos actuals queden com a còpia de seguretat a Disposicions desades.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Coma i signe d\'exclamació</string>
     <string name="help_punctuation">Llisca cap amunt sobre . per a una coma i sobre ? per a un signe d\'exclamació.</string>
     <string name="help_q_emoji">Emojis</string>
-    <string name="help_emoji">Toca 😊 o llisca cap amunt sobre 123 (amb 4 i 5 files).</string>
+    <string name="help_emoji">Toca 😊 o llisca cap amunt sobre 123 (amb 4 i 5 files). A les pàgines de símbols de Clàssic-1 i Clàssic-2, llisca cap amunt sobre abc.</string>
     <string name="help_q_height">Alçada del teclat</string>
     <string name="help_height">Arrossega amunt o avall la petita nansa amb dos punts de dalt del teclat per fer les tecles més altes o més baixes. Canvia l\'alçada de l\'orientació actual (vertical o horitzontal) i la desa de seguida, com els controls d\'alçada de les tecles.</string>
     <string name="about_version">Versió %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Pulsació llarga – pàgina de símbols</string>
     <string name="lp_group_alphabet">Lletres</string>
     <string name="lp_group_numeric">Números</string>
-    <string name="lp_group_symbols">Símbols</string>
     <string name="lp_group_symbols_page">Símbols %1$s</string>
     <string name="lp_no_binds">Encara no hi ha assignacions</string>
     <string name="lp_section_custom">Text personalitzat</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Files de lletres: un botó lateral esquerre i un de dret cadascuna, dins la fila</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Disposició de lletres</string>
-    <string name="layout_section_numeric">Disposició numèrica</string>
     <string name="layout_section_symbols">Pàgines de símbols</string>
     <string name="symbols_page_add">Afegeix una pàgina</string>
     <string name="symbols_page_delete">Suprimeix la pàgina</string>
     <string name="symbols_page_previous">Pàgina anterior</string>
     <string name="symbols_page_next">Pàgina següent</string>
     <string name="symbols_page_delete_confirm">Voleu suprimir la pàgina de símbols %1$s? Els seus símbols deixen el teclat.</string>
+    <string name="layout_pages_with_number_row">Aquestes són les pàgines amb la fila de números activada. Si es desactiva, n\'hi ha d\'altres.</string>
+    <string name="layout_pages_without_number_row">Aquestes són les pàgines amb la fila de números desactivada. Si s\'activa, n\'hi ha d\'altres.</string>
     <string name="layout_section_keys">Lletres i números</string>
     <string name="layout_preset_label">Plantilla:</string>
     <string name="layout_preset_custom">Distribució pròpia</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Posició de les categories</string>
     <string name="emoji_buttons_side">Costat dels botons</string>
     <string name="emoji_button_order">Ordre dels botons (mantén premut per arrossegar)</string>
+    <string name="emoji_shown_button">Emojis visibles</string>
+    <string name="emoji_shown_title">Emojis visibles</string>
+    <string name="emoji_shown_hint">Toca un emoji per amagar-lo del tauler d\'emojis d\'Antara i torna\'l a tocar per mostrar-lo. Una categoria sense emojis visibles no té pestanya.</string>
+    <string name="emoji_shown_count">Visibles: %1$d / %2$d</string>
+    <string name="emoji_show_all">Mostra-ho tot</string>
+    <string name="emoji_hide_all">Amaga-ho tot</string>
+    <string name="emoji_antara_only_hint">Els emojis visibles i la posició de les categories només s\'apliquen al tauler d\'emojis d\'Antara, que té el seu propi interruptor a la pantalla principal.</string>
     <string name="emoji_pos_left">Esquerra</string>
     <string name="emoji_pos_right">Dreta</string>
     <string name="emoji_pos_top">A dalt</string>

@@ -67,7 +67,10 @@ object SavedLayoutStorage {
         // existed (the current ones then stay)
         val symbolPagesJson: String? = null,
         // Landscape key height; null in layouts saved before it had its own (keyScale was both)
-        val keyScaleLandscape: Float? = null
+        val keyScaleLandscape: Float? = null,
+        // Where the numeric layout and symbols pages belong (a classic shape has pages with and
+        // without the number row, ClassicLayouts.pagesId); null in layouts saved before: the layout id
+        val pagesId: Int? = null
     ) {
         /** Whether the color fields hold colors worth restoring. */
         val includesColors: Boolean get() = hasColors != false
@@ -94,6 +97,8 @@ object SavedLayoutStorage {
         val rowCount = KeyboardPrefs.getRowCount(context)
         // A classic shape keeps its layouts under its own id (the row count stays the other shapes')
         val layoutId = KeyboardPrefs.getLayoutId(context)
+        // The pages in use: a classic shape's with or without the number row
+        val pagesId = KeyboardPrefs.getPagesId(context)
         // Store the colors as they are drawn (theme or custom), so a restore looks the same
         val isDark = PrefsManager.isDarkMode(context)
         val (keyFill, keyText) = KeyboardPrefs.resolveKeyColors(context, isDark)
@@ -104,7 +109,7 @@ object SavedLayoutStorage {
             rowCount = rowCount,
             keyShape = KeyboardPrefs.getShape(context).name,
             alphabetLayoutJson = gson.toJson(LayoutStorage.loadAlphabet(context, layoutId)),
-            numericLayoutJson = gson.toJson(LayoutStorage.loadNumeric(context, layoutId)),
+            numericLayoutJson = gson.toJson(LayoutStorage.loadNumeric(context, pagesId)),
             horizontalCenterLayoutJson = gson.toJson(LayoutStorage.loadHorizontal(context, layoutId)),
             edgeSlotsJson = gson.toJson(EdgeSlotsStorage.load(context)),
             keyFill = keyFill,
@@ -127,8 +132,9 @@ object SavedLayoutStorage {
             sideOffsetLeftLandscapeDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.LEFT, landscape = true),
             sideOffsetRightDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.RIGHT, landscape = false),
             sideOffsetRightLandscapeDp = KeyboardPrefs.getSideOffsetDp(context, EdgePos.Side.RIGHT, landscape = true),
-            symbolPagesJson = LayoutStorage.symbolPagesJson(context, layoutId),
-            keyScaleLandscape = KeyboardPrefs.getKeyScale(context, landscape = true)
+            symbolPagesJson = LayoutStorage.symbolPagesJson(context, pagesId),
+            keyScaleLandscape = KeyboardPrefs.getKeyScale(context, landscape = true),
+            pagesId = pagesId
         )
 
         addLayout(context, savedLayout)
@@ -160,6 +166,8 @@ object SavedLayoutStorage {
         val shape = KeyShape.valueOf(savedLayout.keyShape)
         KeyboardPrefs.setShape(context, shape)
         val layoutId = ClassicLayouts.layoutId(shape, savedLayout.rowCount)
+        // The pages go back where they were saved from (with or without the number row)
+        val pagesId = savedLayout.pagesId?.takeIf { ClassicLayouts.layoutIdOfPages(it) == layoutId } ?: layoutId
 
         // Restore layouts
         val alphabetLayout: KeyboardConfig = gson.fromJson(
@@ -176,9 +184,9 @@ object SavedLayoutStorage {
         )
 
         LayoutStorage.saveAlphabet(context, layoutId, alphabetLayout)
-        LayoutStorage.saveNumeric(context, layoutId, numericLayout)
+        LayoutStorage.saveNumeric(context, pagesId, numericLayout)
         LayoutStorage.saveHorizontal(context, layoutId, horizontalCenterLayout)
-        savedLayout.symbolPagesJson?.let { LayoutStorage.restoreSymbolPagesJson(context, layoutId, it) }
+        savedLayout.symbolPagesJson?.let { LayoutStorage.restoreSymbolPagesJson(context, pagesId, it) }
 
         // Key height and row spacing sliders (absent in layouts saved before they existed)
         savedLayout.keyScale?.let { KeyboardPrefs.setKeyScale(context, landscape = false, it) }

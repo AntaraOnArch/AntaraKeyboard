@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibration</string>
     <string name="main_suggestions">Suggestions de mots</string>
     <string name="main_double_space_period">Double espace pour un point</string>
+    <string name="main_auto_caps">Majuscule en début de phrase</string>
+    <string name="main_antara_emoji">Panneau d\'emoji d\'Antara</string>
+    <string name="main_vibration_strength">Intensité des vibrations : %1$d %%</string>
     <string name="main_number_row">Rangée de chiffres</string>
     <string name="main_export">Exporter les réglages</string>
     <string name="main_import">Importer les réglages</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Rend les touches plus hautes ou plus basses. Seule la hauteur change, jamais la largeur ni l\'espace entre les touches. Le portrait et le paysage ont chacun leur propre hauteur ; la petite poignée en haut du clavier la modifie aussi.</string>
     <string name="help_row_spacing">Ajoute ou retire de l\'espace entre les rangées de touches. Rien d\'autre ne change.</string>
     <string name="help_side_offsets">Déplace un peu les boutons latéraux à gauche ou à droite, p. ex. loin d\'un bord d\'écran arrondi, séparément en portrait et en paysage.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Choisissez un modèle (QWERTZ, QWERTY, AZERTY, Dvorak…) ou placez vous-même les lettres : touchez deux touches ou faites-en glisser une sur l\'autre pour les échanger. En dessous se trouvent la disposition numérique et les pages de symboles qu\'ouvre sa touche 1/2 – on y ajoute et supprime des pages ; 0–9, ABC, la touche de page et Entrée peuvent seulement être déplacés. Sur Classique-1 et Classique-2, l\'espace compte quatre morceaux (␣) qui, côte à côte, forment une seule touche.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Choisissez un modèle (QWERTZ, QWERTY, AZERTY, Dvorak…) ou placez vous-même les lettres : touchez deux touches ou faites-en glisser une sur l\'autre pour les échanger. En dessous se trouvent les pages de symboles, une à la fois – la page 1 est la disposition numérique ; on y parcourt, ajoute et supprime des pages. 0–9, ABC, la touche de page et Entrée peuvent seulement être déplacés. Sur Classique-1 et Classique-2, l\'espace compte quatre morceaux (␣) qui, côte à côte, forment une seule touche, et les pages avec et sans rangée de chiffres sont distinctes.</string>
     <string name="help_layout_side">Les boutons aux bords de l\'écran. Touchez-en un pour lui donner une action (Maj, Retour arrière, Entrée, espace, un caractère ou le sélecteur d\'emoji), faites-les glisser pour changer l\'ordre.</string>
     <string name="help_layout_horizontal">Les symboles entre les deux moitiés du clavier en paysage. Chacun peut être changé ou laissé vide.</string>
-    <string name="help_layout_emoji">Où s\'affichent les catégories d\'emoji, et l\'ordre et le côté des boutons fermer, effacer et espace.</string>
+    <string name="help_layout_emoji">Pour le panneau d\'emoji d\'Antara (son interrupteur est sur l\'écran principal) : les emoji qu\'il affiche et où sont ses onglets de catégories. Pour les deux panneaux : l\'ordre et le côté des boutons fermer, effacer et espace.</string>
     <string name="help_saved_layouts">Vos dispositions enregistrées et les sauvegardes créées par Réinitialiser et Importer. Aperçu, restauration de la disposition et/ou des couleurs, renommage ou suppression.</string>
     <string name="help_lp_alphabet">Maintenir une lettre affiche des caractères en plus. Touchez ici une touche pour lui ajouter des lettres spéciales, des symboles ou des emoji.</string>
     <string name="help_lp_numeric">Pareil pour les touches de la disposition numérique et des pages de symboles. Une touche qui se trouve aussi sur une autre page ou parmi les lettres (comme ? ou .) a partout les mêmes caractères.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Une courte vibration à chaque appui sur une touche.</string>
     <string name="help_suggestions">Jusqu\'à trois mots au-dessus des touches ; touchez-en un pour l\'utiliser. Pas de correction automatique, et rien de ce que vous tapez n\'est enregistré.</string>
     <string name="help_double_space_period">Deux espaces après un mot tapent un point et une espace. Pas dans les mots de passe, adresses e-mail ou liens.</string>
-    <string name="help_number_row">Classique-1 et Classique-2 : affiche ou masque la rangée de chiffres au-dessus des lettres, séparément pour chacun. Quand elle est désactivée, une page de symboles qui a plus de rangées que les lettres s\'affiche en deux pages.</string>
+    <string name="help_auto_caps">La première lettre d\'une phrase est une majuscule (dans les champs de nom, celle de chaque mot). Touchez Maj pour la taper en minuscule. Seulement dans les champs qui veulent des majuscules, jamais dans les mots de passe, adresses e-mail ou liens.</string>
+    <string name="help_antara_emoji">Le panneau d\'emoji propre à Antara au lieu de celui d\'Android : vous choisissez les emoji qu\'il affiche avec « Emoji affichés » sous l\'interrupteur, et où sont ses onglets de catégories dans « Modifier la disposition ». Le panneau d\'Android a des teintes de peau.</string>
+    <string name="help_shown_emojis">Les emoji qu\'affiche le panneau d\'emoji d\'Antara : touchez un emoji pour le masquer ou l\'afficher à nouveau, « Tout afficher » / « Tout masquer » le font pour toute la catégorie. Une catégorie sans emoji affiché n\'a pas d\'onglet.</string>
+    <string name="help_vibration_strength">La force de la vibration. Sur les téléphones qui ne peuvent pas changer son intensité, elle devient plutôt plus longue ou plus courte.</string>
+    <string name="help_number_row">Classique-1 et Classique-2 : affiche ou masque la rangée de chiffres au-dessus des lettres, séparément pour chacun. Avec et sans elle, les pages de symboles sont distinctes, chacune aussi haute que les lettres.</string>
     <string name="help_reset">Couleurs, disposition ou les deux par défaut. L\'état actuel est d\'abord enregistré dans Dispositions enregistrées ; les caractères à appui long et la forme des touches restent.</string>
     <string name="help_export">Enregistre tous les réglages dans un fichier, p. ex. pour les transférer sur un nouveau téléphone. Les emoji récents ne sont pas inclus.</string>
     <string name="help_import">Charge les réglages depuis un fichier exporté. Vos réglages actuels sont gardés comme sauvegarde dans Dispositions enregistrées.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Virgule et point d\'exclamation</string>
     <string name="help_punctuation">Balayez vers le haut sur . pour une virgule et sur ? pour un point d\'exclamation.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Touchez 😊 ou balayez vers le haut sur 123 (avec 4 et 5 rangées).</string>
+    <string name="help_emoji">Touchez 😊 ou balayez vers le haut sur 123 (avec 4 et 5 rangées). Sur les pages de symboles de Classique-1 et Classique-2, balayez vers le haut sur abc.</string>
     <string name="help_q_height">Hauteur du clavier</string>
     <string name="help_height">Faites glisser vers le haut ou le bas la petite poignée à deux points en haut du clavier pour rendre les touches plus hautes ou plus basses. Elle modifie la hauteur de l\'orientation actuelle (portrait ou paysage) et l\'enregistre aussitôt, comme les curseurs de hauteur des touches.</string>
     <string name="about_version">Version %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Appui long – page de symboles</string>
     <string name="lp_group_alphabet">Lettres</string>
     <string name="lp_group_numeric">Chiffres</string>
-    <string name="lp_group_symbols">Symboles</string>
     <string name="lp_group_symbols_page">Symboles %1$s</string>
     <string name="lp_no_binds">Aucune association pour l\'instant</string>
     <string name="lp_section_custom">Texte personnalisé</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Rangées de lettres : un bouton latéral gauche et un droit chacune, dans la rangée</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Disposition des lettres</string>
-    <string name="layout_section_numeric">Disposition des chiffres</string>
     <string name="layout_section_symbols">Pages de symboles</string>
     <string name="symbols_page_add">Ajouter une page</string>
     <string name="symbols_page_delete">Supprimer la page</string>
     <string name="symbols_page_previous">Page précédente</string>
     <string name="symbols_page_next">Page suivante</string>
     <string name="symbols_page_delete_confirm">Supprimer la page de symboles %1$s ? Ses symboles quittent le clavier.</string>
+    <string name="layout_pages_with_number_row">Ce sont les pages avec la rangée de chiffres activée. Sans elle, il y a d\'autres pages.</string>
+    <string name="layout_pages_without_number_row">Ce sont les pages avec la rangée de chiffres désactivée. Avec elle, il y a d\'autres pages.</string>
     <string name="layout_section_keys">Lettres et chiffres</string>
     <string name="layout_preset_label">Modèle :</string>
     <string name="layout_preset_custom">Disposition personnalisée</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Position des catégories</string>
     <string name="emoji_buttons_side">Côté des boutons</string>
     <string name="emoji_button_order">Ordre des boutons (appui long pour glisser)</string>
+    <string name="emoji_shown_button">Emoji affichés</string>
+    <string name="emoji_shown_title">Emoji affichés</string>
+    <string name="emoji_shown_hint">Touchez un emoji pour le masquer dans le panneau d\'emoji d\'Antara, touchez-le à nouveau pour l\'afficher. Une catégorie sans emoji affiché n\'a pas d\'onglet.</string>
+    <string name="emoji_shown_count">Affichés : %1$d / %2$d</string>
+    <string name="emoji_show_all">Tout afficher</string>
+    <string name="emoji_hide_all">Tout masquer</string>
+    <string name="emoji_antara_only_hint">Les emoji affichés et la position des catégories ne valent que pour le panneau d\'emoji d\'Antara, qui a son propre interrupteur sur l\'écran principal.</string>
     <string name="emoji_pos_left">Gauche</string>
     <string name="emoji_pos_right">Droite</string>
     <string name="emoji_pos_top">Haut</string>

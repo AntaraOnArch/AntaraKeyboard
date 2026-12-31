@@ -20,8 +20,14 @@ import kotlin.time.Duration.Companion.milliseconds
 class DeleteRestoreManager(
     private val context: Context,
     private val scope: CoroutineScope,
-    private val inputConnectionProvider: () -> InputConnection?
+    private val host: Host
 ) {
+    /** What the manager needs from the keyboard service. */
+    interface Host {
+        /** The input connection of the current field (null while there is none). */
+        val inputConnection: InputConnection?
+    }
+
     private companion object {
         // Long enough for the longest emoji ZWJ sequences
         const val GRAPHEME_LOOKBEHIND = 32
@@ -113,7 +119,7 @@ class DeleteRestoreManager(
      * Returns false when there was nothing known to delete.
      */
     private fun deleteOneForSwipe(): Boolean {
-        val ic = inputConnectionProvider() ?: return false
+        val ic = host.inputConnection ?: return false
 
         val selected = ic.getSelectedText(0)
         if (!selected.isNullOrEmpty()) {
@@ -132,7 +138,7 @@ class DeleteRestoreManager(
     }
 
     private fun restoreOneForSwipe() {
-        val ic = inputConnectionProvider() ?: return
+        val ic = host.inputConnection ?: return
         if (lastDeletedText.isEmpty()) return
         if (restoreProgressIndex >= lastDeletedText.length) return
 
@@ -269,7 +275,7 @@ class DeleteRestoreManager(
         beginDeleteBatch()
         if (!deleteOneForSwipe()) {
             // Editors that don't expose their text (e.g. terminals) still get a DEL key
-            inputConnectionProvider()?.let { ic ->
+            host.inputConnection?.let { ic ->
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
             }

@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibration</string>
     <string name="main_suggestions">Ordförslag</string>
     <string name="main_double_space_period">Dubbelt blanksteg för punkt</string>
+    <string name="main_auto_caps">Versal i början av meningar</string>
+    <string name="main_antara_emoji">Antaras emojipanel</string>
+    <string name="main_vibration_strength">Vibrationsstyrka: %1$d %%</string>
     <string name="main_number_row">Sifferrad</string>
     <string name="main_export">Exportera inställningar</string>
     <string name="main_import">Importera inställningar</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Gör tangenterna högre eller lägre. Bara höjden ändras, aldrig bredden eller avstånden mellan tangenterna. Stående och liggande har var sin höjd; det lilla handtaget överst på tangentbordet ändrar den också.</string>
     <string name="help_row_spacing">Lägger till eller tar bort utrymme mellan tangentraderna. Inget annat ändras.</string>
     <string name="help_side_offsets">Flyttar sidoknapparna lite åt vänster eller höger, t.ex. bort från en rundad skärmkant, separat för stående och liggande läge.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Välj en mall (QWERTZ, QWERTY, AZERTY, Dvorak…) eller placera bokstäverna själv: tryck på två tangenter eller dra en till en annan för att byta plats på dem. Nedanför finns sifferlayouten och symbolsidorna som dess tangent 1/2 öppnar – där läggs sidor till och tas bort; 0–9, ABC, sidtangenten och Enter kan bara flyttas. På Klassisk-1 och Klassisk-2 består blanksteget av fyra delar (␣) som bildar en tangent när de står bredvid varandra.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Välj en mall (QWERTZ, QWERTY, AZERTY, Dvorak…) eller placera bokstäverna själv: tryck på två tangenter eller dra en till en annan för att byta plats på dem. Nedanför finns symbolsidorna, en i taget – sida 1 är sifferlayouten; där bläddrar du, lägger till och tar bort sidor. 0–9, ABC, sidtangenten och Enter kan bara flyttas. På Klassisk-1 och Klassisk-2 består blanksteget av fyra delar (␣) som bildar en tangent när de står bredvid varandra, och sidorna med och utan sifferrad är separata.</string>
     <string name="help_layout_side">Knapparna vid skärmkanterna. Tryck på en för att ge den en åtgärd (Shift, Backsteg, Enter, mellanslag, ett tecken eller emojiväljaren), dra dem för att ändra ordningen.</string>
     <string name="help_layout_horizontal">Symbolerna mellan tangentbordets två halvor i liggande läge. Var och en kan ändras eller lämnas tom.</string>
-    <string name="help_layout_emoji">Var emojikategorierna visas, och ordning och sida för knapparna för stäng, radera och mellanslag.</string>
+    <string name="help_layout_emoji">För Antaras emojipanel (dess reglage finns på huvudskärmen): vilka emojier den visar och var kategoriflikarna finns. För båda panelerna: ordning och sida för knapparna för stäng, radera och mellanslag.</string>
     <string name="help_saved_layouts">Dina sparade layouter och säkerhetskopiorna från återställning och import. Förhandsgranska, återställ layout och/eller färger, byt namn eller radera.</string>
     <string name="help_lp_alphabet">När du håller en bokstav visas fler tecken. Tryck på en tangent här för att lägga till specialbokstäver, symboler eller emoji.</string>
     <string name="help_lp_numeric">Samma sak för tangenterna i sifferlayouten och på symbolsidorna. En tangent som också finns på en annan sida eller bland bokstäverna (t.ex. ? eller .) har samma tecken överallt.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">En kort vibration vid varje tangenttryck.</string>
     <string name="help_suggestions">Upp till tre ord ovanför tangenterna; tryck på ett för att använda det. Ingen autokorrigering, och inget du skriver sparas.</string>
     <string name="help_double_space_period">Två blanksteg efter ett ord skriver punkt och blanksteg. Inte i lösenord, e-postadresser eller länkar.</string>
-    <string name="help_number_row">Klassisk-1 och Klassisk-2: visar eller döljer sifferraden ovanför bokstäverna, för var och en för sig. När den är av visas en symbolsida med fler rader än bokstäverna som två sidor.</string>
+    <string name="help_auto_caps">Första bokstaven i en mening blir versal (i namnfält i varje ord). Tryck på Shift för att skriva den som gemen. Bara i fält som vill ha versaler – aldrig i lösenord, e-postadresser eller länkar.</string>
+    <string name="help_antara_emoji">Antaras egen emojipanel i stället för Androids: vilka emojier den visar väljer du med ”Visade emojier” under reglaget, och var kategoriflikarna finns under ”Redigera layout”. Androids panel har hudtoner.</string>
+    <string name="help_shown_emojis">Vilka emojier Antaras emojipanel visar: tryck på en emoji för att dölja den eller visa den igen, ”Visa alla” / ”Dölj alla” gör det för hela kategorin. En kategori utan visade emojier har ingen flik.</string>
+    <string name="help_vibration_strength">Hur stark vibrationen är. På telefoner som inte kan ändra styrkan blir den i stället längre eller kortare.</string>
+    <string name="help_number_row">Klassisk-1 och Klassisk-2: visar eller döljer sifferraden ovanför bokstäverna, för var och en för sig. Med och utan den är symbolsidorna separata, var och en lika hög som bokstäverna.</string>
     <string name="help_reset">Färger, layout eller båda till standard. Det aktuella läget sparas först i Sparade layouter; tecken vid långt tryck och tangentformen behålls.</string>
     <string name="help_export">Sparar alla inställningar i en fil, t.ex. för att flytta dem till en ny telefon. Senaste emoji ingår inte.</string>
     <string name="help_import">Läser in inställningar från en exporterad fil. Dina nuvarande inställningar sparas som säkerhetskopia i Sparade layouter.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Komma och utropstecken</string>
     <string name="help_punctuation">Svep uppåt på . för komma och på ? för utropstecken.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Tryck på 😊 eller svep uppåt på 123 (med 4 och 5 rader).</string>
+    <string name="help_emoji">Tryck på 😊 eller svep uppåt på 123 (med 4 och 5 rader). På symbolsidorna i Klassisk-1 och Klassisk-2 sveper du uppåt på abc.</string>
     <string name="help_q_height">Tangentbordshöjd</string>
     <string name="help_height">Dra det lilla handtaget med två prickar överst på tangentbordet uppåt eller nedåt för att göra tangenterna högre eller lägre. Det ändrar höjden för det läge du använder (stående eller liggande) och sparar den direkt, precis som reglagen för tangenthöjd.</string>
     <string name="about_version">Version %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Långt tryck – symbolsida</string>
     <string name="lp_group_alphabet">Bokstäver</string>
     <string name="lp_group_numeric">Siffror</string>
-    <string name="lp_group_symbols">Symboler</string>
     <string name="lp_group_symbols_page">Symboler %1$s</string>
     <string name="lp_no_binds">Inga kopplingar än</string>
     <string name="lp_section_custom">Egen text</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Bokstavsrader: var och en en vänster och en höger sidoknapp, i raden</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Bokstavslayout</string>
-    <string name="layout_section_numeric">Sifferlayout</string>
     <string name="layout_section_symbols">Symbolsidor</string>
     <string name="symbols_page_add">Lägg till sida</string>
     <string name="symbols_page_delete">Ta bort sida</string>
     <string name="symbols_page_previous">Föregående sida</string>
     <string name="symbols_page_next">Nästa sida</string>
     <string name="symbols_page_delete_confirm">Ta bort symbolsida %1$s? Dess symboler försvinner från tangentbordet.</string>
+    <string name="layout_pages_with_number_row">Det här är sidorna med sifferraden på. Med den av finns separata sidor.</string>
+    <string name="layout_pages_without_number_row">Det här är sidorna med sifferraden av. Med den på finns separata sidor.</string>
     <string name="layout_section_keys">Bokstäver och siffror</string>
     <string name="layout_preset_label">Mall:</string>
     <string name="layout_preset_custom">Egen layout</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Kategoriernas placering</string>
     <string name="emoji_buttons_side">Knapparnas sida</string>
     <string name="emoji_button_order">Knappordning (tryck länge för att dra)</string>
+    <string name="emoji_shown_button">Visade emojier</string>
+    <string name="emoji_shown_title">Visade emojier</string>
+    <string name="emoji_shown_hint">Tryck på en emoji för att dölja den i Antaras emojipanel och tryck igen för att visa den. En kategori utan visade emojier har ingen flik.</string>
+    <string name="emoji_shown_count">Visas: %1$d / %2$d</string>
+    <string name="emoji_show_all">Visa alla</string>
+    <string name="emoji_hide_all">Dölj alla</string>
+    <string name="emoji_antara_only_hint">Visade emojier och kategoriernas placering gäller bara Antaras emojipanel – den har ett eget reglage på huvudskärmen.</string>
     <string name="emoji_pos_left">Vänster</string>
     <string name="emoji_pos_right">Höger</string>
     <string name="emoji_pos_top">Överst</string>

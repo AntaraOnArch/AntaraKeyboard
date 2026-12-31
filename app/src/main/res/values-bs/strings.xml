@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibracija</string>
     <string name="main_suggestions">Prijedlozi riječi</string>
     <string name="main_double_space_period">Dvostruki razmak za tačku</string>
+    <string name="main_auto_caps">Veliko slovo na početku rečenice</string>
+    <string name="main_antara_emoji">Antarin panel emojija</string>
+    <string name="main_vibration_strength">Jačina vibracije: %1$d%%</string>
     <string name="main_number_row">Red s brojevima</string>
     <string name="main_export">Izvezi postavke</string>
     <string name="main_import">Uvezi postavke</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Tipke postaju više ili niže. Mijenja se samo visina, nikad širina ni razmaci između tipki. Uspravni i položeni prikaz imaju svaki svoju visinu; mijenja je i mala ručka na vrhu tastature.</string>
     <string name="help_row_spacing">Dodaje ili smanjuje razmak između redova tipki. Ništa drugo se ne mijenja.</string>
     <string name="help_side_offsets">Pomjera bočnu dugmad malo lijevo ili desno, npr. dalje od zaobljene ivice ekrana, posebno za uspravni i položeni prikaz.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Odaberite šablon (QWERTZ, QWERTY, AZERTY, Dvorak…) ili sami složite slova: dodirnite dvije tipke ili prevucite jednu na drugu da ih zamijenite. Ispod su numerički raspored i stranice znakova koje otvara njegova tipka 1/2 – tu se stranice dodaju i brišu; 0–9, ABC, tipka stranice i Enter mogu se samo pomjerati. Kod Klasične-1 i Klasične-2 razmak je od četiri dijela (␣) koji jedan do drugog čine jednu tipku.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Odaberite šablon (QWERTZ, QWERTY, AZERTY, Dvorak…) ili sami složite slova: dodirnite dvije tipke ili prevucite jednu na drugu da ih zamijenite. Ispod su stranice znakova, jedna po jedna – stranica 1 je numerički raspored; tu se stranice listaju, dodaju i brišu. 0–9, ABC, tipka stranice i Enter mogu se samo pomjerati. Kod Klasične-1 i Klasične-2 razmak je od četiri dijela (␣) koji jedan do drugog čine jednu tipku, a stranice s redom brojeva i bez njega su posebne.</string>
     <string name="help_layout_side">Dugmad na ivicama ekrana. Dodirnite jedno da mu dodijelite radnju (Shift, Backspace, Enter, razmak, znak ili emoji), prevucite ih da promijenite redoslijed.</string>
     <string name="help_layout_horizontal">Simboli između dvije polovine tastature u položenom prikazu. Svaki se može promijeniti ili ostaviti prazan.</string>
-    <string name="help_layout_emoji">Gdje se prikazuju kategorije emojija te redoslijed i strana dugmadi za zatvaranje, brisanje i razmak.</string>
+    <string name="help_layout_emoji">Za Antarin panel emojija (njegov prekidač je na glavnom ekranu): koje emojije prikazuje i gdje su kartice kategorija. Za oba panela: redoslijed i strana dugmadi za zatvaranje, brisanje i razmak.</string>
     <string name="help_saved_layouts">Vaši sačuvani rasporedi i rezervne kopije nastale resetovanjem i uvozom. Pregledajte, vratite raspored i/ili boje, preimenujte ili izbrišite.</string>
     <string name="help_lp_alphabet">Držanje slova prikazuje dodatne znakove. Ovdje dodirnite tipku da joj dodate posebna slova, simbole ili emojije.</string>
     <string name="help_lp_numeric">Isto za tipke numeričkog rasporeda i stranica znakova. Tipka koja je i na drugoj stranici ili među slovima (npr. ? ili .) svugdje ima iste znakove.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Kratka vibracija pri svakom pritisku tipke.</string>
     <string name="help_suggestions">Do tri riječi iznad tipki; dodirnite jednu da je upotrijebite. Nema autokorekcije i ništa što kucate se ne sprema.</string>
     <string name="help_double_space_period">Dva razmaka nakon riječi upisuju tačku i razmak. Ne u lozinkama, e-mail adresama ni linkovima.</string>
-    <string name="help_number_row">Klasična-1 i Klasična-2: prikazuje ili skriva red brojeva iznad slova, za svaku posebno. Kad je isključen, stranica znakova s više redova od slova prikazuje se kao dvije stranice.</string>
+    <string name="help_auto_caps">Prvo slovo rečenice je veliko (u poljima za ime – svake riječi). Dodirnite Shift da ga napišete malim. Samo u poljima koja traže velika slova, nikad u lozinkama, e-mail adresama ni linkovima.</string>
+    <string name="help_antara_emoji">Antarin vlastiti panel emojija umjesto Androidovog: koje emojije prikazuje birate dugmetom „Prikazani emojiji“ ispod prekidača, a gdje su kartice kategorija u „Uredi raspored“. Androidov panel ima boje kože.</string>
+    <string name="help_shown_emojis">Koje emojije prikazuje Antarin panel emojija: dodirnite emoji da ga sakrijete ili ponovo prikažete, „Prikaži sve“ / „Sakrij sve“ to rade za cijelu kategoriju. Kategorija bez prikazanih emojija nema karticu.</string>
+    <string name="help_vibration_strength">Koliko je vibracija jaka. Na telefonima koji ne mogu mijenjati jačinu vibracija je umjesto toga duža ili kraća.</string>
+    <string name="help_number_row">Klasična-1 i Klasična-2: prikazuje ili skriva red brojeva iznad slova, za svaku posebno. S njim i bez njega stranice znakova su posebne, svaka visoka kao slova.</string>
     <string name="help_reset">Boje, raspored ili oboje na zadano. Trenutno stanje se prvo sprema u Sačuvane rasporede; znakovi dugog pritiska i oblik tipki ostaju.</string>
     <string name="help_export">Sprema sve postavke u datoteku, npr. za prenos na novi telefon. Nedavni emojiji nisu uključeni.</string>
     <string name="help_import">Učitava postavke iz izvezene datoteke. Trenutne postavke ostaju kao rezervna kopija u Sačuvanim rasporedima.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Zarez i uzvičnik</string>
     <string name="help_punctuation">Prevucite prema gore po . za zarez i po ? za uzvičnik.</string>
     <string name="help_q_emoji">Emojiji</string>
-    <string name="help_emoji">Dodirnite 😊 ili prevucite prema gore po 123 (s 4 i 5 redova).</string>
+    <string name="help_emoji">Dodirnite 😊 ili prevucite prema gore po 123 (s 4 i 5 redova). Na stranicama znakova Klasične-1 i Klasične-2 prevucite prema gore po abc.</string>
     <string name="help_q_height">Visina tastature</string>
     <string name="help_height">Prevucite malu ručku s dvije tačkice na vrhu tastature gore ili dolje da tipke budu više ili niže. Mijenja visinu prikaza u kojem ste (uspravnog ili položenog) i odmah je sprema, kao klizači visine tipki.</string>
     <string name="about_version">Verzija %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Dugi pritisak – stranica znakova</string>
     <string name="lp_group_alphabet">Slova</string>
     <string name="lp_group_numeric">Brojevi</string>
-    <string name="lp_group_symbols">Znakovi</string>
     <string name="lp_group_symbols_page">Znakovi %1$s</string>
     <string name="lp_no_binds">Još nema veza za dugi pritisak</string>
     <string name="lp_section_custom">Vlastiti tekst</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Redovi slova: po jedna lijeva i desna bočna tipka, unutar reda</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Raspored slova</string>
-    <string name="layout_section_numeric">Raspored brojeva</string>
     <string name="layout_section_symbols">Stranice znakova</string>
     <string name="symbols_page_add">Dodaj stranicu</string>
     <string name="symbols_page_delete">Obriši stranicu</string>
     <string name="symbols_page_previous">Prethodna stranica</string>
     <string name="symbols_page_next">Sljedeća stranica</string>
     <string name="symbols_page_delete_confirm">Obrisati stranicu znakova %1$s? Njeni znakovi nestaju s tastature.</string>
+    <string name="layout_pages_with_number_row">Ovo su stranice s uključenim redom brojeva. S isključenim postoje posebne stranice.</string>
+    <string name="layout_pages_without_number_row">Ovo su stranice s isključenim redom brojeva. S uključenim postoje posebne stranice.</string>
     <string name="layout_section_keys">Slova i brojevi</string>
     <string name="layout_preset_label">Predložak:</string>
     <string name="layout_preset_custom">Vlastiti raspored</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Položaj kategorija</string>
     <string name="emoji_buttons_side">Strana dugmadi</string>
     <string name="emoji_button_order">Redoslijed dugmadi (dugo pritisnite za prevlačenje)</string>
+    <string name="emoji_shown_button">Prikazani emojiji</string>
+    <string name="emoji_shown_title">Prikazani emojiji</string>
+    <string name="emoji_shown_hint">Dodirnite emoji da ga sakrijete s Antarinog panela emojija, dodirnite ga ponovo da ga prikažete. Kategorija bez prikazanih emojija nema karticu.</string>
+    <string name="emoji_shown_count">Prikazano: %1$d / %2$d</string>
+    <string name="emoji_show_all">Prikaži sve</string>
+    <string name="emoji_hide_all">Sakrij sve</string>
+    <string name="emoji_antara_only_hint">Prikazani emojiji i položaj kategorija vrijede samo za Antarin panel emojija – on ima svoj prekidač na glavnom ekranu.</string>
     <string name="emoji_pos_left">Lijevo</string>
     <string name="emoji_pos_right">Desno</string>
     <string name="emoji_pos_top">Gore</string>

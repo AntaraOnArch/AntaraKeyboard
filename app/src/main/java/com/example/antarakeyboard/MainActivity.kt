@@ -29,6 +29,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.core.view.isVisible
 import com.example.antarakeyboard.data.SettingsBackup
+import com.example.antarakeyboard.service.HapticManager
 import com.example.antarakeyboard.service.KeyScale
 import kotlin.math.roundToInt
 import java.text.SimpleDateFormat
@@ -36,7 +37,9 @@ import java.util.Date
 import java.util.Locale
 import com.example.antarakeyboard.data.AppLanguages
 import com.example.antarakeyboard.data.AppLanguageSettings
+import com.example.antarakeyboard.data.ClassicLayouts
 import com.example.antarakeyboard.data.EdgeSlotsStorage
+import com.example.antarakeyboard.data.EmojiPickerStorage
 import com.example.antarakeyboard.extensions.dp
 import com.example.antarakeyboard.data.KeyboardPrefs
 import com.example.antarakeyboard.data.LayoutStorage
@@ -44,6 +47,7 @@ import com.example.antarakeyboard.data.PrefsManager
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.ui.AboutDialog
 import com.example.antarakeyboard.ui.ColorsDialog
+import com.example.antarakeyboard.ui.EmojiVisibilityDialog
 import com.example.antarakeyboard.extensions.matchSystemBarIcons
 import com.example.antarakeyboard.extensions.themeColor
 import com.example.antarakeyboard.ui.LayoutEditorDialog
@@ -60,6 +64,7 @@ import com.example.antarakeyboard.ui.ShapePreviewView
 import com.example.antarakeyboard.ui.defaultHorizontalCenterLayout
 import android.graphics.Color
 import com.example.antarakeyboard.data.SavedLayoutStorage
+import com.example.antarakeyboard.data.VibrationStrength
 import com.example.antarakeyboard.data.LastCustomColors
 import com.example.antarakeyboard.ui.SavedLayoutsDialog
 
@@ -96,7 +101,7 @@ class MainActivity : AppCompatActivity() {
      * again on the same section by the recreated screen.
      */
     private var openPopup: Pair<String, OpenPopup>? = null
-    /** True while a popup is closed only because the screen is being recreated (no "saved" toast). */
+    /** True once the screen is being recreated: its popup closes only for that (no "saved" toast). */
     private var quietDismiss = false
 
     // Shape options for dropdown
@@ -141,6 +146,7 @@ class MainActivity : AppCompatActivity() {
         private const val POPUP_SIDE_OFFSETS = "side_offsets"
         private const val POPUP_THEME_SETTINGS = "theme_settings"
         private const val POPUP_SAVED_LAYOUTS = "saved_layouts"
+        private const val POPUP_SHOWN_EMOJIS = "shown_emojis"
         private const val POPUP_ABOUT = "about"
         private const val POPUP_HELP = "help"
     }
@@ -213,6 +219,7 @@ class MainActivity : AppCompatActivity() {
         setupRowSpacingSlider()
 
         setupSwitches()
+        setupVibrationStrengthSlider()
         setupLanguageSpinner()
 
         findViewById<Button>(R.id.btnAbout).setOnClickListener { showAboutDialog() }
@@ -330,11 +337,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Vibration, word suggestions, number row and double space → period: on / off switches. */
+    /**
+     * Vibration, word suggestions, number row, double space → period, auto-capitalization and
+     * Antara's emoji panel (off: Android's; while on, its Shown emojis button is under it):
+     * on / off switches.
+     */
     private fun setupSwitches() {
         findViewById<SwitchCompat>(R.id.switchVibration).apply {
             isChecked = KeyboardPrefs.isVibrationEnabled(this@MainActivity)
-            setOnCheckedChangeListener { _, on -> KeyboardPrefs.setVibrationEnabled(this@MainActivity, on) }
+            setOnCheckedChangeListener { _, on ->
+                KeyboardPrefs.setVibrationEnabled(this@MainActivity, on)
+                showVibrationStrengthEnabled(on)
+            }
         }
         findViewById<SwitchCompat>(R.id.switchSuggestions).apply {
             isChecked = KeyboardPrefs.isSuggestionsEnabled(this@MainActivity)
@@ -355,6 +369,56 @@ class MainActivity : AppCompatActivity() {
             isChecked = KeyboardPrefs.isDoubleSpacePeriodEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, on -> KeyboardPrefs.setDoubleSpacePeriodEnabled(this@MainActivity, on) }
         }
+        findViewById<SwitchCompat>(R.id.switchAutoCaps).apply {
+            isChecked = KeyboardPrefs.isAutoCapsEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, on -> KeyboardPrefs.setAutoCapsEnabled(this@MainActivity, on) }
+        }
+        val shownEmojis = findViewById<Button>(R.id.btnShownEmojis)
+        shownEmojis.setOnClickListener { openShownEmojis() }
+        findViewById<SwitchCompat>(R.id.switchAntaraEmoji).apply {
+            isChecked = EmojiPickerStorage.isAntaraPanel(this@MainActivity)
+            shownEmojis.isVisible = isChecked
+            setOnCheckedChangeListener { _, on ->
+                EmojiPickerStorage.setAntaraPanel(this@MainActivity, on)
+                shownEmojis.isVisible = on
+            }
+        }
+    }
+
+    /** Plays the keyboard's click, so the Vibration strength slider can be felt while it moves. */
+    private val strengthPreview by lazy { HapticManager(this) }
+
+    /**
+     * Vibration strength slider: 10 %–100 % in 10 % steps, only while Vibration is on. Each step
+     * plays a key click at the new strength; the keyboard applies it the next time it opens.
+     */
+    private fun setupVibrationStrengthSlider() {
+        val label = findViewById<TextView>(R.id.tvVibrationStrength)
+        val seek = findViewById<SeekBar>(R.id.seekVibrationStrength)
+        fun percentAt(progress: Int) = VibrationStrength.MIN + progress * VibrationStrength.STEP
+
+        seek.max = (VibrationStrength.MAX - VibrationStrength.MIN) / VibrationStrength.STEP
+        seek.progress = (KeyboardPrefs.getVibrationStrength(this) - VibrationStrength.MIN) / VibrationStrength.STEP
+        label.text = getString(R.string.main_vibration_strength, percentAt(seek.progress))
+        showVibrationStrengthEnabled(KeyboardPrefs.isVibrationEnabled(this))
+
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val percent = percentAt(progress)
+                label.text = getString(R.string.main_vibration_strength, percent)
+                if (!fromUser) return
+                KeyboardPrefs.setVibrationStrength(this@MainActivity, percent)
+                strengthPreview.setStrength(percent)
+                strengthPreview.onKeyDown()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+    }
+
+    private fun showVibrationStrengthEnabled(on: Boolean) {
+        findViewById<TextView>(R.id.tvVibrationStrength).isEnabled = on
+        findViewById<SeekBar>(R.id.seekVibrationStrength).isEnabled = on
     }
 
     /** Reset… dropdown: Reset colors / Reset layout / Reset all. */
@@ -398,6 +462,7 @@ class MainActivity : AppCompatActivity() {
             POPUP_SIDE_OFFSETS -> showSideOffsetsDialog()
             POPUP_THEME_SETTINGS -> openThemeSettings()
             POPUP_SAVED_LAYOUTS -> openSavedLayouts()
+            POPUP_SHOWN_EMOJIS -> openShownEmojis(section)
             POPUP_ABOUT -> showAboutDialog()
             POPUP_HELP -> showHelp()
         }
@@ -633,16 +698,16 @@ class MainActivity : AppCompatActivity() {
             LayoutStorage.clearHorizontal(this, layoutId)
             LayoutStorage.saveHorizontal(this, layoutId, defaultHorizontalCenterLayout)
 
-            // Main layouts back to default, but KEEP the global binds
+            // Main layouts back to default, but KEEP the global binds; a classic shape's pages
+            // with and without the number row both
             LayoutStorage.clearAlphabet(this, layoutId)
-            LayoutStorage.clearNumeric(this, layoutId)
-            LayoutStorage.clearSymbolPages(this, layoutId)
+            ClassicLayouts.pagesIds(layoutId).forEach {
+                LayoutStorage.clearNumeric(this, it)
+                LayoutStorage.clearSymbolPages(this, it)
+            }
 
             val alphabetWithBinds = LayoutStorage.loadAlphabetWithBinds(this, layoutId)
-            val numericWithBinds = LayoutStorage.loadNumericWithBinds(this, layoutId)
-
             LayoutStorage.saveAlphabet(this, layoutId, alphabetWithBinds)
-            LayoutStorage.saveNumeric(this, layoutId, numericWithBinds)
 
             // Side buttons back to default for the current layout
             EdgeSlotsStorage.reset(this)
@@ -747,6 +812,17 @@ class MainActivity : AppCompatActivity() {
         ))
     }
 
+    /**
+     * Shown emojis of Antara's emoji panel (the button under its switch): autosaving popup, on
+     * the emoji category at [category].
+     */
+    private fun openShownEmojis(category: Int = 0) {
+        autosaveDirtySection = null
+        val section = getString(R.string.emoji_shown_title)
+        track(POPUP_SHOWN_EMOJIS, EmojiVisibilityDialog(this) { autosaveDirtySection = section }
+            .show(category, onDismiss = ::showSavedToastIfDirty))
+    }
+
     /** Side button positions: autosaving popup with four offset sliders. */
     private fun showSideOffsetsDialog() {
         autosaveDirtySection = null
@@ -805,8 +881,9 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         KeyboardPrefs.unregisterListener(this, keyScaleListener)
         setupGuide.onStop()
-        // Leaving the app while an autosaving popup is open → confirm the autosave
-        showSavedToastIfDirty()
+        // Leaving the app while an autosaving popup is open → confirm the autosave (not for a
+        // rotation: the popup comes back and the toast waits for its real close)
+        if (!isChangingConfigurations) showSavedToastIfDirty()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -827,13 +904,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         // A plain Dialog would leak with the destroyed activity: close it quietly, the recreated
-        // screen opens it again (onSaveInstanceState has already kept its id and section)
+        // screen opens it again (onSaveInstanceState has already kept its id, section and pending
+        // toast). Quiet for good: the dismiss listeners run later, from the message queue
         if (isChangingConfigurations) {
-            openPopup?.second?.dialog?.takeIf { it.isShowing }?.let {
-                quietDismiss = true
-                it.dismiss()
-                quietDismiss = false
-            }
+            quietDismiss = true
+            openPopup?.second?.dialog?.takeIf { it.isShowing }?.dismiss()
         }
         openPopup = null
         super.onDestroy()
@@ -848,8 +923,8 @@ class MainActivity : AppCompatActivity() {
      * Help popup (? next to the title): every function with a short answer, grouped like the
      * screen, plus the keyboard gestures. Tap = answer with an Open speed link: popups open
      * directly, popups with sections on that section; controls on the main screen are scrolled
-     * into view and flash, dropdowns open as well. Saved layouts and RGB settings are listed only
-     * while their buttons are shown. At the bottom: the tutorial again.
+     * into view and flash, dropdowns open as well. Saved layouts, RGB settings and Shown emojis are
+     * listed only while their buttons are shown. At the bottom: the tutorial again.
      */
     private fun showHelp() {
         fun entry(titleRes: Int, answerRes: Int, action: (() -> Unit)? = null) =
@@ -942,8 +1017,15 @@ class MainActivity : AppCompatActivity() {
                     entry(R.string.theme_btn_rgb_settings, R.string.help_rgb) { openThemeSettings() }
                 } else null,
                 entry(R.string.main_vibration, R.string.help_vibration, switch(R.id.switchVibration)),
+                slider(R.id.tvVibrationStrength, R.id.seekVibrationStrength, R.string.help_vibration_strength),
                 entry(R.string.main_suggestions, R.string.help_suggestions, switch(R.id.switchSuggestions)),
                 entry(R.string.main_double_space_period, R.string.help_double_space_period, switch(R.id.switchDoubleSpacePeriod)),
+                entry(R.string.main_auto_caps, R.string.help_auto_caps, switch(R.id.switchAutoCaps)),
+                entry(R.string.main_antara_emoji, R.string.help_antara_emoji, switch(R.id.switchAntaraEmoji)),
+                // Only while Antara's emoji panel is on (the button is shown)
+                if (findViewById<View>(R.id.btnShownEmojis).isVisible) {
+                    entry(R.string.emoji_shown_button, R.string.help_shown_emojis) { openShownEmojis() }
+                } else null,
                 entry(R.string.reset_hint, R.string.help_reset, spinner(R.id.spinnerReset)),
                 entry(R.string.main_export, R.string.help_export, button(R.id.btnExportSettings)),
                 entry(R.string.main_import, R.string.help_import, button(R.id.btnImportSettings)),

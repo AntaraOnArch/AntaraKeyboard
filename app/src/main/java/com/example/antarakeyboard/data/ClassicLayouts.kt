@@ -13,8 +13,11 @@ import com.example.antarakeyboard.model.addLongPress
  * of rounded keys with different widths (wide space, 1.5-wide Shift / ⌫ / Enter …). Both have
  * `?` (`!` on swipe up) next to the space and emoji on 123's swipe up. Both alphabets start with
  * a number row that the main app switch shows or hides (Classic-1 on, Classic-2 off by default).
- * Every row of a symbols page has as many keys as the alphabet's row in its place.
- * The space is [SPACE_PIECES] keys: next to each other they are drawn as one ([mergedKeys]).
+ * Every row of a symbols page has as many keys as the alphabet's row in its place, and every page
+ * has the alphabet's rows: with and without the number row a shape has its own pages ([pagesId]).
+ * Every page has `?` (`!` on swipe up) left of the space and `.` (`,`) right of it; emoji is on the
+ * swipe up of 123 / abc. The space is [SPACE_PIECES] keys: next to each other they are drawn as one
+ * ([mergedKeys]).
  *
  * Their layouts, side buttons and numeric pages are stored under their own layout id
  * ([layoutId]), next to the 3 / 4 / 5 row layouts of the other shapes.
@@ -41,8 +44,43 @@ object ClassicLayouts {
         else -> rowCount
     }
 
-    fun isClassic(layoutId: Int): Boolean =
-        layoutId == LAYOUT_CLASSIC || layoutId == LAYOUT_CLASSIC_NUMBERS
+    /**
+     * Pages ids of a classic shape's numeric layout and symbols pages in its other number-row
+     * setting: Classic-2 with its number row, Classic-1 without (in their default setting the
+     * pages keep the layout id).
+     */
+    const val PAGES_CLASSIC_NUMBER_ROW = 41
+    const val PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW = 51
+
+    /** A classic layout id or pages id. */
+    fun isClassic(layoutId: Int): Boolean = layoutId == LAYOUT_CLASSIC || layoutId == LAYOUT_CLASSIC_NUMBERS ||
+        layoutId == PAGES_CLASSIC_NUMBER_ROW || layoutId == PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW
+
+    /**
+     * Id the numeric layout and the symbols pages of [layoutId] are stored under: a classic shape
+     * has its own pages with and without the number row ([numberRow]), each as tall as the
+     * alphabet then; the other shapes keep the layout id.
+     */
+    fun pagesId(layoutId: Int, numberRow: Boolean): Int = when (layoutId) {
+        LAYOUT_CLASSIC -> if (numberRow) PAGES_CLASSIC_NUMBER_ROW else LAYOUT_CLASSIC
+        LAYOUT_CLASSIC_NUMBERS -> if (numberRow) LAYOUT_CLASSIC_NUMBERS else PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW
+        else -> layoutId
+    }
+
+    /** The layout id a [pagesId] belongs to (its letters, side buttons …). */
+    fun layoutIdOfPages(pagesId: Int): Int = when (pagesId) {
+        PAGES_CLASSIC_NUMBER_ROW -> LAYOUT_CLASSIC
+        PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW -> LAYOUT_CLASSIC_NUMBERS
+        else -> pagesId
+    }
+
+    /** Every pages id of [layoutId]: both number-row settings of a classic shape. */
+    fun pagesIds(layoutId: Int): List<Int> =
+        listOf(pagesId(layoutId, numberRow = true), pagesId(layoutId, numberRow = false)).distinct()
+
+    /** Pages of [pagesId] show the number row: they have as many rows as the alphabet with it. */
+    fun hasNumberRow(pagesId: Int): Boolean =
+        pagesId == PAGES_CLASSIC_NUMBER_ROW || pagesId == LAYOUT_CLASSIC_NUMBERS
 
     /** Rows of a classic alphabet, its number row included. */
     const val ALPHABET_ROWS = 5
@@ -146,6 +184,22 @@ object ClassicLayouts {
      */
     fun sideSlotRow(index: Int, rowOffset: Int = 0): Int = index / 2 + rowOffset
 
+    /**
+     * Row offset of the side buttons on a page of [rows] rows: a page as tall as the alphabet with
+     * its number row ([ALPHABET_ROWS]) has a number row on top, the buttons sit beside the rows under it.
+     */
+    fun sideSlotRowOffset(rows: Int): Int = if (rows >= ALPHABET_ROWS) 1 else 0
+
+    /**
+     * Rows that have side button places: two per row ([sideSlotCount]), from [rowOffset] on. They
+     * always keep room for both buttons, set or not, so no key changes its size when a side button
+     * is added or removed.
+     */
+    fun sideButtonRows(layoutId: Int, rowOffset: Int): IntRange {
+        val rows = sideSlotCount(layoutId) / 2
+        return if (rows == 0) IntRange.EMPTY else rowOffset until rowOffset + rows
+    }
+
     /* ───────── DEFAULT LAYOUTS ───────── */
 
     private fun row(vararg labels: String) =
@@ -166,6 +220,9 @@ object ClassicLayouts {
     private fun bottomRow(left: List<String>, right: List<String>) =
         row(*(left + List(SPACE_PIECES) { " " } + right).toTypedArray())
 
+    /** The bottom row of every symbols page: like the alphabet's, abc in place of 123. */
+    private fun pagesBottomRow() = bottomRow(listOf("abc", "?"), listOf(".", "↵"))
+
     /** Both alphabets: `?` (`!` on swipe up) next to the space, emoji on a swipe up of 123. */
     private fun alphabet() = KeyboardConfig(
         rows = mutableListOf(
@@ -177,67 +234,110 @@ object ClassicLayouts {
         )
     ).addClassicSymbolLongPress()
 
+    private fun page(vararg rows: RowConfig) = KeyboardConfig(rows = rows.toMutableList()).addClassicSymbolLongPress()
+
     /*
      * The symbols pages have the alphabet's shape: as many keys per row as the alphabet's row in
      * the same place (Classic-2: Shift and ⌫ are side buttons, so its 1/2 row holds 7 keys like
-     * y … m). What does not fit is on the next page.
+     * y … m), and as many rows as the alphabet shows. What does not fit is on the next page.
+     * `,` and `!` are on the swipe up of `.` and `?`, emoji on abc's.
      */
 
-    private val numericClassic: KeyboardConfig
-        get() = KeyboardConfig(
-            rows = mutableListOf(
-                numberRow(),
-                row("-", "/", ":", ";", "(", ")", "€", "&", "@"),
-                // `,` and `!` are on the swipe up of `.` and `?`
-                row(KeyMarkers.PAGE_1, ".", "?", "'", "\"", "+", "%", "⌫"),
-                bottomRow(listOf("abc", "😊"), listOf("_", "↵"))
-            )
-        ).addClassicSymbolLongPress()
+    /** Classic-2 numeric layout without the number row (iPhone-like). */
+    private fun numericClassic() = page(
+        numberRow(),
+        row("-", "/", ":", ";", "(", ")", "€", "&", "@"),
+        row(KeyMarkers.PAGE_1, "_", "'", "\"", "+", "%", "*", "⌫"),
+        pagesBottomRow()
+    )
 
-    private val numericClassicNumbers: KeyboardConfig
-        get() = KeyboardConfig(
-            rows = mutableListOf(
-                numberRow(),
-                row("+", "×", "÷", "=", "/", "_", "<", ">", "[", "]"),
-                row("!", "@", "#", "€", "%", "&", "*", "(", ")"),
-                row(KeyMarkers.PAGE_1, "-", "'", "\"", ":", ";", ",", "$", "⌫"),
-                bottomRow(listOf("abc", "😊"), listOf(".", "↵"))
-            )
-        ).addClassicSymbolLongPress()
+    /** Classic-2 second symbols page without the number row. */
+    private fun symbolsClassic() = page(
+        row("[", "]", "{", "}", "#", "^", "`", "=", "<", ">"),
+        row("\\", "|", "~", "$", "£", "¥", "°", "•", "§"),
+        row(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "…", "⌫"),
+        pagesBottomRow()
+    )
 
-    /** Classic-2 second symbols page (iPhone-like, no number row). */
-    private val symbolsClassic: KeyboardConfig
-        get() = KeyboardConfig(
-            rows = mutableListOf(
-                row("[", "]", "{", "}", "#", "^", "*", "=", "<", ">"),
-                row("\\", "|", "~", "$", "£", "¥", "°", "•", "§"),
-                row(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "…", "⌫"),
-                bottomRow(listOf("abc", "😊"), listOf(".", "↵"))
-            )
-        ).addClassicSymbolLongPress()
+    /** Classic-2 with the number row: one row more on every page (digits on top of page 2). */
+    private fun numericClassicNumberRow() = page(
+        numberRow(),
+        row("×", "÷", "±", "√", "½", "²", "³", "©", "®", "™"),
+        row("-", "/", ":", ";", "(", ")", "€", "&", "@"),
+        row(KeyMarkers.PAGE_1, "_", "'", "\"", "+", "%", "*", "⌫"),
+        pagesBottomRow()
+    )
 
-    /** Classic-1 second symbols page (digits on top like the first page; hidden with the number row). */
-    private val symbolsClassicNumbers: KeyboardConfig
-        get() = KeyboardConfig(
-            rows = mutableListOf(
-                numberRow(),
-                row("`", "~", "\\", "|", "{", "}", "£", "¥", "¢", "°"),
-                row("^", "•", "…", "§", "©", "±", "²", "³", "½"),
-                row(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "¿", "¡", "⌫"),
-                bottomRow(listOf("abc", "😊"), listOf(".", "↵"))
-            )
-        ).addClassicSymbolLongPress()
+    private fun symbolsClassicNumberRow() = page(
+        numberRow(),
+        row("[", "]", "{", "}", "#", "^", "`", "=", "<", ">"),
+        row("\\", "|", "~", "$", "£", "¥", "°", "•", "§"),
+        row(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "…", "⌫"),
+        pagesBottomRow()
+    )
+
+    /** Classic-1 numeric layout with the number row (Samsung-like). */
+    private fun numericClassicNumbers() = page(
+        numberRow(),
+        row("+", "×", "÷", "=", "/", "_", "<", ">", "[", "]"),
+        row("!", "@", "#", "€", "%", "&", "*", "(", ")"),
+        row(KeyMarkers.PAGE_1, "-", "'", "\"", ":", ";", ",", "$", "⌫"),
+        pagesBottomRow()
+    )
+
+    /** Classic-1 second symbols page with the number row (digits on top like the first page). */
+    private fun symbolsClassicNumbers() = page(
+        numberRow(),
+        row("`", "~", "\\", "|", "{", "}", "£", "¥", "¢", "°"),
+        row("^", "•", "…", "§", "©", "±", "²", "³", "½"),
+        row(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "¿", "¡", "⌫"),
+        pagesBottomRow()
+    )
+
+    /*
+     * Classic-1 without the number row: the same symbols on pages one row shorter, so the row
+     * under the digits gets a page of its own (2/3) with symbols the other pages don't have.
+     */
+    private fun numericClassicNumbersNoNumberRow() = page(
+        numberRow(),
+        row("!", "@", "#", "€", "%", "&", "*", "(", ")"),
+        row(KeyMarkers.PAGE_1, "-", "'", "\"", ":", ";", ",", "$", "⌫"),
+        pagesBottomRow()
+    )
+
+    private fun symbolsClassicNumbersNoNumberRow() = listOf(
+        page(
+            row("+", "×", "÷", "=", "/", "_", "<", ">", "[", "]"),
+            row("≠", "≈", "≤", "≥", "√", "∞", "‰", "¼", "¾"),
+            row(KeyMarkers.PAGE_2, "‘", "’", "”", "—", "®", "™", "✓", "⌫"),
+            pagesBottomRow()
+        ),
+        page(
+            row("`", "~", "\\", "|", "{", "}", "£", "¥", "¢", "°"),
+            row("^", "•", "…", "§", "©", "±", "²", "³", "½"),
+            row(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "¿", "¡", "⌫"),
+            pagesBottomRow()
+        )
+    )
 
     /** Default alphabet layout of both classic shapes (a fresh copy). */
     fun defaultAlphabet(): KeyboardConfig = alphabet()
 
-    /** Default numeric layout (first symbols page) of a classic layout id (a fresh copy). */
-    fun defaultNumeric(layoutId: Int): KeyboardConfig =
-        if (layoutId == LAYOUT_CLASSIC_NUMBERS) numericClassicNumbers else numericClassic
+    /** Default numeric layout (first symbols page) of a classic pages id ([pagesId]; a fresh copy). */
+    fun defaultNumeric(pagesId: Int): KeyboardConfig = when (pagesId) {
+        PAGES_CLASSIC_NUMBER_ROW -> numericClassicNumberRow()
+        LAYOUT_CLASSIC_NUMBERS -> numericClassicNumbers()
+        PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW -> numericClassicNumbersNoNumberRow()
+        else -> numericClassic()
+    }
 
-    /** Default second symbols page of a classic layout id (a fresh copy). */
-    fun defaultSymbols(layoutId: Int): KeyboardConfig =
-        if (layoutId == LAYOUT_CLASSIC_NUMBERS) symbolsClassicNumbers else symbolsClassic
+    /** Default further symbols pages (2/N …) of a classic pages id (fresh copies). */
+    fun defaultSymbolPages(pagesId: Int): List<KeyboardConfig> = when (pagesId) {
+        PAGES_CLASSIC_NUMBER_ROW -> listOf(symbolsClassicNumberRow())
+        LAYOUT_CLASSIC_NUMBERS -> listOf(symbolsClassicNumbers())
+        PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW -> symbolsClassicNumbersNoNumberRow()
+        else -> listOf(symbolsClassic())
+    }
 
     /* ───────── STORED LAYOUTS ───────── */
 
@@ -245,7 +345,7 @@ object ClassicLayouts {
      * A stored classic alphabet brought up to date (applied whenever one is loaded, also from a
      * saved layout or a settings backup; changes nothing once done):
      * - Classic-2 alphabets stored before it had a number row get the default one on top;
-     * - `?` takes the place of the old 😊 key (emoji moved to 123's swipe up);
+     * - `?` takes the place of the old 😊 key (emoji moved to 123's swipe up, [withQuestionMark]);
      * - the one space key becomes [SPACE_PIECES] pieces ([withSpacePieces]).
      * The layout is changed in place and returned.
      */
@@ -253,13 +353,23 @@ object ClassicLayouts {
         if (layoutId == LAYOUT_CLASSIC && layout.rows.size == ALPHABET_ROWS - 1) {
             layout.rows.add(0, numberRow())
         }
+        withQuestionMark(layout)
+        return withSpacePieces(layout)
+    }
+
+    /**
+     * A page stored when it had a 😊 key (emoji is on the swipe up of 123 / abc now): `?` takes
+     * the place of the 😊 key, wherever it was moved, unless the page has a `?` already. Changed
+     * in place and returned.
+     */
+    fun withQuestionMark(layout: KeyboardConfig): KeyboardConfig {
         val keys = layout.rows.flatMap { it.keys }
         val emoji = keys.firstOrNull { it.label == "😊" }
         if (emoji != null && keys.none { it.label == "?" }) {
             emoji.label = "?"
             emoji.longPressBindings = mutableListOf()
         }
-        return withSpacePieces(layout)
+        return layout
     }
 
     /**

@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibrācija</string>
     <string name="main_suggestions">Vārdu ieteikumi</string>
     <string name="main_double_space_period">Dubultatstarpe – punkts</string>
+    <string name="main_auto_caps">Lielais burts teikuma sākumā</string>
+    <string name="main_antara_emoji">Antaras emocijzīmju panelis</string>
+    <string name="main_vibration_strength">Vibrācijas stiprums: %1$d%%</string>
     <string name="main_number_row">Ciparu rinda</string>
     <string name="main_export">Eksportēt iestatījumus</string>
     <string name="main_import">Importēt iestatījumus</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Padara taustiņus augstākus vai zemākus. Mainās tikai augstums, nekad platums vai atstarpes starp taustiņiem. Vertikālajam un horizontālajam skatam ir katram savs augstums; to maina arī mazais rokturis tastatūras augšā.</string>
     <string name="help_row_spacing">Palielina vai samazina atstarpi starp taustiņu rindām. Nekas cits nemainās.</string>
     <string name="help_side_offsets">Pabīda sānu pogas nedaudz pa kreisi vai pa labi, piem., prom no noapaļotas ekrāna malas, atsevišķi vertikālajam un horizontālajam skatam.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Izvēlieties sagatavi (QWERTZ, QWERTY, AZERTY, Dvorak…) vai sakārtojiet burtus paši: pieskarieties diviem taustiņiem vai velciet vienu uz otru, lai tos samainītu. Zemāk ir ciparu izkārtojums un simbolu lapas, ko atver tā taustiņš 1/2, – tur lapas var pievienot un dzēst; 0–9, ABC, lapas taustiņu un Enter var tikai pārvietot. Klasiskajā-1 un Klasiskajā-2 atstarpe sastāv no četrām daļām (␣), kas blakus veido vienu taustiņu.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Izvēlieties sagatavi (QWERTZ, QWERTY, AZERTY, Dvorak…) vai sakārtojiet burtus paši: pieskarieties diviem taustiņiem vai velciet vienu uz otru, lai tos samainītu. Zemāk ir simbolu lapas, pa vienai – 1. lapa ir ciparu izkārtojums; tur lapas var šķirt, pievienot un dzēst. 0–9, ABC, lapas taustiņu un Enter var tikai pārvietot. Klasiskajā-1 un Klasiskajā-2 atstarpe sastāv no četrām daļām (␣), kas blakus veido vienu taustiņu, un lapas ar ciparu rindu un bez tās ir atsevišķas.</string>
     <string name="help_layout_side">Pogas ekrāna malās. Pieskarieties pogai, lai piešķirtu tai darbību (Shift, Backspace, Enter, atstarpe, rakstzīme vai emocijzīmju atlasītājs), velciet, lai mainītu secību.</string>
     <string name="help_layout_horizontal">Simboli starp abām tastatūras pusēm horizontālajā skatā. Jebkuru var mainīt vai atstāt tukšu.</string>
-    <string name="help_layout_emoji">Kur rāda emocijzīmju kategorijas, kā arī aizvēršanas, dzēšanas un atstarpes pogu secība un puse.</string>
+    <string name="help_layout_emoji">Antaras emocijzīmju panelim (tā slēdzis ir galvenajā ekrānā): kuras emocijzīmes tas rāda un kur ir kategoriju cilnes. Abiem paneļiem: aizvēršanas, dzēšanas un atstarpes pogu secība un puse.</string>
     <string name="help_saved_layouts">Jūsu saglabātie izkārtojumi un rezerves kopijas no atiestatīšanas un importa. Priekšskatiet, atjaunojiet izkārtojumu un/vai krāsas, pārdēvējiet vai dzēsiet.</string>
     <string name="help_lp_alphabet">Turot burtu, tiek parādītas papildu rakstzīmes. Šeit pieskarieties taustiņam, lai pievienotu tam īpašus burtus, simbolus vai emocijzīmes.</string>
     <string name="help_lp_numeric">Tas pats ciparu izkārtojuma un simbolu lapu taustiņiem. Taustiņam, kas ir arī citā lapā vai starp burtiem (piem., ? vai .), visur ir tās pašas rakstzīmes.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Īsa vibrācija katrā taustiņa nospiešanā.</string>
     <string name="help_suggestions">Līdz trim vārdiem virs taustiņiem; pieskarieties vārdam, lai to izmantotu. Bez automātiskās labošanas, un nekas rakstītais netiek saglabāts.</string>
     <string name="help_double_space_period">Divas atstarpes pēc vārda ieraksta punktu un atstarpi. Ne parolēs, e-pasta adresēs vai saitēs.</string>
-    <string name="help_number_row">Klasiskā-1 un Klasiskā-2: rāda vai paslēpj ciparu rindu virs burtiem, katrai atsevišķi. Kad tā ir izslēgta, simbolu lapa, kurā ir vairāk rindu nekā burtiem, tiek rādīta kā divas lapas.</string>
+    <string name="help_auto_caps">Teikuma pirmais burts ir lielais (vārda laukos – katram vārdam). Pieskarieties Shift, lai to uzrakstītu kā mazo. Tikai laukos, kuros vajag lielos burtus, nekad parolēs, e-pasta adresēs vai saitēs.</string>
+    <string name="help_antara_emoji">Antaras emocijzīmju panelis Android paneļa vietā: kuras emocijzīmes tas rāda, izvēlaties ar pogu “Rādītās emocijzīmes” zem slēdža, bet kur ir kategoriju cilnes – sadaļā “Rediģēt izkārtojumu”. Android panelim ir ādas toņi.</string>
+    <string name="help_shown_emojis">Kuras emocijzīmes rāda Antaras emocijzīmju panelis: pieskarieties emocijzīmei, lai to paslēptu vai atkal rādītu, “Rādīt visas” / “Paslēpt visas” to dara visai kategorijai. Kategorijai bez rādītām emocijzīmēm nav cilnes.</string>
+    <string name="help_vibration_strength">Cik stipra ir vibrācija. Tālruņos, kas nevar mainīt tās stiprumu, vibrācija tā vietā kļūst garāka vai īsāka.</string>
+    <string name="help_number_row">Klasiskā-1 un Klasiskā-2: rāda vai paslēpj ciparu rindu virs burtiem, katrai atsevišķi. Ar to un bez tās simbolu lapas ir atsevišķas, katra tik augsta kā burti.</string>
     <string name="help_reset">Krāsas, izkārtojums vai abi uz noklusējumu. Pašreizējais stāvoklis vispirms tiek saglabāts Saglabātajos izkārtojumos; ilgās nospiešanas rakstzīmes un taustiņu forma paliek.</string>
     <string name="help_export">Saglabā visus iestatījumus failā, piem., lai pārnestu uz jaunu tālruni. Nesenās emocijzīmes netiek iekļautas.</string>
     <string name="help_import">Ielādē iestatījumus no eksportēta faila. Pašreizējie iestatījumi paliek kā rezerves kopija Saglabātajos izkārtojumos.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Komats un izsaukuma zīme</string>
     <string name="help_punctuation">Pavelciet uz augšu pa . komatam un pa ? izsaukuma zīmei.</string>
     <string name="help_q_emoji">Emocijzīmes</string>
-    <string name="help_emoji">Pieskarieties 😊 vai pavelciet uz augšu pa 123 (ar 4 un 5 rindām).</string>
+    <string name="help_emoji">Pieskarieties 😊 vai pavelciet uz augšu pa 123 (ar 4 un 5 rindām). Klasiskās-1 un Klasiskās-2 simbolu lapās pavelciet uz augšu pa abc.</string>
     <string name="help_q_height">Tastatūras augstums</string>
     <string name="help_height">Velciet mazo rokturi ar diviem punktiem tastatūras augšā uz augšu vai uz leju, lai taustiņi būtu augstāki vai zemāki. Tas maina pašreizējā skata (vertikālā vai horizontālā) augstumu un uzreiz to saglabā, tāpat kā taustiņu augstuma slīdņi.</string>
     <string name="about_version">Versija %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Ilgs spiediens – simbolu lapa</string>
     <string name="lp_group_alphabet">Burti</string>
     <string name="lp_group_numeric">Cipari</string>
-    <string name="lp_group_symbols">Simboli</string>
     <string name="lp_group_symbols_page">Simboli %1$s</string>
     <string name="lp_no_binds">Vēl nav piesaistu</string>
     <string name="lp_section_custom">Savs teksts</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Burtu rindas: katrā viena kreisā un viena labā sānu poga, rindas iekšpusē</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Burtu izkārtojums</string>
-    <string name="layout_section_numeric">Ciparu izkārtojums</string>
     <string name="layout_section_symbols">Simbolu lapas</string>
     <string name="symbols_page_add">Pievienot lapu</string>
     <string name="symbols_page_delete">Dzēst lapu</string>
     <string name="symbols_page_previous">Iepriekšējā lapa</string>
     <string name="symbols_page_next">Nākamā lapa</string>
     <string name="symbols_page_delete_confirm">Dzēst simbolu lapu %1$s? Tās simboli pazudīs no tastatūras.</string>
+    <string name="layout_pages_with_number_row">Šīs ir lapas ar ieslēgtu ciparu rindu. Ar izslēgtu ir atsevišķas lapas.</string>
+    <string name="layout_pages_without_number_row">Šīs ir lapas ar izslēgtu ciparu rindu. Ar ieslēgtu ir atsevišķas lapas.</string>
     <string name="layout_section_keys">Burti un cipari</string>
     <string name="layout_preset_label">Veidne:</string>
     <string name="layout_preset_custom">Savs izkārtojums</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Kategoriju novietojums</string>
     <string name="emoji_buttons_side">Pogu puse</string>
     <string name="emoji_button_order">Pogu secība (turiet, lai vilktu)</string>
+    <string name="emoji_shown_button">Rādītās emocijzīmes</string>
+    <string name="emoji_shown_title">Rādītās emocijzīmes</string>
+    <string name="emoji_shown_hint">Pieskarieties emocijzīmei, lai to paslēptu Antaras emocijzīmju panelī, un vēlreiz, lai to rādītu. Kategorijai bez rādītām emocijzīmēm nav cilnes.</string>
+    <string name="emoji_shown_count">Rāda: %1$d / %2$d</string>
+    <string name="emoji_show_all">Rādīt visas</string>
+    <string name="emoji_hide_all">Paslēpt visas</string>
+    <string name="emoji_antara_only_hint">Rādītās emocijzīmes un kategoriju novietojums attiecas tikai uz Antaras emocijzīmju paneli – tam ir savs slēdzis galvenajā ekrānā.</string>
     <string name="emoji_pos_left">Pa kreisi</string>
     <string name="emoji_pos_right">Pa labi</string>
     <string name="emoji_pos_top">Augšā</string>

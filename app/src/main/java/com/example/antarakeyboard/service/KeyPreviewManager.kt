@@ -16,10 +16,16 @@ import com.example.antarakeyboard.model.KeyMarkers
  */
 class KeyPreviewManager(
     private val context: Context,
-    private val overlayLayerProvider: () -> FrameLayout,
-    /** (background, text) of the pressed key, so the preview matches it. */
-    private val colorsProvider: (anchor: View) -> Pair<Int, Int>
+    private val host: Host
 ) {
+    /** What the preview needs from the keyboard service. */
+    interface Host {
+        /** The layer the preview is anchored to. */
+        val overlayLayer: FrameLayout
+        /** (background, text) of the pressed key [anchor], so the preview matches it. */
+        fun keyColors(anchor: View): Pair<Int, Int>
+    }
+
     private var previewPopup: PopupWindow? = null
     private var previewTextView: TextView? = null
     private var enabled: Boolean = true
@@ -45,8 +51,8 @@ class KeyPreviewManager(
 
         hide()
 
-        val overlayLayer = overlayLayerProvider()
-        val (bgColor, textColor) = colorsProvider(anchorView)
+        val overlayLayer = host.overlayLayer
+        val (bgColor, textColor) = host.keyColors(anchorView)
 
         // Create preview TextView
         val textView = TextView(context).apply {

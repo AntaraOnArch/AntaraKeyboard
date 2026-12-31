@@ -375,7 +375,9 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 shown.rows.map { row -> row.keys.map { it.label } },
                 ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow)
             )
-            val rowOffset = if (numberRow) 1 else 0
+            val rowOffset = ClassicLayouts.sideSlotRowOffset(shown.rows.size)
+            // Like the keyboard: rows with side button places keep room for both, set or not
+            val sideButtonRows = ClassicLayouts.sideButtonRows(layoutId, rowOffset)
             val active = slots.filter { it.type != EdgeActionType.NONE }
             // Like EdgeKeyManager: Shift / ⌫ on a side button leave the rows
             val hidden = active.mapNotNull {
@@ -392,8 +394,8 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 val right = active.firstOrNull { ClassicLayouts.sideSlotRow(it.index, rowOffset) == rowIndex && it.side == EdgePos.Side.RIGHT }
                 Triple(kept.map { row.keys[it] } to kept.map { places[rowIndex][it] }, left, right)
             }
-            val (units, rowWidths) = ClassicLayouts.layoutWidths(shape, sideRows.map { (keys, left, right) ->
-                ClassicLayouts.RowSpec(keys.second, listOfNotNull(left, right).size * ClassicLayouts.SIDE_BUTTON_UNITS)
+            val (units, rowWidths) = ClassicLayouts.layoutWidths(shape, sideRows.mapIndexed { rowIndex, (keys, _, _) ->
+                ClassicLayouts.RowSpec(keys.second, if (rowIndex in sideButtonRows) 2 * ClassicLayouts.SIDE_BUTTON_UNITS else 0f)
             })
             val rows = sideRows.mapIndexed { i, (keys, left, right) -> Triple(keys.first, rowWidths[i], left to right) }
             val availW = activity.popupWidthPx() - 48.dp(activity)
@@ -424,7 +426,11 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 }
                 fun add(view: View, widthUnits: Float) =
                     rowLayout.addView(view, LinearLayout.LayoutParams((unit * widthUnits).toInt(), keyH))
-                sides.first?.let { add(sideKey(it), ClassicLayouts.SIDE_BUTTON_UNITS) }
+                // An empty side button place stays free
+                fun addSide(slot: EdgeSlot?) {
+                    if (rowIndex in sideButtonRows) add(slot?.let(::sideKey) ?: View(activity), ClassicLayouts.SIDE_BUTTON_UNITS)
+                }
+                addSide(sides.first)
                 // Space pieces next to each other are one space key, like on the keyboard
                 ClassicLayouts.mergedKeys(keys.map { it.label }, widths).forEach { (i, width) ->
                     val k = keys[i]
@@ -435,7 +441,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                     }
                     add(key(k.label, fill, textColor), width)
                 }
-                sides.second?.let { add(sideKey(it), ClassicLayouts.SIDE_BUTTON_UNITS) }
+                addSide(sides.second)
                 container.addView(rowLayout, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply { if (rowIndex > 0) topMargin = rowSpacing })

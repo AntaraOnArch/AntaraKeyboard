@@ -22,7 +22,9 @@ import com.example.antarakeyboard.ui.defaultThreeRowSymbolsLayout
  * The layouts of every layout id ([KeyboardPrefs.getLayoutId]: 3 / 4 / 5 rows or a classic
  * shape): their defaults, the stored letters, numeric layout, further symbols pages and landscape
  * island (in `keyboard_prefs`, keys `<kind>_<id>`), and the same with the global long-press binds
- * ([GlobalLongPressStorage]) applied or saved.
+ * ([GlobalLongPressStorage]) applied or saved. The numeric layout and the symbols pages take a
+ * pages id ([KeyboardPrefs.getPagesId]): a classic shape has its own with and without the number
+ * row ([ClassicLayouts.pagesId]), the other shapes use their layout id.
  */
 object LayoutStorage {
 
@@ -31,12 +33,14 @@ object LayoutStorage {
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(KeyboardPrefs.PREFS_NAME, Context.MODE_PRIVATE)
 
-    /** Prefs key of a [kind] of layout for [layoutId]; an unknown id is taken as 3 rows. */
+    /** Prefs key of a [kind] of layout for a layout or pages id; an unknown id is taken as 3 rows. */
     private fun key(kind: String, layoutId: Int): String = kind + "_" + when (layoutId) {
         4 -> "4"
         5 -> "5"
         ClassicLayouts.LAYOUT_CLASSIC -> "classic"
         ClassicLayouts.LAYOUT_CLASSIC_NUMBERS -> "classic_numbers"
+        ClassicLayouts.PAGES_CLASSIC_NUMBER_ROW -> "classic_number_row"
+        ClassicLayouts.PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW -> "classic_numbers_no_number_row"
         else -> "3"
     }
 
@@ -56,33 +60,45 @@ object LayoutStorage {
         }
     }
 
-    fun defaultNumeric(layoutId: Int): KeyboardConfig {
-        if (ClassicLayouts.isClassic(layoutId)) return ClassicLayouts.defaultNumeric(layoutId)
-        return when (layoutId) {
+    /** Default numeric layout of a pages id. */
+    fun defaultNumeric(pagesId: Int): KeyboardConfig {
+        if (ClassicLayouts.isClassic(pagesId)) return ClassicLayouts.defaultNumeric(pagesId)
+        return when (pagesId) {
             4 -> defaultFourRowNumericLayout
             5 -> defaultNumericLayout
             else -> defaultThreeRowNumericLayout
         }
     }
 
-    /** Default second symbols page (2/2) of a layout id; added pages take its shape. */
-    fun defaultSymbols(layoutId: Int): KeyboardConfig {
-        if (ClassicLayouts.isClassic(layoutId)) return ClassicLayouts.defaultSymbols(layoutId)
-        return when (layoutId) {
-            4 -> defaultFourRowSymbolsLayout
-            5 -> defaultSymbolsLayout
-            else -> defaultThreeRowSymbolsLayout
-        }
+    /** Default further symbols pages (2/N …) of a pages id. */
+    fun defaultSymbolPages(pagesId: Int): List<KeyboardConfig> {
+        if (ClassicLayouts.isClassic(pagesId)) return ClassicLayouts.defaultSymbolPages(pagesId)
+        return listOf(
+            when (pagesId) {
+                4 -> defaultFourRowSymbolsLayout
+                5 -> defaultSymbolsLayout
+                else -> defaultThreeRowSymbolsLayout
+            }
+        )
     }
 
     /**
-     * Factory long press of every page of a layout id: the letters, the numeric layout and the
-     * symbols pages share the binds per key label, so a key on two of them has the same binds.
+     * Default of further symbols page [index] (0 = the page after the numeric layout); a page
+     * the defaults don't have takes the last default page (added pages have its shape).
      */
-    private fun factoryLayout(layoutId: Int): KeyboardConfig = KeyboardConfig(
-        rows = (defaultAlphabet(layoutId).rows + defaultNumeric(layoutId).rows + defaultSymbols(layoutId).rows)
-            .toMutableList()
-    )
+    fun defaultSymbols(pagesId: Int, index: Int = 0): KeyboardConfig =
+        defaultSymbolPages(pagesId).let { it.getOrElse(index) { _ -> it.last() } }
+
+    /**
+     * Factory long press of every page of a layout or pages id: the letters, the numeric layouts
+     * and the symbols pages (with and without the number row) share the binds per key label, so a
+     * key on two of them has the same binds.
+     */
+    private fun factoryLayout(id: Int): KeyboardConfig {
+        val layoutId = ClassicLayouts.layoutIdOfPages(id)
+        val pages = ClassicLayouts.pagesIds(layoutId).flatMap { listOf(defaultNumeric(it)) + defaultSymbolPages(it) }
+        return KeyboardConfig(rows = (defaultAlphabet(layoutId).rows + pages.flatMap { it.rows }).toMutableList())
+    }
 
     /* ───────── GENERIC JSON SAVE / LOAD ───────── */
 
@@ -125,69 +141,71 @@ object LayoutStorage {
 
     /* ───────── NUMERIC ───────── */
 
-    fun saveNumeric(context: Context, layoutId: Int, layout: KeyboardConfig) =
-        save(context, key(NUMERIC, layoutId), layout)
+    fun saveNumeric(context: Context, pagesId: Int, layout: KeyboardConfig) =
+        save(context, key(NUMERIC, pagesId), layout)
 
-    fun loadNumeric(context: Context, layoutId: Int): KeyboardConfig {
-        val key = key(NUMERIC, layoutId)
-        val fallback = defaultNumeric(layoutId)
+    fun loadNumeric(context: Context, pagesId: Int): KeyboardConfig {
+        val key = key(NUMERIC, pagesId)
+        val fallback = defaultNumeric(pagesId)
         val layout = load(context, key, fallback)
         // Layouts stored by older versions get the page switch (and the classic space pieces)
         if (!hasStored(context, key)) return layout
-        return NumericPages.upgradeNumeric(layoutId, layout) { copyOf(fallback) }
+        return NumericPages.upgradeNumeric(pagesId, layout) { copyOf(fallback) }
     }
 
-    fun clearNumeric(context: Context, layoutId: Int) = clear(context, key(NUMERIC, layoutId))
+    fun clearNumeric(context: Context, pagesId: Int) = clear(context, key(NUMERIC, pagesId))
 
     /* ───────── FURTHER SYMBOLS PAGES (2/N …) ───────── */
 
-    /** The symbols pages after the numeric layout (at least one), as stored or the default page. */
-    fun loadSymbolPages(context: Context, layoutId: Int): MutableList<KeyboardConfig> {
-        val stored = prefs(context).getString(key(SYMBOL_PAGES, layoutId), null)?.takeIf { it.isNotBlank() }?.let {
+    /** The symbols pages after the numeric layout (at least one), as stored or the default pages. */
+    fun loadSymbolPages(context: Context, pagesId: Int): MutableList<KeyboardConfig> {
+        val stored = prefs(context).getString(key(SYMBOL_PAGES, pagesId), null)?.takeIf { it.isNotBlank() }?.let {
             runCatching { gson.fromJson(it, Array<KeyboardConfig>::class.java)?.toList() }.getOrNull()
         }.orEmpty().filterNotNull()
-        if (stored.isEmpty()) return mutableListOf(copyOf(defaultSymbols(layoutId)))
-        // Pages stored by older versions are brought up to date (classic space pieces)
-        return stored.map { NumericPages.upgradeSymbols(layoutId, it) }.toMutableList()
+        if (stored.isEmpty()) return defaultSymbolPages(pagesId).map(::copyOf).toMutableList()
+        // Pages stored by older versions are brought up to date (classic space pieces, ? and .)
+        return stored.mapIndexed { i, page ->
+            NumericPages.upgradeSymbols(pagesId, page) { copyOf(defaultSymbols(pagesId, i)) }
+        }.toMutableList()
     }
 
-    fun saveSymbolPages(context: Context, layoutId: Int, pages: List<KeyboardConfig>) {
-        prefs(context).edit { putString(key(SYMBOL_PAGES, layoutId), gson.toJson(pages)) }
+    fun saveSymbolPages(context: Context, pagesId: Int, pages: List<KeyboardConfig>) {
+        prefs(context).edit { putString(key(SYMBOL_PAGES, pagesId), gson.toJson(pages)) }
     }
 
-    fun clearSymbolPages(context: Context, layoutId: Int) = clear(context, key(SYMBOL_PAGES, layoutId))
+    fun clearSymbolPages(context: Context, pagesId: Int) = clear(context, key(SYMBOL_PAGES, pagesId))
 
     /** JSON of the stored symbols pages (saved layouts keep them as they are). */
-    fun symbolPagesJson(context: Context, layoutId: Int): String = gson.toJson(loadSymbolPages(context, layoutId))
+    fun symbolPagesJson(context: Context, pagesId: Int): String = gson.toJson(loadSymbolPages(context, pagesId))
 
     /** Restores [json] from [symbolPagesJson]; a single page (an older saved layout) is taken too. */
-    fun restoreSymbolPagesJson(context: Context, layoutId: Int, json: String) {
+    fun restoreSymbolPagesJson(context: Context, pagesId: Int, json: String) {
         val pages = runCatching { gson.fromJson(json, Array<KeyboardConfig>::class.java)?.toList() }.getOrNull()
             ?: runCatching { listOfNotNull(gson.fromJson(json, KeyboardConfig::class.java)) }.getOrNull()
-        if (!pages.isNullOrEmpty()) saveSymbolPages(context, layoutId, pages.filterNotNull())
+        if (!pages.isNullOrEmpty()) saveSymbolPages(context, pagesId, pages.filterNotNull())
     }
 
     /**
      * Adds a symbols page after the last one (shaped like it, filled with symbols no page has yet,
      * [NumericPages.newPage]) and returns its index, or null when there are [NumericPages.MAX_PAGES].
      */
-    fun addSymbolPage(context: Context, layoutId: Int, pool: List<String>): Int? {
-        val pages = loadSymbolPages(context, layoutId)
+    fun addSymbolPage(context: Context, pagesId: Int, pool: List<String>): Int? {
+        val pages = loadSymbolPages(context, pagesId)
         if (pages.size + 1 >= NumericPages.MAX_PAGES) return null
-        val used = (listOf(loadNumeric(context, layoutId)) + pages)
+        val used = (listOf(loadNumeric(context, pagesId)) + pages)
             .flatMap { page -> page.rows.flatMap { row -> row.keys.map { it.label } } }
             .toSet()
         pages.add(NumericPages.newPage(pages.last(), used, pool))
-        saveSymbolPages(context, layoutId, pages)
+        saveSymbolPages(context, pagesId, pages)
         return pages.lastIndex
     }
 
     /** Removes the symbols page at [index]; the last one left stays. */
-    fun removeSymbolPage(context: Context, layoutId: Int, index: Int) {
-        val pages = loadSymbolPages(context, layoutId)
+    fun removeSymbolPage(context: Context, pagesId: Int, index: Int) {
+        val pages = loadSymbolPages(context, pagesId)
         if (pages.size <= 1 || index !in pages.indices) return
         pages.removeAt(index)
-        saveSymbolPages(context, layoutId, pages)
+        saveSymbolPages(context, pagesId, pages)
     }
 
     /* ───────── LANDSCAPE ISLAND (HORIZONTAL) ───────── */
@@ -206,17 +224,17 @@ object LayoutStorage {
     fun loadAlphabetWithBinds(context: Context, layoutId: Int): KeyboardConfig =
         GlobalLongPressStorage.applyBindsToLayout(context, loadAlphabet(context, layoutId), factoryLayout(layoutId))
 
-    /** The numeric layout with the global long-press binds applied. */
-    fun loadNumericWithBinds(context: Context, layoutId: Int): KeyboardConfig =
-        GlobalLongPressStorage.applyBindsToLayout(context, loadNumeric(context, layoutId), factoryLayout(layoutId))
+    /** The numeric layout of a pages id with the global long-press binds applied. */
+    fun loadNumericWithBinds(context: Context, pagesId: Int): KeyboardConfig =
+        GlobalLongPressStorage.applyBindsToLayout(context, loadNumeric(context, pagesId), factoryLayout(pagesId))
 
-    /** The further symbols pages with the global long-press binds applied. */
-    fun loadSymbolPagesWithBinds(context: Context, layoutId: Int): List<KeyboardConfig> {
-        val factory = factoryLayout(layoutId)
-        return loadSymbolPages(context, layoutId).map { GlobalLongPressStorage.applyBindsToLayout(context, it, factory) }
+    /** The further symbols pages of a pages id with the global long-press binds applied. */
+    fun loadSymbolPagesWithBinds(context: Context, pagesId: Int): List<KeyboardConfig> {
+        val factory = factoryLayout(pagesId)
+        return loadSymbolPages(context, pagesId).map { GlobalLongPressStorage.applyBindsToLayout(context, it, factory) }
     }
 
-    /** Long-press binds a key labelled [label] gets on the pages of [layoutId] (global, else factory). */
+    /** Long-press binds a key labelled [label] gets on the pages of a layout or pages id (global, else factory). */
     fun bindsForLabel(context: Context, layoutId: Int, label: String): List<String> {
         val key = KeyboardConfig(rows = mutableListOf(RowConfig(mutableListOf(KeyConfig(label)))))
         return GlobalLongPressStorage.applyBindsToLayout(context, key, factoryLayout(layoutId))
@@ -251,17 +269,17 @@ object LayoutStorage {
     }
 
     /** Saves the numeric layout and merges its binds into the global binds. */
-    fun saveNumericWithBinds(context: Context, layoutId: Int, layout: KeyboardConfig) {
-        saveNumeric(context, layoutId, layout)
+    fun saveNumericWithBinds(context: Context, pagesId: Int, layout: KeyboardConfig) {
+        saveNumeric(context, pagesId, layout)
         GlobalLongPressStorage.extractAndSaveBinds(context, layout)
     }
 
     /** Saves the symbols page at [index] and merges its binds into the global binds. */
-    fun saveSymbolPageWithBinds(context: Context, layoutId: Int, index: Int, layout: KeyboardConfig) {
-        val pages = loadSymbolPages(context, layoutId)
+    fun saveSymbolPageWithBinds(context: Context, pagesId: Int, index: Int, layout: KeyboardConfig) {
+        val pages = loadSymbolPages(context, pagesId)
         if (index !in pages.indices) return
         pages[index] = layout
-        saveSymbolPages(context, layoutId, pages)
+        saveSymbolPages(context, pagesId, pages)
         GlobalLongPressStorage.extractAndSaveBinds(context, layout)
     }
 }

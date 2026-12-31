@@ -29,6 +29,21 @@ class InputTypesTest {
     }
 
     @Test
+    fun autoCapsFollowsTheFieldsCapitalsFlags() {
+        assertTrue(InputTypes.allowsAutoCaps(text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES))
+        assertTrue(InputTypes.allowsAutoCaps(text or InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_VARIATION_PERSON_NAME))
+        assertTrue(InputTypes.allowsAutoCaps(text or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS))
+        // No class, but the flags ask for capitals (Google Contacts' name field)
+        assertTrue(InputTypes.allowsAutoCaps(InputType.TYPE_TEXT_VARIATION_PERSON_NAME or InputType.TYPE_TEXT_FLAG_CAP_WORDS))
+        // The field doesn't ask for capitals, or must never get them
+        assertFalse(InputTypes.allowsAutoCaps(text))
+        assertFalse(InputTypes.allowsAutoCaps(text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS))
+        assertFalse(InputTypes.allowsAutoCaps(text or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_VARIATION_PASSWORD))
+        assertFalse(InputTypes.allowsAutoCaps(number))
+        assertFalse(InputTypes.allowsAutoCaps(InputType.TYPE_NULL))
+    }
+
+    @Test
     fun incognitoFieldsAreDetected() {
         val noLearning = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
         assertTrue(InputTypes.isIncognito(noLearning))

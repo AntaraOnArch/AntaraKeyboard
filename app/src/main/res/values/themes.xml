@@ -57,6 +57,16 @@
         <item name="enterText">@color/special_text</item>
     </style>
 
+    <!-- Trial emoji panel (Android's emoji picker, EmojiPickerManager.USE_ANDROID_PICKER): its tabs,
+         category titles, ripples and skin tone popup take the keyboard theme's colors -->
+    <style name="ThemeOverlay.AntaraKeyboard.EmojiPicker" parent="">
+        <item name="android:colorAccent">?attr/enterFill</item>
+        <item name="android:colorControlNormal">?attr/keyText</item>
+        <item name="android:textColorPrimary">?attr/keyText</item>
+        <item name="android:textColorSecondary">?attr/keyText</item>
+        <item name="android:colorButtonNormal">?attr/keyFill</item>
+    </style>
+
     <!-- Main screen: a group of controls on a card, under its title -->
     <style name="MainCard">
         <item name="android:layout_width">match_parent</item>

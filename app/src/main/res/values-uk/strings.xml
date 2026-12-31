@@ -21,6 +21,9 @@
     <string name="main_vibration">Вібрація</string>
     <string name="main_suggestions">Підказки слів</string>
     <string name="main_double_space_period">Подвійний пробіл – крапка</string>
+    <string name="main_auto_caps">Велика літера на початку речення</string>
+    <string name="main_antara_emoji">Панель емодзі Антари</string>
+    <string name="main_vibration_strength">Сила вібрації: %1$d%%</string>
     <string name="main_number_row">Ряд цифр</string>
     <string name="main_export">Експорт налаштувань</string>
     <string name="main_import">Імпорт налаштувань</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Робить клавіші вищими або нижчими. Змінюється лише висота, ніколи не ширина чи проміжки між клавішами. Книжкова й альбомна орієнтація мають власну висоту; її також змінює маленька ручка вгорі клавіатури.</string>
     <string name="help_row_spacing">Додає або зменшує проміжок між рядами клавіш. Більше нічого не змінюється.</string>
     <string name="help_side_offsets">Зсуває бічні кнопки трохи ліворуч або праворуч, наприклад від заокругленого краю екрана, окремо для книжкової та альбомної орієнтації.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Виберіть готову розкладку (QWERTZ, QWERTY, AZERTY, Dvorak…) або розставте літери самі: торкніться двох клавіш або перетягніть одну на іншу, щоб поміняти їх місцями. Нижче цифрова розкладка і сторінки символів, які відкриває її клавіша 1/2, – там сторінки можна додавати й видаляти; 0–9, ABC, клавішу сторінки та Enter можна лише переміщувати. У Класичній-1 і Класичній-2 пробіл складається з чотирьох частин (␣), які поруч утворюють одну клавішу.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Виберіть готову розкладку (QWERTZ, QWERTY, AZERTY, Dvorak…) або розставте літери самі: торкніться двох клавіш або перетягніть одну на іншу, щоб поміняти їх місцями. Нижче сторінки символів, по одній – сторінка 1 це цифрова розкладка; там сторінки можна гортати, додавати й видаляти. 0–9, ABC, клавішу сторінки та Enter можна лише переміщувати. У Класичній-1 і Класичній-2 пробіл складається з чотирьох частин (␣), які поруч утворюють одну клавішу, а сторінки з рядом цифр і без нього окремі.</string>
     <string name="help_layout_side">Кнопки біля країв екрана. Торкніться кнопки, щоб призначити їй дію (Shift, Backspace, Enter, пробіл, символ або емодзі), перетягуйте, щоб змінити порядок.</string>
     <string name="help_layout_horizontal">Символи між двома половинами клавіатури в альбомній орієнтації. Будь-який можна змінити або залишити порожнім.</string>
-    <string name="help_layout_emoji">Де показано категорії емодзі, а також порядок і бік кнопок закриття, видалення та пробілу.</string>
+    <string name="help_layout_emoji">Для панелі емодзі Антари (її перемикач – на головному екрані): які емодзі вона показує і де вкладки категорій. Для обох панелей: порядок і бік кнопок закриття, видалення та пробілу.</string>
     <string name="help_saved_layouts">Ваші збережені розкладки та резервні копії, створені скиданням та імпортом. Перегляд, відновлення розкладки та/або кольорів, перейменування, видалення.</string>
     <string name="help_lp_alphabet">Утримання літери показує додаткові символи. Торкніться тут клавіші, щоб додати їй особливі літери, символи або емодзі.</string>
     <string name="help_lp_numeric">Те саме для клавіш цифрової розкладки та сторінок символів. Клавіша, яка є й на іншій сторінці або серед літер (наприклад ? або .), усюди має однакові символи.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Коротка вібрація під час кожного натискання клавіші.</string>
     <string name="help_suggestions">До трьох слів над клавішами; торкніться слова, щоб вставити його. Без автовиправлення, нічого з набраного не зберігається.</string>
     <string name="help_double_space_period">Два пробіли після слова ставлять крапку і пробіл. Не в паролях, адресах ел. пошти й посиланнях.</string>
-    <string name="help_number_row">Класична-1 і Класична-2: показує або приховує ряд цифр над літерами, для кожної окремо. Коли його вимкнено, сторінка символів, у якій більше рядів, ніж у літер, показується як дві сторінки.</string>
+    <string name="help_auto_caps">Перша літера речення — велика (у полях для імені — кожного слова). Торкніться Shift, щоб ввести її малою. Лише в полях, де потрібні великі літери, ніколи в паролях, адресах ел. пошти й посиланнях.</string>
+    <string name="help_antara_emoji">Власна панель емодзі Антари замість панелі Android: які емодзі вона показує, ви вибираєте кнопкою «Показані емодзі» під перемикачем, а де вкладки категорій – у «Змінити розкладку». Панель Android має кольори шкіри.</string>
+    <string name="help_shown_emojis">Які емодзі показує панель емодзі Антари: торкніться емодзі, щоб приховати його або показати знову, «Показати всі» / «Приховати всі» роблять це для всієї категорії. Категорія без показаних емодзі не має вкладки.</string>
+    <string name="help_vibration_strength">Наскільки сильна вібрація. На телефонах, які не можуть змінювати її силу, вібрація натомість стає довшою або коротшою.</string>
+    <string name="help_number_row">Класична-1 і Класична-2: показує або приховує ряд цифр над літерами, для кожної окремо. З ним і без нього сторінки символів окремі, кожна заввишки з літери.</string>
     <string name="help_reset">Кольори, розкладка або все разом до типових. Поточний стан спершу зберігається в Збережених розкладках; символи довгого натискання та форма клавіш залишаються.</string>
     <string name="help_export">Зберігає всі налаштування у файл, наприклад для перенесення на новий телефон. Нещодавні емодзі не включаються.</string>
     <string name="help_import">Завантажує налаштування з експортованого файлу. Поточні налаштування залишаються резервною копією в Збережених розкладках.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Кома та знак оклику</string>
     <string name="help_punctuation">Проведіть угору по . для коми та по ? для знака оклику.</string>
     <string name="help_q_emoji">Емодзі</string>
-    <string name="help_emoji">Торкніться 😊 або проведіть угору по 123 (при 4 і 5 рядах).</string>
+    <string name="help_emoji">Торкніться 😊 або проведіть угору по 123 (при 4 і 5 рядах). На сторінках символів Класичної-1 і Класичної-2 проведіть угору по abc.</string>
     <string name="help_q_height">Висота клавіатури</string>
     <string name="help_height">Потягніть маленьку ручку з двома крапками вгорі клавіатури вгору або вниз, щоб клавіші стали вищими або нижчими. Вона змінює висоту для поточної орієнтації (книжкової або альбомної) і одразу її зберігає, як повзунки висоти клавіш.</string>
     <string name="about_version">Версія %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Довге натискання – сторінка символів</string>
     <string name="lp_group_alphabet">Літери</string>
     <string name="lp_group_numeric">Цифри</string>
-    <string name="lp_group_symbols">Символи</string>
     <string name="lp_group_symbols_page">Символи %1$s</string>
     <string name="lp_no_binds">Прив\'язок поки немає</string>
     <string name="lp_section_custom">Власний текст</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Ряди літер: по одній лівій і правій бічній клавіші, всередині ряду</string>
     <string name="side_row_label">Р%1$d</string>
     <string name="layout_section_alphabet">Розкладка літер</string>
-    <string name="layout_section_numeric">Цифрова розкладка</string>
     <string name="layout_section_symbols">Сторінки символів</string>
     <string name="symbols_page_add">Додати сторінку</string>
     <string name="symbols_page_delete">Видалити сторінку</string>
     <string name="symbols_page_previous">Попередня сторінка</string>
     <string name="symbols_page_next">Наступна сторінка</string>
     <string name="symbols_page_delete_confirm">Видалити сторінку символів %1$s? Її символи зникнуть з клавіатури.</string>
+    <string name="layout_pages_with_number_row">Це сторінки з увімкненим рядом цифр. З вимкненим є окремі сторінки.</string>
+    <string name="layout_pages_without_number_row">Це сторінки з вимкненим рядом цифр. З увімкненим є окремі сторінки.</string>
     <string name="layout_section_keys">Літери та цифри</string>
     <string name="layout_preset_label">Шаблон:</string>
     <string name="layout_preset_custom">Власна розкладка</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Розташування категорій</string>
     <string name="emoji_buttons_side">Сторона кнопок</string>
     <string name="emoji_button_order">Порядок кнопок (утримуйте, щоб перетягнути)</string>
+    <string name="emoji_shown_button">Показані емодзі</string>
+    <string name="emoji_shown_title">Показані емодзі</string>
+    <string name="emoji_shown_hint">Торкніться емодзі, щоб приховати його з панелі емодзі Антари, і ще раз, щоб показати. Категорія без показаних емодзі не має вкладки.</string>
+    <string name="emoji_shown_count">Показано: %1$d / %2$d</string>
+    <string name="emoji_show_all">Показати всі</string>
+    <string name="emoji_hide_all">Приховати всі</string>
+    <string name="emoji_antara_only_hint">Показані емодзі й розташування категорій діють лише в панелі емодзі Антари – у неї свій перемикач на головному екрані.</string>
     <string name="emoji_pos_left">Ліворуч</string>
     <string name="emoji_pos_right">Праворуч</string>
     <string name="emoji_pos_top">Угорі</string>

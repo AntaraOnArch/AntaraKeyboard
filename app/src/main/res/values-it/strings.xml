@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibrazione</string>
     <string name="main_suggestions">Suggerimenti di parole</string>
     <string name="main_double_space_period">Doppio spazio per il punto</string>
+    <string name="main_auto_caps">Maiuscola a inizio frase</string>
+    <string name="main_antara_emoji">Pannello emoji di Antara</string>
+    <string name="main_vibration_strength">Intensità della vibrazione: %1$d%%</string>
     <string name="main_number_row">Riga dei numeri</string>
     <string name="main_export">Esporta impostazioni</string>
     <string name="main_import">Importa impostazioni</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Rende i tasti più alti o più bassi. Cambia solo l\'altezza, mai la larghezza o lo spazio tra i tasti. Verticale e orizzontale hanno ciascuno la propria altezza; la cambia anche la piccola maniglia in cima alla tastiera.</string>
     <string name="help_row_spacing">Aggiunge o toglie spazio tra le file di tasti. Nient\'altro cambia.</string>
     <string name="help_side_offsets">Sposta un po\' i pulsanti laterali a sinistra o a destra, ad es. lontano da un bordo arrotondato dello schermo, separatamente per verticale e orizzontale.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Scegli un modello (QWERTZ, QWERTY, AZERTY, Dvorak…) o disponi tu le lettere: tocca due tasti o trascinane uno sull\'altro per scambiarli. Sotto ci sono il layout numerico e le pagine di simboli che apre il suo tasto 1/2 – lì si aggiungono ed eliminano pagine; 0–9, ABC, il tasto pagina e Invio si possono solo spostare. In Classica-1 e Classica-2 lo spazio è di quattro pezzi (␣) che, uno accanto all\'altro, formano un solo tasto.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Scegli un modello (QWERTZ, QWERTY, AZERTY, Dvorak…) o disponi tu le lettere: tocca due tasti o trascinane uno sull\'altro per scambiarli. Sotto ci sono le pagine di simboli, una alla volta – la pagina 1 è il layout numerico; lì si sfogliano, aggiungono ed eliminano pagine. 0–9, ABC, il tasto pagina e Invio si possono solo spostare. In Classica-1 e Classica-2 lo spazio è di quattro pezzi (␣) che, uno accanto all\'altro, formano un solo tasto, e le pagine con e senza riga dei numeri sono separate.</string>
     <string name="help_layout_side">I pulsanti ai bordi dello schermo. Toccane uno per assegnargli un\'azione (Maiusc, Backspace, Invio, spazio, un carattere o il selettore emoji), trascinali per cambiare l\'ordine.</string>
     <string name="help_layout_horizontal">I simboli tra le due metà della tastiera in orizzontale. Ognuno può essere cambiato o lasciato vuoto.</string>
-    <string name="help_layout_emoji">Dove compaiono le categorie emoji, e l\'ordine e il lato dei pulsanti chiudi, cancella e spazio.</string>
+    <string name="help_layout_emoji">Per il pannello emoji di Antara (il suo interruttore è nella schermata principale): quali emoji mostra e dove sono le schede delle categorie. Per entrambi i pannelli: l\'ordine e il lato dei pulsanti chiudi, cancella e spazio.</string>
     <string name="help_saved_layouts">I tuoi layout salvati e i backup creati da Ripristina e Importa. Anteprima, ripristino di layout e/o colori, rinomina o eliminazione.</string>
     <string name="help_lp_alphabet">Tenendo premuta una lettera compaiono altri caratteri. Tocca qui un tasto per aggiungergli lettere speciali, simboli o emoji.</string>
     <string name="help_lp_numeric">Lo stesso per i tasti del layout numerico e delle pagine di simboli. Un tasto che si trova anche in un\'altra pagina o tra le lettere (come ? o .) ha ovunque gli stessi caratteri.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Una breve vibrazione a ogni pressione di tasto.</string>
     <string name="help_suggestions">Fino a tre parole sopra i tasti; toccane una per usarla. Nessuna correzione automatica e niente di ciò che scrivi viene salvato.</string>
     <string name="help_double_space_period">Due spazi dopo una parola inseriscono un punto e uno spazio. Non nelle password, negli indirizzi email o nei link.</string>
-    <string name="help_number_row">Classica-1 e Classica-2: mostra o nasconde la riga dei numeri sopra le lettere, separatamente per ciascuna. Quando è disattivata, una pagina di simboli con più righe delle lettere viene mostrata come due pagine.</string>
+    <string name="help_auto_caps">La prima lettera di una frase è maiuscola (nei campi del nome, quella di ogni parola). Tocca Maiusc per scriverla minuscola. Solo nei campi che vogliono le maiuscole, mai nelle password, negli indirizzi email o nei link.</string>
+    <string name="help_antara_emoji">Il pannello emoji di Antara al posto di quello di Android: quali emoji mostra lo scegli con «Emoji mostrate» sotto l\'interruttore, e dove sono le schede delle categorie in «Modifica layout». Il pannello di Android ha le tonalità della pelle.</string>
+    <string name="help_shown_emojis">Quali emoji mostra il pannello emoji di Antara: tocca un\'emoji per nasconderla o mostrarla di nuovo, «Mostra tutte» / «Nascondi tutte» lo fanno per l\'intera categoria. Una categoria senza emoji mostrate non ha scheda.</string>
+    <string name="help_vibration_strength">Quanto è forte la vibrazione. Sui telefoni che non possono cambiarne l\'intensità, diventa invece più lunga o più corta.</string>
+    <string name="help_number_row">Classica-1 e Classica-2: mostra o nasconde la riga dei numeri sopra le lettere, separatamente per ciascuna. Con e senza di essa le pagine di simboli sono separate, ognuna alta quanto le lettere.</string>
     <string name="help_reset">Colori, layout o entrambi ai valori predefiniti. Lo stato attuale viene prima salvato in Layout salvati; i caratteri a pressione prolungata e la forma dei tasti restano.</string>
     <string name="help_export">Salva tutte le impostazioni in un file, ad es. per spostarle su un nuovo telefono. Le emoji recenti non sono incluse.</string>
     <string name="help_import">Carica le impostazioni da un file esportato. Le impostazioni attuali restano come backup in Layout salvati.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Virgola e punto esclamativo</string>
     <string name="help_punctuation">Scorri verso l\'alto su . per la virgola e su ? per il punto esclamativo.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Tocca 😊 o scorri verso l\'alto su 123 (con 4 e 5 file).</string>
+    <string name="help_emoji">Tocca 😊 o scorri verso l\'alto su 123 (con 4 e 5 file). Nelle pagine di simboli di Classica-1 e Classica-2, scorri verso l\'alto su abc.</string>
     <string name="help_q_height">Altezza della tastiera</string>
     <string name="help_height">Trascina in su o in giù la piccola maniglia con due punti in cima alla tastiera per rendere i tasti più alti o più bassi. Cambia l\'altezza dell\'orientamento attuale (verticale o orizzontale) e la salva subito, come i cursori dell\'altezza dei tasti.</string>
     <string name="about_version">Versione %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Pressione lunga – pagina di simboli</string>
     <string name="lp_group_alphabet">Lettere</string>
     <string name="lp_group_numeric">Numeri</string>
-    <string name="lp_group_symbols">Simboli</string>
     <string name="lp_group_symbols_page">Simboli %1$s</string>
     <string name="lp_no_binds">Ancora nessuna associazione</string>
     <string name="lp_section_custom">Testo personalizzato</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Righe di lettere: un tasto laterale sinistro e uno destro ciascuna, nella riga</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Layout lettere</string>
-    <string name="layout_section_numeric">Layout numerico</string>
     <string name="layout_section_symbols">Pagine di simboli</string>
     <string name="symbols_page_add">Aggiungi pagina</string>
     <string name="symbols_page_delete">Elimina pagina</string>
     <string name="symbols_page_previous">Pagina precedente</string>
     <string name="symbols_page_next">Pagina successiva</string>
     <string name="symbols_page_delete_confirm">Eliminare la pagina di simboli %1$s? I suoi simboli lasciano la tastiera.</string>
+    <string name="layout_pages_with_number_row">Queste sono le pagine con la riga dei numeri attiva. Senza di essa ci sono pagine a parte.</string>
+    <string name="layout_pages_without_number_row">Queste sono le pagine con la riga dei numeri disattivata. Con essa ci sono pagine a parte.</string>
     <string name="layout_section_keys">Lettere e numeri</string>
     <string name="layout_preset_label">Modello:</string>
     <string name="layout_preset_custom">Layout personalizzato</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Posizione delle categorie</string>
     <string name="emoji_buttons_side">Lato dei pulsanti</string>
     <string name="emoji_button_order">Ordine dei pulsanti (tieni premuto per trascinare)</string>
+    <string name="emoji_shown_button">Emoji mostrate</string>
+    <string name="emoji_shown_title">Emoji mostrate</string>
+    <string name="emoji_shown_hint">Tocca un\'emoji per nasconderla dal pannello emoji di Antara, toccala di nuovo per mostrarla. Una categoria senza emoji mostrate non ha scheda.</string>
+    <string name="emoji_shown_count">Mostrate: %1$d / %2$d</string>
+    <string name="emoji_show_all">Mostra tutte</string>
+    <string name="emoji_hide_all">Nascondi tutte</string>
+    <string name="emoji_antara_only_hint">Le emoji mostrate e la posizione delle categorie valgono solo per il pannello emoji di Antara, che ha un suo interruttore nella schermata principale.</string>
     <string name="emoji_pos_left">Sinistra</string>
     <string name="emoji_pos_right">Destra</string>
     <string name="emoji_pos_top">In alto</string>

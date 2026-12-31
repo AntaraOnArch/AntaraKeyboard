@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibration</string>
     <string name="main_suggestions">Wortvorschläge</string>
     <string name="main_double_space_period">Doppeltes Leerzeichen für Punkt</string>
+    <string name="main_auto_caps">Satzanfang großschreiben</string>
+    <string name="main_antara_emoji">Antaras Emoji-Leiste</string>
+    <string name="main_vibration_strength">Vibrationsstärke: %1$d %%</string>
     <string name="main_number_row">Zahlenreihe</string>
     <string name="main_export">Einstellungen exportieren</string>
     <string name="main_import">Einstellungen importieren</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Macht die Tasten höher oder niedriger. Nur die Höhe ändert sich, nie die Breite oder die Abstände zwischen den Tasten. Hoch- und Querformat haben jeweils eine eigene Höhe; auch der kleine Griff oben an der Tastatur ändert sie.</string>
     <string name="help_row_spacing">Vergrößert oder verkleinert den Abstand zwischen den Tastenreihen. Sonst ändert sich nichts.</string>
     <string name="help_side_offsets">Verschiebt die Seitentasten etwas nach links oder rechts, z. B. weg von einem abgerundeten Displayrand, getrennt für Hoch- und Querformat.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Wähle eine Vorlage (QWERTZ, QWERTY, AZERTY, Dvorak…) oder ordne die Buchstaben selbst an: Tippe auf zwei Tasten oder ziehe eine auf die andere, um sie zu tauschen. Darunter sind das Zahlenlayout und die Symbolseiten, die seine Taste 1/2 öffnet – dort lassen sich Seiten hinzufügen und löschen; 0–9, ABC, die Seitentaste und Enter lassen sich nur verschieben. Bei Klassisch-1 und Klassisch-2 besteht die Leertaste aus vier Teilen (␣), die nebeneinander eine Taste bilden.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Wähle eine Vorlage (QWERTZ, QWERTY, AZERTY, Dvorak…) oder ordne die Buchstaben selbst an: Tippe auf zwei Tasten oder ziehe eine auf die andere, um sie zu tauschen. Darunter sind die Symbolseiten, eine nach der anderen – Seite 1 ist das Zahlenlayout; dort lassen sich Seiten durchblättern, hinzufügen und löschen. 0–9, ABC, die Seitentaste und Enter lassen sich nur verschieben. Bei Klassisch-1 und Klassisch-2 besteht die Leertaste aus vier Teilen (␣), die nebeneinander eine Taste bilden, und die Seiten mit und ohne Zahlenreihe sind getrennt.</string>
     <string name="help_layout_side">Die Tasten am Bildschirmrand. Tippe auf eine, um ihr eine Aktion zu geben (Shift, Rücktaste, Enter, Leertaste, ein Zeichen oder die Emoji-Auswahl), ziehe sie, um die Reihenfolge zu ändern.</string>
     <string name="help_layout_horizontal">Die Symbole zwischen den beiden Tastaturhälften im Querformat. Jedes kann geändert oder leer gelassen werden.</string>
-    <string name="help_layout_emoji">Wo die Emoji-Kategorien angezeigt werden, und Reihenfolge und Seite der Tasten zum Schließen, Löschen und für Leerzeichen.</string>
+    <string name="help_layout_emoji">Für Antaras Emoji-Leiste (ihr Schalter ist auf dem Hauptbildschirm): welche Emojis sie zeigt und wo ihre Kategorien-Reiter sind. Für beide Leisten: Reihenfolge und Seite der Tasten zum Schließen, Löschen und für Leerzeichen.</string>
     <string name="help_saved_layouts">Deine gespeicherten Layouts und die Sicherungen von Zurücksetzen und Import. Vorschau, Layout und/oder Farben wiederherstellen, umbenennen oder löschen.</string>
     <string name="help_lp_alphabet">Gedrückthalten eines Buchstabens zeigt weitere Zeichen. Tippe hier auf eine Taste, um ihr Sonderbuchstaben, Symbole oder Emojis hinzuzufügen.</string>
     <string name="help_lp_numeric">Dasselbe für die Tasten des Zahlenlayouts und der Symbolseiten. Eine Taste, die auch auf einer anderen Seite oder bei den Buchstaben ist (z. B. ? oder .), hat überall dieselben Zeichen.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Eine kurze Vibration bei jedem Tastendruck.</string>
     <string name="help_suggestions">Bis zu drei Wörter über den Tasten; tippe auf eines, um es zu übernehmen. Keine Autokorrektur, und nichts, was du tippst, wird gespeichert.</string>
     <string name="help_double_space_period">Zwei Leerzeichen nach einem Wort ergeben Punkt und Leerzeichen. Nicht in Passwörtern, E-Mail-Adressen oder Links.</string>
-    <string name="help_number_row">Klassisch-1 und Klassisch-2: zeigt oder verbirgt die Zahlenreihe über den Buchstaben, für jede getrennt. Ist sie aus, wird eine Symbolseite mit mehr Reihen als die Buchstaben als zwei Seiten gezeigt.</string>
+    <string name="help_auto_caps">Der erste Buchstabe eines Satzes wird groß (in Namensfeldern bei jedem Wort). Tippe auf Shift, um ihn klein zu schreiben. Nur in Feldern, die Großbuchstaben wollen – nie in Passwörtern, E-Mail-Adressen oder Links.</string>
+    <string name="help_antara_emoji">Antaras eigene Emoji-Leiste statt der von Android: Welche Emojis sie zeigt, wählst du mit „Angezeigte Emojis“ unter dem Schalter, wo ihre Kategorien-Reiter sind, in „Layout bearbeiten“. Androids Leiste hat Hautfarben.</string>
+    <string name="help_shown_emojis">Welche Emojis Antaras Emoji-Leiste zeigt: Tippe auf ein Emoji, um es auszublenden oder wieder anzuzeigen, „Alle anzeigen“ / „Alle ausblenden“ tun das für die ganze Kategorie. Eine Kategorie ohne angezeigte Emojis hat keinen Reiter.</string>
+    <string name="help_vibration_strength">Wie stark die Vibration ist. Auf Handys, die die Stärke nicht ändern können, wird sie stattdessen länger oder kürzer.</string>
+    <string name="help_number_row">Klassisch-1 und Klassisch-2: zeigt oder verbirgt die Zahlenreihe über den Buchstaben, für jede getrennt. Mit und ohne sie sind die Symbolseiten getrennt, jede so hoch wie die Buchstaben.</string>
     <string name="help_reset">Farben, Layout oder beides auf Standard. Der aktuelle Stand wird vorher in Gespeicherte Layouts gesichert; Langdruck-Zeichen und Tastenform bleiben.</string>
     <string name="help_export">Speichert alle Einstellungen in einer Datei, z. B. für ein neues Handy. Zuletzt verwendete Emojis sind nicht enthalten.</string>
     <string name="help_import">Lädt Einstellungen aus einer exportierten Datei. Deine aktuellen Einstellungen bleiben als Sicherung in Gespeicherte Layouts.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Komma und Ausrufezeichen</string>
     <string name="help_punctuation">Wische auf . nach oben für ein Komma und auf ? für ein Ausrufezeichen.</string>
     <string name="help_q_emoji">Emojis</string>
-    <string name="help_emoji">Tippe auf 😊 oder wische auf 123 nach oben (bei 4 und 5 Reihen).</string>
+    <string name="help_emoji">Tippe auf 😊 oder wische auf 123 nach oben (bei 4 und 5 Reihen). Auf den Symbolseiten von Klassisch-1 und Klassisch-2 wische auf abc nach oben.</string>
     <string name="help_q_height">Tastaturhöhe</string>
     <string name="help_height">Zieh den kleinen Griff mit zwei Punkten oben an der Tastatur nach oben oder unten, um die Tasten höher oder niedriger zu machen. Er ändert die Höhe der aktuellen Ausrichtung (Hoch- oder Querformat) und speichert sie sofort, wie die Regler für die Tastenhöhe.</string>
     <string name="about_version">Version %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Langes Drücken – Symbolseite</string>
     <string name="lp_group_alphabet">Buchstaben</string>
     <string name="lp_group_numeric">Zahlen</string>
-    <string name="lp_group_symbols">Symbole</string>
     <string name="lp_group_symbols_page">Symbole %1$s</string>
     <string name="lp_no_binds">Noch keine Belegungen</string>
     <string name="lp_section_custom">Eigener Text</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Buchstabenreihen: je eine linke und rechte Seitentaste, in der Reihe</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Buchstabenlayout</string>
-    <string name="layout_section_numeric">Zahlenlayout</string>
     <string name="layout_section_symbols">Symbolseiten</string>
     <string name="symbols_page_add">Seite hinzufügen</string>
     <string name="symbols_page_delete">Seite löschen</string>
     <string name="symbols_page_previous">Vorige Seite</string>
     <string name="symbols_page_next">Nächste Seite</string>
     <string name="symbols_page_delete_confirm">Symbolseite %1$s löschen? Ihre Symbole verschwinden von der Tastatur.</string>
+    <string name="layout_pages_with_number_row">Das sind die Seiten mit eingeschalteter Zahlenreihe. Ohne sie gibt es eigene Seiten.</string>
+    <string name="layout_pages_without_number_row">Das sind die Seiten mit ausgeschalteter Zahlenreihe. Mit ihr gibt es eigene Seiten.</string>
     <string name="layout_section_keys">Buchstaben und Zahlen</string>
     <string name="layout_preset_label">Vorlage:</string>
     <string name="layout_preset_custom">Eigenes Layout</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Position der Kategorien</string>
     <string name="emoji_buttons_side">Seite der Aktionstasten</string>
     <string name="emoji_button_order">Tastenreihenfolge (lange drücken zum Ziehen)</string>
+    <string name="emoji_shown_button">Angezeigte Emojis</string>
+    <string name="emoji_shown_title">Angezeigte Emojis</string>
+    <string name="emoji_shown_hint">Tippe auf ein Emoji, um es in Antaras Emoji-Leiste auszublenden, und noch einmal, um es wieder anzuzeigen. Eine Kategorie ohne angezeigte Emojis hat keinen Reiter.</string>
+    <string name="emoji_shown_count">Angezeigt: %1$d / %2$d</string>
+    <string name="emoji_show_all">Alle anzeigen</string>
+    <string name="emoji_hide_all">Alle ausblenden</string>
+    <string name="emoji_antara_only_hint">Angezeigte Emojis und die Position der Kategorien gelten nur für Antaras Emoji-Leiste – sie hat ihren eigenen Schalter auf dem Hauptbildschirm.</string>
     <string name="emoji_pos_left">Links</string>
     <string name="emoji_pos_right">Rechts</string>
     <string name="emoji_pos_top">Oben</string>

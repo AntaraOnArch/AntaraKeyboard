@@ -33,7 +33,7 @@ object OpenSourceLicenses {
             "CC BY-SA 4.0", "cc-by-sa-4.0.txt", "https://github.com/hermitdave/FrequencyWords"
         ),
         Entry(
-            "AndroidX (AppCompat, Core, Lifecycle, …)", "© The Android Open Source Project",
+            "AndroidX (AppCompat, Core, Emoji2 emoji picker, Lifecycle, RecyclerView, …)", "© The Android Open Source Project",
             APACHE, APACHE_FILE, "https://developer.android.com/jetpack/androidx"
         ),
         Entry(
@@ -53,8 +53,20 @@ object OpenSourceLicenses {
             APACHE, APACHE_FILE, "https://github.com/google/gson"
         ),
         Entry(
-            "Guava ListenableFuture", "© The Guava Authors",
+            "Guava (with failureaccess and ListenableFuture)", "© The Guava Authors",
             APACHE, APACHE_FILE, "https://github.com/google/guava"
+        ),
+        Entry(
+            "JSR 305 annotations", "© FindBugs contributors",
+            APACHE, APACHE_FILE, "https://code.google.com/archive/p/jsr-305/"
+        ),
+        Entry(
+            "J2ObjC annotations", "© Google Inc.",
+            APACHE, APACHE_FILE, "https://github.com/google/j2objc"
+        ),
+        Entry(
+            "Checker Framework qualifiers", "© 2004-present the Checker Framework developers",
+            "MIT License", "mit-checker-qual.txt", "https://checkerframework.org"
         ),
         Entry(
             "Error Prone annotations", "© The Error Prone Authors",

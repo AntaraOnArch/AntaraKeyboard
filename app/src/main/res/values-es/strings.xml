@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibración</string>
     <string name="main_suggestions">Sugerencias de palabras</string>
     <string name="main_double_space_period">Doble espacio para punto</string>
+    <string name="main_auto_caps">Mayúscula al empezar una frase</string>
+    <string name="main_antara_emoji">Panel de emojis de Antara</string>
+    <string name="main_vibration_strength">Intensidad de la vibración: %1$d %%</string>
     <string name="main_number_row">Fila de números</string>
     <string name="main_export">Exportar ajustes</string>
     <string name="main_import">Importar ajustes</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Hace las teclas más altas o más bajas. Solo cambia la altura, nunca el ancho ni el espacio entre teclas. La vertical y la horizontal tienen cada una su propia altura; también la cambia el pequeño tirador de la parte superior del teclado.</string>
     <string name="help_row_spacing">Añade o quita espacio entre las filas de teclas. Nada más cambia.</string>
     <string name="help_side_offsets">Mueve un poco los botones laterales a la izquierda o a la derecha, p. ej. lejos de un borde de pantalla redondeado, por separado para vertical y horizontal.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Elige una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) u ordena tú las letras: toca dos teclas o arrastra una sobre otra para intercambiarlas. Debajo están la distribución numérica y las páginas de símbolos que abre su tecla 1/2 (ahí se añaden y eliminan páginas); 0–9, ABC, la tecla de página e Intro solo se pueden mover. En Clásico-1 y Clásico-2 el espacio tiene cuatro piezas (␣) que, juntas, forman una sola tecla.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Elige una plantilla (QWERTZ, QWERTY, AZERTY, Dvorak…) u ordena tú las letras: toca dos teclas o arrastra una sobre otra para intercambiarlas. Debajo están las páginas de símbolos, de una en una – la página 1 es la distribución numérica; ahí se recorren, añaden y eliminan páginas. 0–9, ABC, la tecla de página e Intro solo se pueden mover. En Clásico-1 y Clásico-2 el espacio tiene cuatro piezas (␣) que, juntas, forman una sola tecla, y las páginas con y sin fila de números son distintas.</string>
     <string name="help_layout_side">Los botones de los bordes de la pantalla. Toca uno para darle una acción (Mayús, Retroceso, Intro, espacio, un carácter o el selector de emoji), arrástralos para cambiar el orden.</string>
     <string name="help_layout_horizontal">Los símbolos entre las dos mitades del teclado en horizontal. Cualquiera se puede cambiar o dejar vacío.</string>
-    <string name="help_layout_emoji">Dónde aparecen las categorías de emoji, y el orden y el lado de los botones de cerrar, borrar y espacio.</string>
+    <string name="help_layout_emoji">Para el panel de emojis de Antara (su interruptor está en la pantalla principal): qué emojis muestra y dónde están sus pestañas de categorías. Para los dos paneles: el orden y el lado de los botones de cerrar, borrar y espacio.</string>
     <string name="help_saved_layouts">Tus distribuciones guardadas y las copias de seguridad de Restablecer e Importar. Vista previa, restaurar distribución y/o colores, renombrar o eliminar.</string>
     <string name="help_lp_alphabet">Mantener pulsada una letra muestra caracteres extra. Toca aquí una tecla para añadirle letras especiales, símbolos o emoji.</string>
     <string name="help_lp_numeric">Lo mismo para las teclas de la distribución numérica y de las páginas de símbolos. Una tecla que también está en otra página o entre las letras (como ? o .) tiene los mismos caracteres en todas partes.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Una vibración corta en cada pulsación.</string>
     <string name="help_suggestions">Hasta tres palabras sobre las teclas; toca una para usarla. Sin autocorrección, y no se guarda nada de lo que escribes.</string>
     <string name="help_double_space_period">Dos espacios después de una palabra escriben un punto y un espacio. No en contraseñas, correos ni enlaces.</string>
-    <string name="help_number_row">Clásico-1 y Clásico-2: muestra u oculta la fila de números sobre las letras, por separado para cada uno. Si está desactivada, una página de símbolos con más filas que las letras se muestra como dos páginas.</string>
+    <string name="help_auto_caps">La primera letra de una frase es mayúscula (en los campos de nombre, la de cada palabra). Toca Mayús para escribirla en minúscula. Solo en campos que quieren mayúsculas, nunca en contraseñas, correos ni enlaces.</string>
+    <string name="help_antara_emoji">El panel de emojis propio de Antara en lugar del de Android: qué emojis muestra lo eliges con «Emojis visibles» bajo el interruptor, y dónde están sus pestañas de categorías, en «Editar distribución». El panel de Android tiene tonos de piel.</string>
+    <string name="help_shown_emojis">Qué emojis muestra el panel de emojis de Antara: toca un emoji para ocultarlo o mostrarlo de nuevo, «Mostrar todos» / «Ocultar todos» lo hacen con toda la categoría. Una categoría sin emojis visibles no tiene pestaña.</string>
+    <string name="help_vibration_strength">Lo fuerte que es la vibración. En los teléfonos que no pueden cambiar su intensidad, en su lugar se hace más larga o más corta.</string>
+    <string name="help_number_row">Clásico-1 y Clásico-2: muestra u oculta la fila de números sobre las letras, por separado para cada uno. Con ella y sin ella, las páginas de símbolos son distintas, cada una tan alta como las letras.</string>
     <string name="help_reset">Colores, distribución o ambos a los valores predeterminados. El estado actual se guarda antes en Distribuciones guardadas; los caracteres de pulsación larga y la forma de las teclas se mantienen.</string>
     <string name="help_export">Guarda todos los ajustes en un archivo, p. ej. para pasarlos a un móvil nuevo. Los emoji recientes no se incluyen.</string>
     <string name="help_import">Carga los ajustes de un archivo exportado. Tus ajustes actuales quedan como copia de seguridad en Distribuciones guardadas.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Coma y signo de exclamación</string>
     <string name="help_punctuation">Desliza hacia arriba sobre . para una coma y sobre ? para un signo de exclamación.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Toca 😊 o desliza hacia arriba sobre 123 (con 4 y 5 filas).</string>
+    <string name="help_emoji">Toca 😊 o desliza hacia arriba sobre 123 (con 4 y 5 filas). En las páginas de símbolos de Clásico-1 y Clásico-2, desliza hacia arriba sobre abc.</string>
     <string name="help_q_height">Altura del teclado</string>
     <string name="help_height">Arrastra hacia arriba o hacia abajo el pequeño tirador con dos puntos de la parte superior del teclado para hacer las teclas más altas o más bajas. Cambia la altura de la orientación actual (vertical u horizontal) y la guarda al momento, como los controles de altura de las teclas.</string>
     <string name="about_version">Versión %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Pulsación larga – página de símbolos</string>
     <string name="lp_group_alphabet">Letras</string>
     <string name="lp_group_numeric">Números</string>
-    <string name="lp_group_symbols">Símbolos</string>
     <string name="lp_group_symbols_page">Símbolos %1$s</string>
     <string name="lp_no_binds">Aún no hay asignaciones</string>
     <string name="lp_section_custom">Texto personalizado</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Filas de letras: un botón lateral izquierdo y uno derecho cada una, dentro de la fila</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Distribución de letras</string>
-    <string name="layout_section_numeric">Distribución numérica</string>
     <string name="layout_section_symbols">Páginas de símbolos</string>
     <string name="symbols_page_add">Añadir página</string>
     <string name="symbols_page_delete">Eliminar página</string>
     <string name="symbols_page_previous">Página anterior</string>
     <string name="symbols_page_next">Página siguiente</string>
     <string name="symbols_page_delete_confirm">¿Eliminar la página de símbolos %1$s? Sus símbolos salen del teclado.</string>
+    <string name="layout_pages_with_number_row">Estas son las páginas con la fila de números activada. Sin ella hay otras páginas.</string>
+    <string name="layout_pages_without_number_row">Estas son las páginas con la fila de números desactivada. Con ella hay otras páginas.</string>
     <string name="layout_section_keys">Letras y números</string>
     <string name="layout_preset_label">Plantilla:</string>
     <string name="layout_preset_custom">Distribución propia</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Posición de las categorías</string>
     <string name="emoji_buttons_side">Lado de los botones</string>
     <string name="emoji_button_order">Orden de los botones (mantén pulsado para arrastrar)</string>
+    <string name="emoji_shown_button">Emojis visibles</string>
+    <string name="emoji_shown_title">Emojis visibles</string>
+    <string name="emoji_shown_hint">Toca un emoji para ocultarlo del panel de emojis de Antara y tócalo otra vez para mostrarlo. Una categoría sin emojis visibles no tiene pestaña.</string>
+    <string name="emoji_shown_count">Visibles: %1$d / %2$d</string>
+    <string name="emoji_show_all">Mostrar todos</string>
+    <string name="emoji_hide_all">Ocultar todos</string>
+    <string name="emoji_antara_only_hint">Los emojis visibles y la posición de las categorías solo se aplican al panel de emojis de Antara, que tiene su propio interruptor en la pantalla principal.</string>
     <string name="emoji_pos_left">Izquierda</string>
     <string name="emoji_pos_right">Derecha</string>
     <string name="emoji_pos_top">Arriba</string>

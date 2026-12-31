@@ -21,6 +21,9 @@
     <string name="main_vibration">Trillen</string>
     <string name="main_suggestions">Woordsuggesties</string>
     <string name="main_double_space_period">Dubbele spatie voor punt</string>
+    <string name="main_auto_caps">Hoofdletter aan begin van zin</string>
+    <string name="main_antara_emoji">Emojipaneel van Antara</string>
+    <string name="main_vibration_strength">Trilsterkte: %1$d%%</string>
     <string name="main_number_row">Cijferrij</string>
     <string name="main_export">Instellingen exporteren</string>
     <string name="main_import">Instellingen importeren</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Maakt de toetsen hoger of lager. Alleen de hoogte verandert, nooit de breedte of de ruimte tussen toetsen. Staand en liggend hebben elk een eigen hoogte; het kleine handvat boven aan het toetsenbord verandert die ook.</string>
     <string name="help_row_spacing">Voegt ruimte toe tussen de toetsenrijen of haalt die weg. Verder verandert er niets.</string>
     <string name="help_side_offsets">Verschuift de zijknoppen een beetje naar links of rechts, bijv. weg van een afgeronde schermrand, apart voor staand en liggend.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Kies een voorinstelling (QWERTZ, QWERTY, AZERTY, Dvorak…) of zet de letters zelf neer: tik op twee toetsen of sleep er één op een andere om ze te wisselen. Daaronder staan de cijferindeling en de symbolenpagina\'s die de toets 1/2 opent – daar voeg je pagina\'s toe en verwijder je ze; 0–9, ABC, de paginatoets en Enter kunnen alleen verplaatst worden. Bij Klassiek-1 en Klassiek-2 bestaat de spatie uit vier stukken (␣) die naast elkaar één toets vormen.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Kies een voorinstelling (QWERTZ, QWERTY, AZERTY, Dvorak…) of zet de letters zelf neer: tik op twee toetsen of sleep er één op een andere om ze te wisselen. Daaronder staan de symbolenpagina\'s, één tegelijk – pagina 1 is de cijferindeling; daar blader je, voeg je pagina\'s toe en verwijder je ze. 0–9, ABC, de paginatoets en Enter kunnen alleen verplaatst worden. Bij Klassiek-1 en Klassiek-2 bestaat de spatie uit vier stukken (␣) die naast elkaar één toets vormen, en de pagina\'s met en zonder cijferrij zijn apart.</string>
     <string name="help_layout_side">De knoppen aan de schermranden. Tik op een knop om er een actie aan te geven (Shift, Backspace, Enter, spatie, een teken of de emojikiezer), sleep ze om de volgorde te wijzigen.</string>
     <string name="help_layout_horizontal">De symbolen tussen de twee helften van het toetsenbord in liggende stand. Elk ervan kan worden gewijzigd of leeg gelaten.</string>
-    <string name="help_layout_emoji">Waar de emojicategorieën staan, en de volgorde en kant van de knoppen voor sluiten, wissen en spatie.</string>
+    <string name="help_layout_emoji">Voor het emojipaneel van Antara (de schakelaar staat op het hoofdscherm): welke emoji\'s het toont en waar de categorietabbladen staan. Voor beide panelen: de volgorde en kant van de knoppen voor sluiten, wissen en spatie.</string>
     <string name="help_saved_layouts">Je opgeslagen indelingen en de back-ups van Resetten en Importeren. Bekijk er één, zet de indeling en/of kleuren terug, wijzig de naam of verwijder.</string>
     <string name="help_lp_alphabet">Een letter vasthouden toont extra tekens. Tik hier op een toets om er speciale letters, symbolen of emoji aan toe te voegen.</string>
     <string name="help_lp_numeric">Hetzelfde voor de toetsen van de cijferindeling en de symbolenpagina\'s. Een toets die ook op een andere pagina of tussen de letters staat (zoals ? of .), heeft overal dezelfde tekens.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Een korte trilling bij elke toetsaanslag.</string>
     <string name="help_suggestions">Tot drie woorden boven de toetsen; tik op een woord om het te gebruiken. Geen autocorrectie en niets wat je typt wordt opgeslagen.</string>
     <string name="help_double_space_period">Twee spaties na een woord typen een punt en een spatie. Niet in wachtwoorden, e-mailadressen of links.</string>
-    <string name="help_number_row">Klassiek-1 en Klassiek-2: toont of verbergt de cijferrij boven de letters, voor elk apart. Als die uit staat, wordt een symbolenpagina met meer rijen dan de letters als twee pagina\'s getoond.</string>
+    <string name="help_auto_caps">De eerste letter van een zin is een hoofdletter (in naamvelden die van elk woord). Tik op Shift om hem klein te typen. Alleen in velden die hoofdletters willen, nooit in wachtwoorden, e-mailadressen of links.</string>
+    <string name="help_antara_emoji">Het eigen emojipaneel van Antara in plaats van dat van Android: welke emoji\'s het toont kies je met ‘Getoonde emoji\'s’ onder de schakelaar, en waar de categorietabbladen staan via ‘Indeling bewerken’. Het paneel van Android heeft huidskleuren.</string>
+    <string name="help_shown_emojis">Welke emoji\'s het emojipaneel van Antara toont: tik op een emoji om die te verbergen of weer te tonen, ‘Alles tonen’ / ‘Alles verbergen’ doen dat voor de hele categorie. Een categorie zonder getoonde emoji\'s heeft geen tabblad.</string>
+    <string name="help_vibration_strength">Hoe sterk het trillen is. Op telefoons die de sterkte niet kunnen aanpassen, wordt het in plaats daarvan langer of korter.</string>
+    <string name="help_number_row">Klassiek-1 en Klassiek-2: toont of verbergt de cijferrij boven de letters, voor elk apart. Met en zonder cijferrij zijn de symbolenpagina\'s apart, elk even hoog als de letters.</string>
     <string name="help_reset">Kleuren, indeling of beide terug naar standaard. De huidige staat wordt eerst bewaard in Opgeslagen indelingen; tekens voor lang indrukken en de toetsvorm blijven.</string>
     <string name="help_export">Slaat alle instellingen op in een bestand, bijv. voor een nieuwe telefoon. Recente emoji worden niet meegenomen.</string>
     <string name="help_import">Laadt instellingen uit een geëxporteerd bestand. Je huidige instellingen blijven als back-up in Opgeslagen indelingen.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Komma en uitroepteken</string>
     <string name="help_punctuation">Veeg omhoog over . voor een komma en over ? voor een uitroepteken.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Tik op 😊 of veeg omhoog over 123 (bij 4 en 5 rijen).</string>
+    <string name="help_emoji">Tik op 😊 of veeg omhoog over 123 (bij 4 en 5 rijen). Veeg op de symbolenpagina\'s van Klassiek-1 en Klassiek-2 omhoog over abc.</string>
     <string name="help_q_height">Toetsenbordhoogte</string>
     <string name="help_height">Sleep het kleine handvat met twee puntjes boven aan het toetsenbord omhoog of omlaag om de toetsen hoger of lager te maken. Het verandert de hoogte van de huidige stand (staand of liggend) en slaat die meteen op, net als de schuifregelaars voor de toetshoogte.</string>
     <string name="about_version">Versie %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Lang indrukken – symbolenpagina</string>
     <string name="lp_group_alphabet">Letters</string>
     <string name="lp_group_numeric">Cijfers</string>
-    <string name="lp_group_symbols">Symbolen</string>
     <string name="lp_group_symbols_page">Symbolen %1$s</string>
     <string name="lp_no_binds">Nog geen koppelingen</string>
     <string name="lp_section_custom">Eigen tekst</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Letterrijen: elk een linker- en rechterzijknop, in de rij</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Letterindeling</string>
-    <string name="layout_section_numeric">Cijferindeling</string>
     <string name="layout_section_symbols">Symbolenpagina\'s</string>
     <string name="symbols_page_add">Pagina toevoegen</string>
     <string name="symbols_page_delete">Pagina verwijderen</string>
     <string name="symbols_page_previous">Vorige pagina</string>
     <string name="symbols_page_next">Volgende pagina</string>
     <string name="symbols_page_delete_confirm">Symbolenpagina %1$s verwijderen? De symbolen ervan verdwijnen van het toetsenbord.</string>
+    <string name="layout_pages_with_number_row">Dit zijn de pagina\'s met de cijferrij aan. Met de cijferrij uit zijn er aparte pagina\'s.</string>
+    <string name="layout_pages_without_number_row">Dit zijn de pagina\'s met de cijferrij uit. Met de cijferrij aan zijn er aparte pagina\'s.</string>
     <string name="layout_section_keys">Letters en cijfers</string>
     <string name="layout_preset_label">Sjabloon:</string>
     <string name="layout_preset_custom">Eigen indeling</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Positie van categorieën</string>
     <string name="emoji_buttons_side">Kant van de knoppen</string>
     <string name="emoji_button_order">Knopvolgorde (lang indrukken om te slepen)</string>
+    <string name="emoji_shown_button">Getoonde emoji\'s</string>
+    <string name="emoji_shown_title">Getoonde emoji\'s</string>
+    <string name="emoji_shown_hint">Tik op een emoji om die in het emojipaneel van Antara te verbergen, tik nog eens om hem te tonen. Een categorie zonder getoonde emoji\'s heeft geen tabblad.</string>
+    <string name="emoji_shown_count">Getoond: %1$d / %2$d</string>
+    <string name="emoji_show_all">Alles tonen</string>
+    <string name="emoji_hide_all">Alles verbergen</string>
+    <string name="emoji_antara_only_hint">Getoonde emoji\'s en de positie van de categorieën gelden alleen voor het emojipaneel van Antara – dat heeft een eigen schakelaar op het hoofdscherm.</string>
     <string name="emoji_pos_left">Links</string>
     <string name="emoji_pos_right">Rechts</string>
     <string name="emoji_pos_top">Boven</string>

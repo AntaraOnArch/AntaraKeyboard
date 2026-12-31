@@ -22,7 +22,7 @@ import com.example.antarakeyboard.model.KeyConfig
 
 /**
  * Bind long press popup: Alphabet / Numeric (key preview + character picker; Numeric shows the
- * further symbols pages under the numeric layout, one at a time), My binds and Custom text. A key
+ * symbols pages one at a time, the numeric layout is page 1), My binds and Custom text. A key
  * label has the same binds on every page. Every change is saved at once; [markDirty] gets the
  * changed section's name and [flushSavedToast] shows one "<Section> saved" toast (section switch,
  * close).
@@ -86,16 +86,18 @@ class LongPressEditorDialog(
         )
         binders.add(alphabetBinder)
 
-        val symbolPages = LayoutStorage.loadSymbolPagesWithBinds(activity, layoutId)
+        // The symbols pages in use (a classic shape's with or without the number row)
+        val pagesId = KeyboardPrefs.getPagesId(activity)
+        val symbolPages = LayoutStorage.loadSymbolPagesWithBinds(activity, pagesId)
         val pageCount = symbolPages.size + 1
         val numericBinder = LongPressEditorBinder(
             context = activity,
-            initial = LayoutStorage.loadNumericWithBinds(activity, layoutId),
+            initial = LayoutStorage.loadNumericWithBinds(activity, pagesId),
             titleText = activity.getString(R.string.lp_title_numeric),
-            slots = LayoutStorage.defaultNumeric(layoutId),
+            slots = LayoutStorage.defaultNumeric(pagesId),
             pageKeyText = NumericPages.pageLabel(0, pageCount),
             onChanged = { updated ->
-                LayoutStorage.saveNumericWithBinds(activity, layoutId, updated)
+                LayoutStorage.saveNumericWithBinds(activity, pagesId, updated)
                 syncOthers(binders[1])
                 markDirty(sectionOptions[1])
             }
@@ -106,28 +108,29 @@ class LongPressEditorDialog(
                 context = activity,
                 initial = page,
                 titleText = activity.getString(R.string.lp_title_symbols),
-                slots = LayoutStorage.defaultSymbols(layoutId),
+                slots = LayoutStorage.defaultSymbols(pagesId, index),
                 pageKeyText = NumericPages.pageLabel(index + 1, pageCount),
                 onChanged = { updated ->
-                    LayoutStorage.saveSymbolPageWithBinds(activity, layoutId, index, updated)
+                    LayoutStorage.saveSymbolPageWithBinds(activity, pagesId, index, updated)
                     syncOthers(binders[index + 2])
                     markDirty(sectionOptions[1])
                 }
             )
         }
         binders.addAll(symbolsBinders)
+        // Page [index] of the symbols pages: 0 = the numeric layout
+        val pageBinders = listOf(numericBinder) + symbolsBinders
 
         alphabetBinder.bindInto(pageAlphabet)
-        numericBinder.bindInto(dialog.findViewById(R.id.numericLpContainer))
         val symbolsLpContainer = dialog.findViewById<LinearLayout>(R.id.symbolsLpContainer)
         lateinit var numericPagesBar: SymbolPagesBar
-        fun showSymbolsBinder(index: Int) {
-            symbolsBinders[index].bindInto(symbolsLpContainer)
-            numericPagesBar.update(index, symbolsBinders.size)
+        fun showPageBinder(index: Int) {
+            pageBinders[index].bindInto(symbolsLpContainer)
+            numericPagesBar.update(index, pageCount)
         }
-        numericPagesBar = SymbolPagesBar(activity, onShow = { showSymbolsBinder(it) })
+        numericPagesBar = SymbolPagesBar(activity, onShow = { showPageBinder(it) })
         dialog.findViewById<FrameLayout>(R.id.symbolPagesLpBar).addView(numericPagesBar.view)
-        showSymbolsBinder(0)
+        showPageBinder(0)
 
         // My binds: every key with a binding; tap to edit its bindings
         fun buildMyBindsPage() {
@@ -183,20 +186,15 @@ class LongPressEditorDialog(
             }
         }
 
-        // Custom text: choose Letters / Numbers / Symbols (and its page), tap a key, type any
-        // text and bind it
-        val customGroups = listOf(R.string.lp_group_alphabet, R.string.lp_group_numeric, R.string.lp_group_symbols)
+        // Custom text: choose Letters or Numbers (and its page), tap a key, type any text and bind it
+        val customGroups = listOf(R.string.lp_group_alphabet, R.string.lp_group_numeric)
         var customBinderIndex = 0
         var customSymbolsPage = 0
         var customSelected: KeyConfig? = null
 
         fun buildCustomTextPage() {
             customTextContainer.removeAllViews()
-            val binder = when (customBinderIndex) {
-                0 -> alphabetBinder
-                1 -> numericBinder
-                else -> symbolsBinders[customSymbolsPage]
-            }
+            val binder = if (customBinderIndex == 0) alphabetBinder else pageBinders[customSymbolsPage]
             val gap = 8.dp(activity)
 
             val group = android.widget.RadioGroup(activity).apply {
@@ -209,7 +207,7 @@ class LongPressEditorDialog(
                     isChecked = index == customBinderIndex
                 }
             }
-            // Three equal columns; a long name wraps instead of pushing the others out
+            // Equal columns; a long name wraps instead of pushing the others out
             buttons.forEach {
                 group.addView(it, android.widget.RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             }
@@ -220,14 +218,14 @@ class LongPressEditorDialog(
             }
             customTextContainer.addView(group)
 
-            // Symbols: which of the further pages
-            if (customBinderIndex == 2) {
+            // Numbers: which of the symbols pages (the numeric layout is page 1)
+            if (customBinderIndex == 1) {
                 val bar = SymbolPagesBar(activity, onShow = {
                     customSymbolsPage = it
                     customSelected = null
                     buildCustomTextPage()
                 })
-                bar.update(customSymbolsPage, symbolsBinders.size)
+                bar.update(customSymbolsPage, pageCount)
                 customTextContainer.addView(bar.view)
             }
 

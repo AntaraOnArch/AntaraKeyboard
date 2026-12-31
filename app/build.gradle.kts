@@ -65,6 +65,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // Offline word suggestions (SymSpell, MIT)
     implementation(libs.symspellkt)
+    // Trial: Android's own emoji picker in the emoji panel (EmojiPickerManager.USE_ANDROID_PICKER)
+    implementation(libs.androidx.emoji2.emojipicker)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

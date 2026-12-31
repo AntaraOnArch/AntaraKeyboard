@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibrație</string>
     <string name="main_suggestions">Sugestii de cuvinte</string>
     <string name="main_double_space_period">Spațiu dublu pentru punct</string>
+    <string name="main_auto_caps">Majusculă la începutul propoziției</string>
+    <string name="main_antara_emoji">Panoul de emoji Antara</string>
+    <string name="main_vibration_strength">Intensitatea vibrației: %1$d%%</string>
     <string name="main_number_row">Rândul de cifre</string>
     <string name="main_export">Exportă setările</string>
     <string name="main_import">Importă setările</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Face tastele mai înalte sau mai joase. Se schimbă doar înălțimea, niciodată lățimea sau spațiile dintre taste. Portretul și peisajul au fiecare înălțimea lor; o schimbă și mânerul mic din partea de sus a tastaturii.</string>
     <string name="help_row_spacing">Adaugă sau reduce spațiul dintre rândurile de taste. Nimic altceva nu se schimbă.</string>
     <string name="help_side_offsets">Mută puțin butoanele laterale la stânga sau la dreapta, de ex. departe de o margine rotunjită a ecranului, separat pentru portret și peisaj.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Alege un șablon (QWERTZ, QWERTY, AZERTY, Dvorak…) sau aranjează literele singur: atinge două taste sau trage una peste alta pentru a le schimba. Dedesubt sunt aranjamentul numeric și paginile de simboluri deschise de tasta sa 1/2 – acolo se adaugă și se șterg pagini; 0–9, ABC, tasta de pagină și Enter pot fi doar mutate. La Clasic-1 și Clasic-2 spațiul are patru bucăți (␣) care, una lângă alta, formează o singură tastă.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Alege un șablon (QWERTZ, QWERTY, AZERTY, Dvorak…) sau aranjează literele singur: atinge două taste sau trage una peste alta pentru a le schimba. Dedesubt sunt paginile de simboluri, câte una – pagina 1 este aranjamentul numeric; acolo se răsfoiesc, se adaugă și se șterg pagini. 0–9, ABC, tasta de pagină și Enter pot fi doar mutate. La Clasic-1 și Clasic-2 spațiul are patru bucăți (␣) care, una lângă alta, formează o singură tastă, iar paginile cu și fără rândul de cifre sunt separate.</string>
     <string name="help_layout_side">Butoanele de la marginile ecranului. Atinge unul pentru a-i da o acțiune (Shift, Backspace, Enter, spațiu, un caracter sau selectorul de emoji), trage-le pentru a schimba ordinea.</string>
     <string name="help_layout_horizontal">Simbolurile dintre cele două jumătăți ale tastaturii în peisaj. Oricare poate fi schimbat sau lăsat gol.</string>
-    <string name="help_layout_emoji">Unde apar categoriile de emoji, plus ordinea și partea butoanelor de închidere, ștergere și spațiu.</string>
+    <string name="help_layout_emoji">Pentru panoul de emoji Antara (comutatorul lui e pe ecranul principal): ce emoji afișează și unde sunt filele categoriilor. Pentru ambele panouri: ordinea și partea butoanelor de închidere, ștergere și spațiu.</string>
     <string name="help_saved_layouts">Aranjamentele tale salvate și copiile de rezervă făcute la resetare și import. Previzualizează, restabilește aranjamentul și/sau culorile, redenumește sau șterge.</string>
     <string name="help_lp_alphabet">Ținând apăsată o literă apar caractere suplimentare. Atinge aici o tastă pentru a-i adăuga litere speciale, simboluri sau emoji.</string>
     <string name="help_lp_numeric">La fel pentru tastele aranjamentului numeric și ale paginilor de simboluri. O tastă care este și pe altă pagină sau printre litere (ca ? sau .) are peste tot aceleași caractere.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">O vibrație scurtă la fiecare apăsare de tastă.</string>
     <string name="help_suggestions">Până la trei cuvinte deasupra tastelor; atinge unul pentru a-l folosi. Fără corectare automată și nimic din ce scrii nu se salvează.</string>
     <string name="help_double_space_period">Două spații după un cuvânt scriu un punct și un spațiu. Nu în parole, adrese de e-mail sau linkuri.</string>
-    <string name="help_number_row">Clasic-1 și Clasic-2: afișează sau ascunde rândul de cifre de deasupra literelor, separat pentru fiecare. Când este dezactivat, o pagină de simboluri cu mai multe rânduri decât literele este afișată ca două pagini.</string>
+    <string name="help_auto_caps">Prima literă a unei propoziții este majusculă (în câmpurile de nume, a fiecărui cuvânt). Atinge Shift ca s-o scrii mică. Doar în câmpurile care cer majuscule, niciodată în parole, adrese de e-mail sau linkuri.</string>
+    <string name="help_antara_emoji">Panoul de emoji propriu al Antara în locul celui Android: ce emoji afișează alegi cu „Emoji afișate” de sub comutator, iar unde sunt filele categoriilor, în „Editează aranjamentul”. Panoul Android are nuanțe de piele.</string>
+    <string name="help_shown_emojis">Ce emoji afișează panoul de emoji Antara: atinge un emoji ca să-l ascunzi sau să-l afișezi din nou, „Afișează tot” / „Ascunde tot” fac asta pentru toată categoria. O categorie fără emoji afișate nu are filă.</string>
+    <string name="help_vibration_strength">Cât de puternică este vibrația. Pe telefoanele care nu îi pot schimba intensitatea, vibrația devine în schimb mai lungă sau mai scurtă.</string>
+    <string name="help_number_row">Clasic-1 și Clasic-2: afișează sau ascunde rândul de cifre de deasupra literelor, separat pentru fiecare. Cu el și fără el paginile de simboluri sunt separate, fiecare la fel de înaltă ca literele.</string>
     <string name="help_reset">Culori, aranjament sau ambele la valorile implicite. Starea curentă se salvează întâi în Aranjamente salvate; caracterele la apăsare lungă și forma tastelor rămân.</string>
     <string name="help_export">Salvează toate setările într-un fișier, de ex. pentru a le muta pe un telefon nou. Emoji-urile recente nu sunt incluse.</string>
     <string name="help_import">Încarcă setările dintr-un fișier exportat. Setările curente rămân ca rezervă în Aranjamente salvate.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Virgulă și semnul exclamării</string>
     <string name="help_punctuation">Glisează în sus pe . pentru virgulă și pe ? pentru semnul exclamării.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Atinge 😊 sau glisează în sus pe 123 (cu 4 și 5 rânduri).</string>
+    <string name="help_emoji">Atinge 😊 sau glisează în sus pe 123 (cu 4 și 5 rânduri). Pe paginile de simboluri ale Clasic-1 și Clasic-2, glisează în sus pe abc.</string>
     <string name="help_q_height">Înălțimea tastaturii</string>
     <string name="help_height">Trage în sus sau în jos mânerul mic cu două puncte din partea de sus a tastaturii ca tastele să fie mai înalte sau mai joase. Schimbă înălțimea orientării actuale (portret sau peisaj) și o salvează imediat, ca glisoarele pentru înălțimea tastelor.</string>
     <string name="about_version">Versiunea %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Apăsare lungă – pagină de simboluri</string>
     <string name="lp_group_alphabet">Litere</string>
     <string name="lp_group_numeric">Cifre</string>
-    <string name="lp_group_symbols">Simboluri</string>
     <string name="lp_group_symbols_page">Simboluri %1$s</string>
     <string name="lp_no_binds">Încă nu există asocieri</string>
     <string name="lp_section_custom">Text personalizat</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Rânduri de litere: câte un buton lateral stâng și unul drept, în rând</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Aranjamentul literelor</string>
-    <string name="layout_section_numeric">Aranjament numeric</string>
     <string name="layout_section_symbols">Pagini de simboluri</string>
     <string name="symbols_page_add">Adaugă pagină</string>
     <string name="symbols_page_delete">Șterge pagina</string>
     <string name="symbols_page_previous">Pagina anterioară</string>
     <string name="symbols_page_next">Pagina următoare</string>
     <string name="symbols_page_delete_confirm">Ștergi pagina de simboluri %1$s? Simbolurile ei dispar de pe tastatură.</string>
+    <string name="layout_pages_with_number_row">Acestea sunt paginile cu rândul de cifre activat. Fără el există pagini separate.</string>
+    <string name="layout_pages_without_number_row">Acestea sunt paginile cu rândul de cifre dezactivat. Cu el există pagini separate.</string>
     <string name="layout_section_keys">Litere și cifre</string>
     <string name="layout_preset_label">Șablon:</string>
     <string name="layout_preset_custom">Aranjament propriu</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Poziția categoriilor</string>
     <string name="emoji_buttons_side">Partea butoanelor</string>
     <string name="emoji_button_order">Ordinea butoanelor (apasă lung pentru a trage)</string>
+    <string name="emoji_shown_button">Emoji afișate</string>
+    <string name="emoji_shown_title">Emoji afișate</string>
+    <string name="emoji_shown_hint">Atinge un emoji ca să-l ascunzi din panoul de emoji Antara și atinge-l din nou ca să-l afișezi. O categorie fără emoji afișate nu are filă.</string>
+    <string name="emoji_shown_count">Afișate: %1$d / %2$d</string>
+    <string name="emoji_show_all">Afișează tot</string>
+    <string name="emoji_hide_all">Ascunde tot</string>
+    <string name="emoji_antara_only_hint">Emoji afișate și poziția categoriilor se aplică doar panoului de emoji Antara – are propriul comutator pe ecranul principal.</string>
     <string name="emoji_pos_left">Stânga</string>
     <string name="emoji_pos_right">Dreapta</string>
     <string name="emoji_pos_top">Sus</string>

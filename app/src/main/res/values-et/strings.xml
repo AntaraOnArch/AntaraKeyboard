@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibreerimine</string>
     <string name="main_suggestions">Sõnasoovitused</string>
     <string name="main_double_space_period">Topelttühik punktiks</string>
+    <string name="main_auto_caps">Suurtäht lause alguses</string>
+    <string name="main_antara_emoji">Antara emojipaneel</string>
+    <string name="main_vibration_strength">Vibratsiooni tugevus: %1$d%%</string>
     <string name="main_number_row">Numbririda</string>
     <string name="main_export">Ekspordi seaded</string>
     <string name="main_import">Impordi seaded</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Muudab klahvid kõrgemaks või madalamaks. Muutub ainult kõrgus, mitte kunagi laius ega klahvidevahelised vahed. Püst- ja rõhtpaigutusel on kummalgi oma kõrgus; seda muudab ka väike käepide klaviatuuri ülaservas.</string>
     <string name="help_row_spacing">Lisab või vähendab vahet klahviridade vahel. Muud ei muutu.</string>
     <string name="help_side_offsets">Nihutab külgnuppe veidi vasakule või paremale, nt eemale ümardatud ekraaniservast, eraldi püst- ja rõhtpaigutuse jaoks.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Vali eelseade (QWERTZ, QWERTY, AZERTY, Dvorak…) või paiguta tähed ise: puuduta kahte klahvi või lohista üks teise peale, et need vahetada. All on numbripaigutus ja sümbolite lehed, mille avab selle klahv 1/2 – seal saab lehti lisada ja kustutada; 0–9, ABC, lehe klahvi ja Enterit saab ainult liigutada. Klassikaline-1 ja Klassikaline-2 puhul koosneb tühik neljast osast (␣), mis kõrvuti moodustavad ühe klahvi.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Vali eelseade (QWERTZ, QWERTY, AZERTY, Dvorak…) või paiguta tähed ise: puuduta kahte klahvi või lohista üks teise peale, et need vahetada. All on sümbolite lehed, üks korraga – leht 1 on numbripaigutus; seal saab lehti sirvida, lisada ja kustutada. 0–9, ABC, lehe klahvi ja Enterit saab ainult liigutada. Klassikaline-1 ja Klassikaline-2 puhul koosneb tühik neljast osast (␣), mis kõrvuti moodustavad ühe klahvi, ning lehed numbrireaga ja ilma selleta on eraldi.</string>
     <string name="help_layout_side">Ekraani servade nupud. Puuduta nuppu, et anda sellele toiming (Shift, Backspace, Enter, tühik, märk või emojivalija), lohista neid järjekorra muutmiseks.</string>
     <string name="help_layout_horizontal">Sümbolid klaviatuuri poolte vahel rõhtpaigutuses. Igaüht saab muuta või tühjaks jätta.</string>
-    <string name="help_layout_emoji">Kus kuvatakse emojikategooriad ning sulgemise, kustutamise ja tühiku nuppude järjekord ja pool.</string>
+    <string name="help_layout_emoji">Antara emojipaneelile (selle lüliti on põhiekraanil): milliseid emojisid see näitab ja kus on kategooriate vahekaardid. Mõlemale paneelile: sulgemise, kustutamise ja tühiku nuppude järjekord ja pool.</string>
     <string name="help_saved_layouts">Sinu salvestatud paigutused ning lähtestamise ja impordi varukoopiad. Vaata eelvaadet, taasta paigutus ja/või värvid, nimeta ümber või kustuta.</string>
     <string name="help_lp_alphabet">Tähe all hoidmine näitab lisamärke. Puuduta siin klahvi, et lisada sellele erimärke, sümboleid või emojisid.</string>
     <string name="help_lp_numeric">Sama numbripaigutuse ja sümbolite lehtede klahvide jaoks. Klahvil, mis on ka teisel lehel või tähtede seas (nt ? või .), on kõikjal samad märgid.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Lühike vibratsioon iga klahvivajutuse korral.</string>
     <string name="help_suggestions">Kuni kolm sõna klahvide kohal; puuduta sõna selle kasutamiseks. Automaatset parandust pole ja midagi kirjutatut ei salvestata.</string>
     <string name="help_double_space_period">Kaks tühikut sõna järel lisavad punkti ja tühiku. Mitte paroolides, e-posti aadressides ega linkides.</string>
-    <string name="help_number_row">Klassikaline-1 ja Klassikaline-2: näitab või peidab tähtede kohal olevat numbririda, kummalgi eraldi. Kui see on väljas, näidatakse sümbolite lehte, millel on rohkem ridu kui tähtedel, kahe lehena.</string>
+    <string name="help_auto_caps">Lause esimene täht on suur (nimeväljadel iga sõna oma). Puuduta Shifti, et kirjutada see väikesena. Ainult väljadel, mis tahavad suurtähti, mitte kunagi paroolides, e-posti aadressides ega linkides.</string>
+    <string name="help_antara_emoji">Antara oma emojipaneel Androidi oma asemel: milliseid emojisid see näitab, valid lüliti all oleva nupuga „Kuvatavad emojid“, ja kus on kategooriate vahekaardid, „Muuda paigutust“ all. Androidi paneelil on nahatoonid.</string>
+    <string name="help_shown_emojis">Milliseid emojisid Antara emojipaneel näitab: puuduta emojit, et see peita või uuesti näidata, „Näita kõiki“ / „Peida kõik“ teevad seda kogu kategooriaga. Kategoorial, millel pole ühtki kuvatavat emojit, pole vahekaarti.</string>
+    <string name="help_vibration_strength">Kui tugev vibratsioon on. Telefonides, mis ei saa tugevust muuta, muutub see hoopis pikemaks või lühemaks.</string>
+    <string name="help_number_row">Klassikaline-1 ja Klassikaline-2: näitab või peidab tähtede kohal olevat numbririda, kummalgi eraldi. Sellega ja ilma selleta on sümbolite lehed eraldi, igaüks sama kõrge kui tähed.</string>
     <string name="help_reset">Värvid, paigutus või mõlemad vaikeväärtustele. Praegune olek salvestatakse enne Salvestatud paigutustesse; pika vajutuse märgid ja klahvide kuju jäävad.</string>
     <string name="help_export">Salvestab kõik seaded faili, nt uude telefoni viimiseks. Hiljutised emojid ei ole kaasas.</string>
     <string name="help_import">Laadib seaded eksporditud failist. Praegused seaded jäävad varukoopiana Salvestatud paigutustesse.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Koma ja hüüumärk</string>
     <string name="help_punctuation">Pühi üles . peal koma ja ? peal hüüumärgi jaoks.</string>
     <string name="help_q_emoji">Emojid</string>
-    <string name="help_emoji">Puuduta 😊 või pühi üles 123 peal (4 ja 5 rea korral).</string>
+    <string name="help_emoji">Puuduta 😊 või pühi üles 123 peal (4 ja 5 rea korral). Klassikaline-1 ja Klassikaline-2 sümbolite lehtedel pühi üles abc peal.</string>
     <string name="help_q_height">Klaviatuuri kõrgus</string>
     <string name="help_height">Lohista klaviatuuri ülaservas olevat kahe täpiga väikest käepidet üles või alla, et klahvid oleksid kõrgemad või madalamad. See muudab praeguse paigutuse (püst- või rõhtpaigutus) kõrgust ja salvestab selle kohe, nagu klahvide kõrguse liugurid.</string>
     <string name="about_version">Versioon %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Pikk vajutus – sümbolite leht</string>
     <string name="lp_group_alphabet">Tähed</string>
     <string name="lp_group_numeric">Numbrid</string>
-    <string name="lp_group_symbols">Sümbolid</string>
     <string name="lp_group_symbols_page">Sümbolid %1$s</string>
     <string name="lp_no_binds">Sidumisi veel pole</string>
     <string name="lp_section_custom">Oma tekst</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Täheread: igaühes üks vasak ja üks parem külgnupp, rea sees</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Tähtede paigutus</string>
-    <string name="layout_section_numeric">Numbrite paigutus</string>
     <string name="layout_section_symbols">Sümbolite lehed</string>
     <string name="symbols_page_add">Lisa leht</string>
     <string name="symbols_page_delete">Kustuta leht</string>
     <string name="symbols_page_previous">Eelmine leht</string>
     <string name="symbols_page_next">Järgmine leht</string>
     <string name="symbols_page_delete_confirm">Kas kustutada sümbolite leht %1$s? Selle sümbolid kaovad klaviatuurilt.</string>
+    <string name="layout_pages_with_number_row">Need on lehed sisse lülitatud numbrireaga. Väljalülitatud reaga on eraldi lehed.</string>
+    <string name="layout_pages_without_number_row">Need on lehed välja lülitatud numbrireaga. Sisselülitatud reaga on eraldi lehed.</string>
     <string name="layout_section_keys">Tähed ja numbrid</string>
     <string name="layout_preset_label">Mall:</string>
     <string name="layout_preset_custom">Oma paigutus</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Kategooriate asukoht</string>
     <string name="emoji_buttons_side">Nuppude pool</string>
     <string name="emoji_button_order">Nuppude järjekord (lohistamiseks vajuta pikalt)</string>
+    <string name="emoji_shown_button">Kuvatavad emojid</string>
+    <string name="emoji_shown_title">Kuvatavad emojid</string>
+    <string name="emoji_shown_hint">Puuduta emojit, et see Antara emojipaneelilt peita, ja puuduta uuesti, et seda näidata. Kategoorial, millel pole ühtki kuvatavat emojit, pole vahekaarti.</string>
+    <string name="emoji_shown_count">Kuvatud: %1$d / %2$d</string>
+    <string name="emoji_show_all">Näita kõiki</string>
+    <string name="emoji_hide_all">Peida kõik</string>
+    <string name="emoji_antara_only_hint">Kuvatavad emojid ja kategooriate asukoht kehtivad ainult Antara emojipaneelil – sellel on oma lüliti põhiekraanil.</string>
     <string name="emoji_pos_left">Vasak</string>
     <string name="emoji_pos_right">Parem</string>
     <string name="emoji_pos_top">Üleval</string>

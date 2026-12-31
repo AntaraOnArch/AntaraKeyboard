@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Touch handling of one key: long press popup (slide to choose; capitals after a swipe up or
- * above the popup), swipe up on `.` `?` `123` and the page switch, the dual-space hold, Shift /
+ * above the popup), swipe up on `.` `?` `123` / `abc` and the page switch, the dual-space hold, Shift /
  * emoji / next symbols page on release; taps and horizontal swipes go to [KeyInputController].
  */
 class KeyTouchListener(
@@ -40,7 +40,8 @@ class KeyTouchListener(
         val longPressPopupManager: LongPressPopupManager
         /** Both space keys are held (dual-space language picker), so a move is no swipe. */
         val bothSpacesHeld: Boolean
-        fun isAlphabetLayoutActive(): Boolean
+        /** The letters type capitals now (Shift, an auto capital): the long-press letters do too. */
+        fun lettersInCapitals(): Boolean
         fun hideLongPressPopup()
         fun hideEmojiPopup()
         /** [capitals]: the popup shows (and types) its letters as capitals. */
@@ -69,7 +70,7 @@ class KeyTouchListener(
     private var startY = 0f
     private var lastX = 0f
     private var lastY = 0f
-    /** The long press popup opened after a swipe up: its letters are capitals. */
+    /** The long press popup opened with capitals (the letters type them, or after a swipe up). */
     private var popupCapitals = false
     private val step = 18.dp(key)
     /** A swipe up this long types its character, capital or opens its page (as on release, [KeyInputController]). */
@@ -111,9 +112,10 @@ class KeyTouchListener(
                         )
                         if (binds.isNotEmpty()) {
                             longPressTriggered = true
-                            // Swiped up, then held: the long-press letters as capitals (Č, Ć …)
+                            // Capitals while the letters type them, or swiped up and then held (Č, Ć …)
                             val dy = lastY - startY
-                            popupCapitals = dy < -swipeUpThreshold && abs(dy) > abs(lastX - startX)
+                            popupCapitals = host.lettersInCapitals() ||
+                                (dy < -swipeUpThreshold && abs(dy) > abs(lastX - startX))
                             host.keyPreviewManager.hide()
                             host.hapticManager.onLongPress()
                             host.showLongPressPopup(key, binds, popupCapitals)
@@ -140,13 +142,13 @@ class KeyTouchListener(
                 // A running delete/restore swipe owns the gesture: no swipe-up shortcuts
                 val horizontalSwipe = host.inputController.isHorizontalSwipeActive(v as TextView)
 
-                // 123 swipe-up => emoji, where the key shows 😊 (4/5-row alphabet without a 😊 key)
+                // 123 / abc swipe-up => emoji, where the key shows 😊 (4/5-row alphabet and classic
+                // symbols pages without a 😊 key)
                 if (!longPressTriggered &&
                     !handledBySwipeUp &&
                     !horizontalSwipe &&
-                    label == "123" &&
+                    label in KeyMarkers.PAGE_KEYS &&
                     (v as? KeyView)?.swipeUpLabel == "😊" &&
-                    host.isAlphabetLayoutActive() &&
                     dy < -swipeUpThreshold &&
                     absDy > absDx
                 ) {

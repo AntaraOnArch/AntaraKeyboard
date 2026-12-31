@@ -502,6 +502,8 @@ class KeyView @JvmOverloads constructor(
             "," to 1.45f,
             "!" to 1.1f,
             "123" to 0.85f,
+            "abc" to 0.85f,
+            "ABC" to 0.85f,
             "😊" to 0.8f
         )
         /** Thin marks that are also drawn bold. */

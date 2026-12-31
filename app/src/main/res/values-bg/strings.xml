@@ -21,6 +21,9 @@
     <string name="main_vibration">Вибрация</string>
     <string name="main_suggestions">Предложения за думи</string>
     <string name="main_double_space_period">Двоен интервал за точка</string>
+    <string name="main_auto_caps">Главна буква в началото на изречението</string>
+    <string name="main_antara_emoji">Панел с емоджи на Антара</string>
+    <string name="main_vibration_strength">Сила на вибрацията: %1$d%%</string>
     <string name="main_number_row">Ред с цифри</string>
     <string name="main_export">Експорт на настройките</string>
     <string name="main_import">Импорт на настройките</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Прави клавишите по-високи или по-ниски. Променя се само височината, никога ширината или разстоянията между клавишите. Вертикалният и хоризонталният изглед имат своя височина; малката дръжка горе на клавиатурата също я променя.</string>
     <string name="help_row_spacing">Добавя или намалява разстоянието между редовете клавиши. Нищо друго не се променя.</string>
     <string name="help_side_offsets">Мести страничните бутони малко наляво или надясно, напр. по-далеч от заоблен ръб на екрана, отделно за вертикален и хоризонтален изглед.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Изберете готова подредба (QWERTZ, QWERTY, AZERTY, Dvorak…) или подредете буквите сами: докоснете два клавиша или плъзнете един върху друг, за да ги размените. Отдолу са цифровата подредба и страниците със знаци, които отваря нейният клавиш 1/2 – там страници се добавят и изтриват; 0–9, ABC, клавишът за страница и Enter могат само да се местят. При Класическа-1 и Класическа-2 интервалът е от четири части (␣), които една до друга образуват един клавиш.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Изберете готова подредба (QWERTZ, QWERTY, AZERTY, Dvorak…) или подредете буквите сами: докоснете два клавиша или плъзнете един върху друг, за да ги размените. Отдолу са страниците със знаци, една по една – страница 1 е цифровата подредба; там страниците се разглеждат, добавят и изтриват. 0–9, ABC, клавишът за страница и Enter могат само да се местят. При Класическа-1 и Класическа-2 интервалът е от четири части (␣), които една до друга образуват един клавиш, а страниците с ред с цифри и без него са отделни.</string>
     <string name="help_layout_side">Бутоните по ръбовете на екрана. Докоснете бутон, за да му зададете действие (Shift, Backspace, Enter, интервал, знак или емоджи), плъзнете ги, за да смените реда.</string>
     <string name="help_layout_horizontal">Символите между двете половини на клавиатурата в хоризонтален изглед. Всеки може да се смени или да остане празен.</string>
-    <string name="help_layout_emoji">Къде се показват категориите емоджи и редът и страната на бутоните за затваряне, изтриване и интервал.</string>
+    <string name="help_layout_emoji">За панела с емоджи на Антара (превключвателят му е на главния екран): кои емоджи показва и къде са разделите с категории. За двата панела: редът и страната на бутоните за затваряне, изтриване и интервал.</string>
     <string name="help_saved_layouts">Запазените ви подредби и резервните копия от нулиране и импорт. Преглед, възстановяване на подредба и/или цветове, преименуване или изтриване.</string>
     <string name="help_lp_alphabet">Задържането на буква показва допълнителни знаци. Докоснете тук клавиш, за да му добавите специални букви, символи или емоджи.</string>
     <string name="help_lp_numeric">Същото за клавишите на цифровата подредба и на страниците със знаци. Клавиш, който е и на друга страница или сред буквите (напр. ? или .), навсякъде има едни и същи знаци.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Кратка вибрация при всяко натискане на клавиш.</string>
     <string name="help_suggestions">До три думи над клавишите; докоснете дума, за да я използвате. Без автокорекция и нищо написано не се запазва.</string>
     <string name="help_double_space_period">Два интервала след дума въвеждат точка и интервал. Не в пароли, имейл адреси или връзки.</string>
-    <string name="help_number_row">Класическа-1 и Класическа-2: показва или скрива реда с цифри над буквите, поотделно за всяка. Когато е изключен, страница със знаци с повече редове от буквите се показва като две страници.</string>
+    <string name="help_auto_caps">Първата буква на изречението е главна (в полета за име – на всяка дума). Докоснете Shift, за да я напишете малка. Само в полета, които искат главни букви, никога в пароли, имейл адреси или връзки.</string>
+    <string name="help_antara_emoji">Собственият панел с емоджи на Антара вместо този на Android: кои емоджи да показва избирате с бутона „Показвани емоджи“ под превключвателя, а къде са разделите с категории – в „Редактиране на подредбата“. Панелът на Android има цветове на кожата.</string>
+    <string name="help_shown_emojis">Кои емоджи показва панелът с емоджи на Антара: докоснете емоджи, за да го скриете или да го покажете отново, „Покажи всички“ / „Скрий всички“ правят това за цялата категория. Категория без показвани емоджи няма раздел.</string>
+    <string name="help_vibration_strength">Колко силна е вибрацията. На телефони, които не могат да променят силата ѝ, вибрацията вместо това става по-дълга или по-къса.</string>
+    <string name="help_number_row">Класическа-1 и Класическа-2: показва или скрива реда с цифри над буквите, поотделно за всяка. С него и без него страниците със знаци са отделни, всяка висока колкото буквите.</string>
     <string name="help_reset">Цветове, подредба или и двете по подразбиране. Текущото състояние първо се запазва в Запазени подредби; знаците при задържане и формата на клавишите остават.</string>
     <string name="help_export">Записва всички настройки във файл, напр. за пренос на нов телефон. Последните емоджи не са включени.</string>
     <string name="help_import">Зарежда настройки от експортиран файл. Текущите настройки остават като резервно копие в Запазени подредби.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Запетая и удивителен знак</string>
     <string name="help_punctuation">Плъзнете нагоре по . за запетая и по ? за удивителен знак.</string>
     <string name="help_q_emoji">Емоджи</string>
-    <string name="help_emoji">Докоснете 😊 или плъзнете нагоре по 123 (при 4 и 5 реда).</string>
+    <string name="help_emoji">Докоснете 😊 или плъзнете нагоре по 123 (при 4 и 5 реда). На страниците със знаци на Класическа-1 и Класическа-2 плъзнете нагоре по abc.</string>
     <string name="help_q_height">Височина на клавиатурата</string>
     <string name="help_height">Плъзнете малката дръжка с две точки горе на клавиатурата нагоре или надолу, за да станат клавишите по-високи или по-ниски. Тя променя височината за текущия изглед (вертикален или хоризонтален) и веднага я запазва, както плъзгачите за височина на клавишите.</string>
     <string name="about_version">Версия %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Дълго натискане – страница със знаци</string>
     <string name="lp_group_alphabet">Букви</string>
     <string name="lp_group_numeric">Цифри</string>
-    <string name="lp_group_symbols">Знаци</string>
     <string name="lp_group_symbols_page">Знаци %1$s</string>
     <string name="lp_no_binds">Все още няма връзки</string>
     <string name="lp_section_custom">Собствен текст</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Редове с букви: по един ляв и десен страничен бутон, в реда</string>
     <string name="side_row_label">Р%1$d</string>
     <string name="layout_section_alphabet">Подредба на буквите</string>
-    <string name="layout_section_numeric">Цифрова подредба</string>
     <string name="layout_section_symbols">Страници със знаци</string>
     <string name="symbols_page_add">Добави страница</string>
     <string name="symbols_page_delete">Изтрий страница</string>
     <string name="symbols_page_previous">Предишна страница</string>
     <string name="symbols_page_next">Следваща страница</string>
     <string name="symbols_page_delete_confirm">Да се изтрие ли страницата със знаци %1$s? Знаците ѝ изчезват от клавиатурата.</string>
+    <string name="layout_pages_with_number_row">Това са страниците при включен ред с цифри. При изключен има отделни страници.</string>
+    <string name="layout_pages_without_number_row">Това са страниците при изключен ред с цифри. При включен има отделни страници.</string>
     <string name="layout_section_keys">Букви и цифри</string>
     <string name="layout_preset_label">Шаблон:</string>
     <string name="layout_preset_custom">Собствена подредба</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Позиция на категориите</string>
     <string name="emoji_buttons_side">Страна на бутоните</string>
     <string name="emoji_button_order">Ред на бутоните (задръжте, за да плъзнете)</string>
+    <string name="emoji_shown_button">Показвани емоджи</string>
+    <string name="emoji_shown_title">Показвани емоджи</string>
+    <string name="emoji_shown_hint">Докоснете емоджи, за да го скриете от панела с емоджи на Антара, и отново, за да го покажете. Категория без показвани емоджи няма раздел.</string>
+    <string name="emoji_shown_count">Показани: %1$d / %2$d</string>
+    <string name="emoji_show_all">Покажи всички</string>
+    <string name="emoji_hide_all">Скрий всички</string>
+    <string name="emoji_antara_only_hint">Показваните емоджи и позицията на категориите важат само за панела с емоджи на Антара – той има собствен превключвател на главния екран.</string>
     <string name="emoji_pos_left">Ляво</string>
     <string name="emoji_pos_right">Дясно</string>
     <string name="emoji_pos_top">Горе</string>

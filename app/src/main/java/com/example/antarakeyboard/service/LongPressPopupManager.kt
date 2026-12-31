@@ -26,17 +26,24 @@ import kotlin.math.roundToInt
  */
 class LongPressPopupManager(
     private val context: Context,
-    private val overlayLayerProvider: () -> FrameLayout,
-    private val themedCtxProvider: () -> Context,
-    private val currentShapeProvider: () -> KeyShape,
-    /** Key height slider: the cells are stretched like the keys. */
-    private val keyHeightStretchProvider: () -> Float,
-    /** Row spacing slider in px, added between the popup rows like between the key rows. */
-    private val rowSpacingPxProvider: () -> Int,
-    private val colorsProvider: (anchor: View) -> Colors,
-    /** Current RGB theme frame, or null when no RGB theme is active. */
-    private val rgbBackgroundProvider: () -> Drawable?
+    private val host: Host
 ) {
+    /** What the popup needs from the keyboard service. */
+    interface Host {
+        /** The layer the popup is anchored to. */
+        val overlayLayer: FrameLayout
+        val themedContext: Context
+        val currentShape: KeyShape
+        /** Key height slider: the cells are stretched like the keys. */
+        fun keyHeightFactor(): Float
+        /** Row spacing slider in px, added between the popup rows like between the key rows. */
+        fun rowSpacingPx(): Int
+        /** The popup's colors for the long-pressed key [anchor]. */
+        fun colors(anchor: View): Colors
+        /** Current RGB theme frame, or null when no RGB theme is active. */
+        fun rgbBackground(): Drawable?
+    }
+
     /** Colors resolved from the user's theme / Colors settings at popup open time. */
     data class Colors(
         val popupBg: Int,
@@ -82,11 +89,11 @@ class LongPressPopupManager(
         lpChars = chars
         lpSelectedIndex = 0
 
-        val colors = colorsProvider(anchor)
+        val colors = host.colors(anchor)
         lpColors = colors
 
-        val overlayLayer = overlayLayerProvider()
-        val themedCtx = themedCtxProvider()
+        val overlayLayer = host.overlayLayer
+        val themedCtx = host.themedContext
 
         val maxW = (overlayLayer.width.takeIf { it > 0 }
             ?: context.resources.displayMetrics.widthPixels) - 16.dp(context)
@@ -104,7 +111,7 @@ class LongPressPopupManager(
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(popupPad, popupPad, popupPad, popupPad)
-            background = rgbBackgroundProvider() ?: GradientDrawable().apply {
+            background = host.rgbBackground() ?: GradientDrawable().apply {
                 cornerRadius = corner
                 setColor(colors.popupBg)
             }
@@ -147,19 +154,19 @@ class LongPressPopupManager(
 
         // Hexagons interlock like the keyboard: every second row is indented by half a cell
         // and holds one cell less
-        val honeycomb = currentShapeProvider() in HONEYCOMB_SHAPES
+        val honeycomb = host.currentShape in HONEYCOMB_SHAPES
         val rowSizes = rowSizes(chars.size, cols, honeycomb)
         lpRowSizes = rowSizes
         lpHoneycomb = honeycomb
         val cellStep = cellW + 2 * cellMargin
-        val shape = currentShapeProvider()
-        val stretch = keyHeightStretchProvider()
+        val shape = host.currentShape
+        val stretch = host.keyHeightFactor()
         // KeyView grows by the drawn shape's growth (same as the keys)
         val shapeH = KeyView.shapeHeight(shape, cellW.toFloat(), cellW.toFloat())
         val rowH = (cellW + shapeH * (stretch - 1f)).roundToInt() + 2 * cellMargin
         // Honeycomb: rows interlock by the hexagon's tip (a quarter of its height), like the keyboard
         val rowStep = (if (honeycomb) (shapeH * stretch * HONEYCOMB_ROW_STEP).roundToInt() else rowH) +
-                rowSpacingPxProvider()
+                host.rowSpacingPx()
         val rowOverlap = rowH - rowStep
 
         val cells = mutableListOf<View>()
@@ -296,8 +303,8 @@ class LongPressPopupManager(
     }
 
     /**
-     * Shows the letters as capitals or as bound (Shift's capitals stay: they are bound that way),
-     * e.g. while the finger is above the popup.
+     * Shows the letters as capitals or as bound, e.g. while the finger is above the popup (opened
+     * in capitals while the letters type them, see [KeyTouchListener]).
      */
     fun setCapitals(on: Boolean) {
         if (on == lpCapitals || longPressPopup == null) return

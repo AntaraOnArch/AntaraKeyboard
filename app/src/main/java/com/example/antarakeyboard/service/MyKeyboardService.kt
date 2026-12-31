@@ -9,6 +9,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.ResultReceiver
 import android.os.SystemClock
+import android.text.TextUtils
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.KeyEvent
@@ -17,6 +18,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.InputMethodSubtype
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
@@ -44,7 +47,6 @@ import com.example.antarakeyboard.model.ensureSpaceMarkers
 import com.example.antarakeyboard.model.hasSpaceMarker
 import com.example.antarakeyboard.model.isSpaceLeftMarked
 import com.example.antarakeyboard.model.isSpaceRightMarked
-import com.example.antarakeyboard.model.shiftedBinding
 import com.example.antarakeyboard.service.input.KeyInputController
 import com.example.antarakeyboard.ui.KeyView
 import com.example.antarakeyboard.ui.defaultKeyboardLayout
@@ -60,11 +62,20 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class MyKeyboardService : InputMethodService(), EdgeActionCallback {
+class MyKeyboardService : InputMethodService() {
 
     /* ───────── STATE ───────── */
 
     private var isShifted = false
+    /**
+     * Auto-capitalization: the field asks for a capital at the cursor (a sentence start, a name …),
+     * so the next letter is one. Ends with that letter, a tap on Shift or a cursor move.
+     */
+    private var autoShifted = false
+    /** Auto-capitalization is switched on and this field may get it ([InputTypes.allowsAutoCaps]). */
+    private var autoCapsField = false
+    /** The field's caps mode at the cursor as last asked (`TextUtils.CAP_MODE_*`). */
+    private var autoCapsMode = 0
     private var isDrawing = false
     // A redraw requested while one is in progress runs right after it instead of being dropped
     private var pendingRedraw = false
@@ -84,7 +95,11 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private var page = Page.ALPHABET
 
     /** A symbols page as shown: its keys and the default page whose keys give the classic widths. */
-    private class ShownPage(val config: KeyboardConfig, val slots: KeyboardConfig?)
+    private class ShownPage(page: KeyboardConfig, default: KeyboardConfig) {
+        val config = page.ensureSpaceMarkers()
+        /** Only a default with the page's rows tells the widths of its places. */
+        val slots = default.takeIf { it.rows.size == page.rows.size }
+    }
     /** The numeric layout and the further symbols pages as shown, loaded when 123 opens them. */
     private var symbolPages: List<ShownPage> = emptyList()
     private var symbolPage = 0
@@ -112,25 +127,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private var drawnHeightPx = 0
 
     /**
-     * The numeric layout and every further symbols page, digits on top. On a classic shape a page
-     * with more rows than the alphabet (number row switched off) is shown as several pages of the
-     * alphabet's height ([NumericPages.visibleRows]); nothing is folded into long press.
+     * The numeric layout and every further symbols page, digits on top; a classic shape has its
+     * own pages with and without the number row, each as tall as its alphabet ([KeyboardPrefs.getPagesId]).
      */
     private fun shownSymbolPages(): List<ShownPage> {
-        val id = KeyboardPrefs.getLayoutId(this)
-        val pages = listOf(LayoutStorage.loadNumericWithBinds(this, id)) +
-            LayoutStorage.loadSymbolPagesWithBinds(this, id)
-        val alphabetRows = if (ClassicLayouts.isClassic(id)) KeyboardPrefs.getVisibleRowCount(this) else Int.MAX_VALUE
-        return pages.flatMapIndexed { i, stored ->
-            val default = if (i == 0) LayoutStorage.defaultNumeric(id)
-            else LayoutStorage.defaultSymbols(id)
-            val labels = stored.rows.map { row -> row.keys.map { it.label } }
-            NumericPages.visibleRows(labels, alphabetRows, first = i == 0).map { rows ->
-                ShownPage(
-                    NumericPages.slice(stored, rows).ensureSpaceMarkers(),
-                    NumericPages.slice(default, rows).takeIf { default.rows.size == stored.rows.size }
-                )
-            }
+        val id = KeyboardPrefs.getPagesId(this)
+        val numeric = ShownPage(LayoutStorage.loadNumericWithBinds(this, id), LayoutStorage.defaultNumeric(id))
+        return listOf(numeric) + LayoutStorage.loadSymbolPagesWithBinds(this, id).mapIndexed { i, page ->
+            ShownPage(page, LayoutStorage.defaultSymbols(id, i))
         }
     }
 
@@ -161,8 +165,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private val classicBuilder by lazy { ClassicLayoutBuilder(this, ClassicHost()) }
     private val portraitBuilder by lazy { PortraitLayoutBuilder(this, PortraitHost()) }
 
-    private var alphabetLayoutLower: KeyboardConfig? = null
-    private var alphabetLayoutUpper: KeyboardConfig? = null
+    /** The letter and Shift keys as drawn: a new case only changes their labels ([showLetterCase]). */
+    private val caseKeys = ArrayList<Pair<KeyView, String>>()
 
     private lateinit var emojiPickerManager: EmojiPickerManager
 
@@ -291,79 +295,18 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         // Initialize managers
         // A view recreated in a password field (theme change, rotation without an input restart)
         // keeps nothing deleted there either
-        deleteRestoreManager = DeleteRestoreManager(
-            context = this,
-            scope = serviceScope,
-            inputConnectionProvider = { currentInputConnection }
-        ).apply { keepsDeletedText = !isPasswordInput }
+        deleteRestoreManager = DeleteRestoreManager(this, serviceScope, DeleteRestoreHost())
+            .apply { keepsDeletedText = !isPasswordInput }
 
         edgeKeyManager = EdgeKeyManager(this)
-
-        longPressPopupManager = LongPressPopupManager(
-            context = this,
-            overlayLayerProvider = { overlayLayer },
-            themedCtxProvider = { themedCtx },
-            currentShapeProvider = { currentShape },
-            keyHeightStretchProvider = { keyHeightFactor() },
-            rowSpacingPxProvider = { rowSpacingPx() },
-            colorsProvider = { anchor -> longPressPopupColors(anchor) },
-            rgbBackgroundProvider = { if (rgbAnimator.isRunning) rgbAnimator.newDrawable() else null }
-        )
-
-        edgeOverlayManager = EdgeOverlayManager(
-            context = this,
-            overlayLayerProvider = { overlayLayer },
-            keyboardContainerProvider = { keyboardContainer },
-            themedCtxProvider = { themedCtx },
-            landscapeKeySizePxProvider = { landscapeBuilder.sideButtonSizePx() },
-            availableKeyboardWidthPxProvider = { availableKeyboardWidthPx() },
-            computeRowSizingProvider = ::computeRowSizing,
-            actionCallback = this
-        )
-
-        emojiPickerManager = EmojiPickerManager(
-            // Localized context: category names follow the app language
-            context = themedCtx,
-            overlayLayerProvider = { overlayLayer },
-            scope = serviceScope,
-            callback = object : EmojiPickerCallback {
-                override fun onEmojiSelected(emoji: String) = commitExactText(emoji)
-
-                override fun onBackspace() {
-                    backspaceOnce()
-                }
-
-                override fun onBackspaceDown() = deleteRestoreManager.scheduleBackspaceHold()
-
-                override fun onBackspaceRelease(): Boolean {
-                    deleteRestoreManager.cancelPendingBackspaceHold()
-                    val held = deleteRestoreManager.isBackspaceHoldRunning()
-                    if (held) deleteRestoreManager.stopBackspaceHold()
-                    return held
-                }
-
-                // No double space → period in the emoji panel
-                override fun onSpace() = commitExactText(" ")
-
-                override fun onClose() {
-                    closeEmojiPicker()
-                }
-
-                override fun onButtonDown() = hapticManager.onKeyDown()
-
-                // Incognito fields (the app asks for no learning) don't add to the recent emojis
-                override fun remembersRecent() = !InputTypes.isIncognito(currentInputEditorInfo)
-            },
-            colorsProvider = { emojiPickerColors() }
-        )
+        longPressPopupManager = LongPressPopupManager(this, LongPressHost())
+        edgeOverlayManager = EdgeOverlayManager(this, EdgeOverlayHost())
+        // Localized context: category names follow the app language
+        emojiPickerManager = EmojiPickerManager(themedCtx, serviceScope, EmojiPanelHost())
 
         hapticManager = HapticManager(this)
-        hapticManager.setEnabled(KeyboardPrefs.isVibrationEnabled(this))
-        keyPreviewManager = KeyPreviewManager(
-            this,
-            overlayLayerProvider = { overlayLayer },
-            colorsProvider = { anchor -> pressedKeyColors(anchor) }
-        ).apply { setEnabled(!isPasswordInput) }
+        applyVibrationPrefs()
+        keyPreviewManager = KeyPreviewManager(this, KeyPreviewHost()).apply { setEnabled(!isPasswordInput) }
 
         overlayBasePadL = overlayLayer.paddingLeft
         overlayBasePadR = overlayLayer.paddingRight
@@ -423,14 +366,18 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         keyPreviewManager.setEnabled(!isPasswordInput)
         deleteRestoreManager.keepsDeletedText = !isPasswordInput
 
+        // A capital where the field asks for one (main app switch); before the keys are drawn
+        autoCapsField = KeyboardPrefs.isAutoCapsEnabled(this) && InputTypes.allowsAutoCaps(info)
+        updateAutoCaps()
+
         // First: a language changed elsewhere switches the script, which the dictionary follows
         KeyboardPrefs.ensureDefaultLongPress(this)
 
         // Word suggestions (main app switch); nothing in passwords, numbers, e-mails or URLs
         suggestionStrip.startInput(info)
 
-        // Refresh vibration preference
-        hapticManager.setEnabled(KeyboardPrefs.isVibrationEnabled(this))
+        // Refresh vibration preferences
+        applyVibrationPrefs()
 
         val isDarkNow = PrefsManager.isDarkMode(this)
 
@@ -472,7 +419,51 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             emojiOpenInEditor = if (sameAppAfterRotation) key else null
         }
         restoreEmojiPanel()
+        // Android learns the language typed in (spell checker …); a language changed elsewhere too
+        syncImeSubtype()
     }
+
+    /**
+     * Reports the app language in use as the keyboard's language: Android's current subtype of
+     * Antara becomes the one of that language ([ImeSubtypes]); nothing happens when it already is.
+     */
+    private fun syncImeSubtype() {
+        val imm = getSystemService(InputMethodManager::class.java) ?: return
+        val id = ImeSubtypes.imeId(this)
+        // The subtypes come from method.xml: read once per service
+        val subtypes = imeSubtypes ?: imm.inputMethodList.firstOrNull { it.id == id }
+            ?.let { info -> (0 until info.subtypeCount).map { info.getSubtypeAt(it) } }
+            ?.also { imeSubtypes = it } ?: return
+        val index = ImeSubtypes.subtypeIndex(subtypes.map { it.languageTag }, AppLanguageSettings.selectedTag(this))
+        val subtype = subtypes.getOrNull(index) ?: return
+        if (imm.currentInputMethodSubtype?.hashCode() == subtype.hashCode()) return
+        runCatching {
+            // Android 14+: only this one is on, so the keyboard picker names its language
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                imm.setExplicitlyEnabledInputMethodSubtypes(
+                    id, if (ImeSubtypes.isDeviceLanguage(subtype.languageTag)) intArrayOf() else intArrayOf(subtype.hashCode())
+                )
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                switchInputMethod(id, subtype)
+            } else {
+                val token = window?.window?.attributes?.token ?: return
+                // The way before Android 9 (switchInputMethod with a subtype came in API 28)
+                @Suppress("DEPRECATION")
+                imm.setInputMethodAndSubtype(token, id, subtype)
+            }
+        }
+    }
+
+    /** Antara's IME subtypes (one per app language, [ImeSubtypes]), once read. */
+    private var imeSubtypes: List<InputMethodSubtype>? = null
+
+    /** The main app's Vibration switch and strength slider. */
+    private fun applyVibrationPrefs() {
+        hapticManager.setEnabled(KeyboardPrefs.isVibrationEnabled(this))
+        hapticManager.setStrength(KeyboardPrefs.getVibrationStrength(this))
+    }
+
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         resetTransientState()
@@ -490,6 +481,8 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         // Every typed key, delete, suggestion and cursor move ends up here
         suggestionStrip.refresh()
+        // Only a moved cursor asks again, so a tap on Shift against an auto capital lasts until then
+        if (newSelStart != oldSelStart || newSelEnd != oldSelEnd) updateAutoCaps()
     }
 
     /** The suggestion strip's view of this service. */
@@ -560,6 +553,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
     private fun resetTransientState() {
         isShifted = false
+        autoShifted = false
 
         if (::deleteRestoreManager.isInitialized) deleteRestoreManager.resetState()
         if (::emojiPickerManager.isInitialized) hideEmojiPopup()
@@ -674,14 +668,60 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         return layout.ensureSpaceMarkers()
     }
 
-    /** Shows the letters as stored (in capitals while Shift is on); the caller redraws. */
+    /** Shows the letters as stored (drawn in capitals while they type capitals); the caller redraws. */
     private fun showAlphabet() {
-        val lower = activeAlphabetBaseLayout()
-        val upper = makeUppercaseConfig(lower)
-        alphabetLayoutLower = lower
-        alphabetLayoutUpper = upper
-        currentKeyboardConfig = edgeKeyManager.applyEdgeKeys(if (isShifted) upper else lower)
+        currentKeyboardConfig = edgeKeyManager.applyEdgeKeys(activeAlphabetBaseLayout())
         page = Page.ALPHABET
+    }
+
+    /** Letters type (and show) capitals: Shift, or an auto capital on the letters page. */
+    private fun capitals(): Boolean = isShifted || (autoShifted && page == Page.ALPHABET)
+
+    /** What a letter key shows: its letter in the case it types, in the selected script. */
+    private fun letterLabel(label: String): String = mapForSelectedScript(
+        if (capitals()) label.uppercase(Locale.ROOT) else label.lowercase(Locale.ROOT)
+    )
+
+    private fun shiftMarker(): String = if (capitals()) KeyMarkers.SHIFT_ON else KeyMarkers.SHIFT_OFF
+
+    /**
+     * Shows the case the letters type now (Shift, an auto capital) on the keys as drawn. Only the
+     * labels change: rebuilding the keys would cancel the touch of a key under a finger, and an auto
+     * capital comes and goes while the user types.
+     */
+    private fun showLetterCase() {
+        for ((kv, label) in caseKeys) {
+            kv.text = if (label == "⇧") shiftMarker() else letterLabel(label)
+        }
+        if (::edgeOverlayManager.isInitialized) edgeOverlayManager.refreshShiftButtons()
+    }
+
+    /**
+     * Auto-capitalization: asks the field whether the letter at the cursor starts with a capital
+     * (Android's own rule, `TextUtils.getCapsMode`, for what the field asks: sentences, words, all).
+     */
+    private fun updateAutoCaps() {
+        autoCapsMode = if (autoCapsField) {
+            currentInputConnection?.getCursorCapsMode(currentInputEditorInfo?.inputType ?: 0) ?: 0
+        } else {
+            0
+        }
+        val on = autoCapsMode != 0
+        if (on == autoShifted) return
+        autoShifted = on
+        showLetterCase()
+    }
+
+    /**
+     * [text] was typed: after a letter or digit no capital is due any more (unless the field asks for
+     * all capitals), so the auto capital ends at once, before the app reports the new cursor.
+     */
+    private fun endAutoCapital(text: String) {
+        val last = text.lastOrNull() ?: return
+        if (!autoShifted || !last.isLetterOrDigit()) return
+        if (autoCapsMode and TextUtils.CAP_MODE_CHARACTERS != 0) return
+        autoShifted = false
+        showLetterCase()
     }
 
     // The page is known; the keys can't tell (a symbol like µ is a letter too)
@@ -713,6 +753,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     /** Language chosen on the keyboard: same effect as the main app's Language dropdown. */
     private fun applyLanguageFromPicker(tag: String) {
         AppLanguageSettings.select(this, tag)
+        syncImeSubtype()
         applyLongPressPresetAndRefresh(KeyboardPrefs.getSelectedLongPressPreset(this))
         // New language for the keyboard's own texts (Android 13+ also sends a configuration change)
         overlayLayer.post { recreateInputView() }
@@ -1048,14 +1089,11 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
     private fun commitExactText(text: String) {
         deleteRestoreManager.clearRestoreBuffer()
         currentInputConnection?.commitText(text, 1)
+        endAutoCapital(text)
     }
 
     /** The capital of the letter key [label] (a swipe up on it) in the selected script. */
     private fun commitCapital(label: String) = commitExactText(mapForSelectedScript(label.uppercase(Locale.ROOT)))
-
-    override fun isBackspaceHoldRunning(): Boolean {
-        return deleteRestoreManager.isBackspaceHoldRunning()
-    }
 
     /* ───────── INPUT API for Controller ───────── */
 
@@ -1072,20 +1110,19 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         sendKeyChar('\n')
     }
 
+    /**
+     * Shift: capitals on until tapped again, or off – an auto capital too (a tap on Shift at a
+     * sentence start types that letter small). The long-press letters follow on the letters page
+     * ([KeyTouchHost.lettersInCapitals]; it has a 123 key too, so the page decides, not its keys).
+     */
     private fun toggleShift() {
-        isShifted = !isShifted
-
-        // Letters with their long-press letters in capitals (the alphabet has a 123 key too, so
-        // the page decides, not its keys)
-        if (page == Page.ALPHABET) {
-            val lower = alphabetLayoutLower
-            val upper = alphabetLayoutUpper
-            if (lower != null && upper != null) {
-                currentKeyboardConfig = edgeKeyManager.applyEdgeKeys(if (isShifted) upper else lower)
-            }
+        if (capitals()) {
+            isShifted = false
+            autoShifted = false
+        } else {
+            isShifted = true
         }
-
-        redrawKeyboard()
+        showLetterCase()
     }
 
     private fun commitText(text: String) {
@@ -1108,19 +1145,14 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             }
         }
 
-        val baseOut = if (text.length == 1 && text[0].isLetter()) {
-            if (isShifted) {
-                text.uppercase(Locale.ROOT)
-            } else {
-                text.lowercase(Locale.ROOT)
-            }
+        val out = if (text.length == 1 && text[0].isLetter()) letterLabel(text) else mapForSelectedScript(text)
+
+        if (out == " ") {
+            commitSpace()
         } else {
-            text
+            currentInputConnection?.commitText(out, 1)
+            endAutoCapital(out)
         }
-
-        val out = mapForSelectedScript(baseOut)
-
-        if (out == " ") commitSpace() else currentInputConnection?.commitText(out, 1)
     }
 
     /** A space; right after "word " it turns that space into ". " (double space → period). */
@@ -1326,6 +1358,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         serviceScope.launch {
             keyboardContainer.removeAllViews()
+            caseKeys.clear()
             applySidePadding()
             // After the padding: the key sizes depend on the width it leaves
             keyLook = null
@@ -1375,42 +1408,75 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
     }
 
-    /* ───────── EdgeActionCallback Implementation ───────── */
+    /* ───────── MANAGER HOSTS ───────── */
 
-    override fun onToggleShift() {
-        toggleShift()
+    /** The delete / restore manager's view of this service. */
+    private inner class DeleteRestoreHost : DeleteRestoreManager.Host {
+        override val inputConnection: InputConnection? get() = currentInputConnection
     }
 
-    override fun onBackspaceOnce() {
-        backspaceOnce()
+    /** The long-press popup's view of this service. */
+    private inner class LongPressHost : LongPressPopupManager.Host {
+        override val overlayLayer: FrameLayout get() = this@MyKeyboardService.overlayLayer
+        override val themedContext: Context get() = themedCtx
+        override val currentShape: KeyShape get() = this@MyKeyboardService.currentShape
+        override fun keyHeightFactor() = this@MyKeyboardService.keyHeightFactor()
+        override fun rowSpacingPx() = this@MyKeyboardService.rowSpacingPx()
+        override fun colors(anchor: View) = longPressPopupColors(anchor)
+        override fun rgbBackground() = if (rgbAnimator.isRunning) rgbAnimator.newDrawable() else null
     }
 
-    override fun onSendEnter() {
-        sendEnter()
+    /** The key preview's view of this service. */
+    private inner class KeyPreviewHost : KeyPreviewManager.Host {
+        override val overlayLayer: FrameLayout get() = this@MyKeyboardService.overlayLayer
+        override fun keyColors(anchor: View) = pressedKeyColors(anchor)
     }
 
-    override fun onCommitSpace() {
-        deleteRestoreManager.clearRestoreBuffer()
-        commitSpace()
+    /** The side buttons' view of this service. */
+    private inner class EdgeOverlayHost : EdgeOverlayManager.Host {
+        override val overlayLayer: FrameLayout get() = this@MyKeyboardService.overlayLayer
+        override val keyboardContainer: LinearLayout get() = this@MyKeyboardService.keyboardContainer
+        override val themedContext: Context get() = themedCtx
+        override fun landscapeKeySizePx() = landscapeBuilder.sideButtonSizePx()
+        override fun availableKeyboardWidthPx() = this@MyKeyboardService.availableKeyboardWidthPx()
+        override fun computeRowSizing(count: Int, availW: Int) = this@MyKeyboardService.computeRowSizing(count, availW)
+        override fun onToggleShift() = toggleShift()
+        override fun onBackspaceOnce() = backspaceOnce()
+        override fun onSendEnter() = sendEnter()
+        override fun onCommitSpace() {
+            deleteRestoreManager.clearRestoreBuffer()
+            commitSpace()
+        }
+        override fun onCommitChar(char: String) = commitExactText(char)
+        override fun onShowEmojiPicker() = showEmojiPicker()
+        override fun onSideButtonDown() = hapticManager.onKeyDown()
+        override fun onScheduleBackspaceHold() = deleteRestoreManager.scheduleBackspaceHold()
+        override fun onCancelPendingBackspaceHold() = deleteRestoreManager.cancelPendingBackspaceHold()
+        override fun isBackspaceHoldRunning() = deleteRestoreManager.isBackspaceHoldRunning()
+        override fun onStopBackspaceHold() = deleteRestoreManager.stopBackspaceHold()
+        override fun isShifted() = capitals()
     }
 
-    override fun onCommitChar(char: String) = commitExactText(char)
-
-    override fun onShowEmojiPicker() {
-        showEmojiPicker()
+    /** The emoji panel's view of this service. */
+    private inner class EmojiPanelHost : EmojiPickerManager.Host {
+        override val overlayLayer: FrameLayout get() = this@MyKeyboardService.overlayLayer
+        override fun colors() = emojiPickerColors()
+        override fun onEmojiSelected(emoji: String) = commitExactText(emoji)
+        override fun onBackspace() = backspaceOnce()
+        override fun onBackspaceDown() = deleteRestoreManager.scheduleBackspaceHold()
+        override fun onBackspaceRelease(): Boolean {
+            deleteRestoreManager.cancelPendingBackspaceHold()
+            val held = deleteRestoreManager.isBackspaceHoldRunning()
+            if (held) deleteRestoreManager.stopBackspaceHold()
+            return held
+        }
+        // No double space → period in the emoji panel
+        override fun onSpace() = commitExactText(" ")
+        override fun onClose() = closeEmojiPicker()
+        override fun onButtonDown() = hapticManager.onKeyDown()
+        // Incognito fields (the app asks for no learning) don't add to the recent emojis
+        override fun remembersRecent() = !InputTypes.isIncognito(currentInputEditorInfo)
     }
-
-    override fun onSideButtonDown() = hapticManager.onKeyDown()
-
-    override fun onScheduleBackspaceHold() = deleteRestoreManager.scheduleBackspaceHold()
-
-    override fun onCancelPendingBackspaceHold() = deleteRestoreManager.cancelPendingBackspaceHold()
-
-    override fun isShifted(): Boolean {
-        return isShifted
-    }
-
-    override fun onStopBackspaceHold() = deleteRestoreManager.stopBackspaceHold()
 
     /* ───────── KEY VIEW ───────── */
     private val keyTouchHost by lazy { KeyTouchHost() }
@@ -1423,7 +1489,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override val keyPreviewManager get() = this@MyKeyboardService.keyPreviewManager
         override val longPressPopupManager get() = this@MyKeyboardService.longPressPopupManager
         override val bothSpacesHeld get() = leftSpaceHeld && rightSpaceHeld
-        override fun isAlphabetLayoutActive() = this@MyKeyboardService.isAlphabetLayoutActive()
+        override fun lettersInCapitals() = page == Page.ALPHABET && capitals()
         override fun hideLongPressPopup() = this@MyKeyboardService.hideLongPressPopup()
         override fun hideEmojiPopup() = this@MyKeyboardService.hideEmojiPopup()
         override fun showLongPressPopup(anchor: View, chars: List<String>, capitals: Boolean) =
@@ -1532,8 +1598,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         override fun rowSpacingPx() = this@MyKeyboardService.rowSpacingPx()
         override fun sideSlots() = EdgeSlotsStorage.load(this@MyKeyboardService)
             .filter { it.type != EdgeActionType.NONE }
-        override fun sideSlotRowOffset() =
-            if (page == Page.ALPHABET && !KeyboardPrefs.hidesNumberRow(this@MyKeyboardService)) 1 else 0
         override fun slotLayout(): KeyboardConfig? = when (page) {
             Page.ALPHABET -> ClassicLayouts.visibleAlphabet(
                 LayoutStorage.defaultAlphabet(KeyboardPrefs.getLayoutId(this@MyKeyboardService)),
@@ -1557,38 +1621,6 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
         }
         override fun createSideButton(slot: EdgeSlot) =
             edgeOverlayManager.createRowSideButton(slot, isLandscape())
-    }
-
-    private fun makeUppercaseConfig(cfg: KeyboardConfig): KeyboardConfig {
-        fun up(k: KeyConfig): KeyConfig {
-            val lbl = k.label
-            val isLetterKey = lbl.length == 1 && lbl[0].isLetter()
-
-            val newLbl = if (isLetterKey) {
-                lbl.uppercase()
-            } else {
-                lbl
-            }
-
-            val newBinds = if (isLetterKey) {
-                k.longPressBindings.map { shiftedBinding(it) }.toMutableList()
-            } else {
-                k.longPressBindings.toMutableList()
-            }
-
-            return k.copy(
-                label = newLbl,
-                longPressBindings = newBinds
-            )
-        }
-
-        return cfg.copy(
-            rows = cfg.rows.map {
-                it.copy(keys = it.keys.map(::up).toMutableList())
-            }.toMutableList(),
-            specialLeft = cfg.specialLeft.map(::up).toMutableList(),
-            specialRight = cfg.specialRight.map(::up).toMutableList()
-        )
     }
 
     /** What every key of one drawing shares: worked out once per redraw, not once per key. */
@@ -1645,17 +1677,9 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
         hideCompletely = false
 
-        val rawDisplay = if (label.length == 1 && label[0].isLetter()) {
-            if (isShifted) {
-                label.uppercase(Locale.ROOT)
-            } else {
-                label.lowercase(Locale.ROOT)
-            }
-        } else {
-            label
-        }
-
-        val display = mapForSelectedScript(rawDisplay)
+        val isLetter = label.length == 1 && label[0].isLetter()
+        val display = if (isLetter) letterLabel(label) else mapForSelectedScript(label)
+        if (isLetter || label == "⇧") caseKeys += this to label
 
         if (label in NumericPages.PAGE_SWITCH) {
             // The page switch shows where it is: 2/3 …
@@ -1685,10 +1709,19 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
             }
 
             "123" -> {
-                // Emoji on a swipe up, unless the layout has its own 😊 key (3 rows, Classic-2)
+                // Emoji on a swipe up, unless the layout has its own 😊 key (3 rows)
                 if (isAlphabetLayoutActive() && rowCount >= 4 && !hasEmojiKey()) {
                     useSplitLabels = true
                     mainLabel = "123"
+                    swipeUpLabel = "😊"
+                }
+            }
+
+            "abc", "ABC" -> {
+                // Classic symbols pages: emoji on a swipe up too (their bottom row is the alphabet's)
+                if (!isAlphabetLayoutActive() && currentShape.isClassic && !hasEmojiKey()) {
+                    useSplitLabels = true
+                    mainLabel = label
                     swipeUpLabel = "😊"
                 }
             }
@@ -1750,7 +1783,7 @@ class MyKeyboardService : InputMethodService(), EdgeActionCallback {
 
             "⇧" -> {
                 // Same colors as every key; an active Shift shows a filled arrow
-                kv.text = if (isShifted) KeyMarkers.SHIFT_ON else KeyMarkers.SHIFT_OFF
+                kv.text = shiftMarker()
                 val (fill, text) = keyColors(key.label)
                 kv.customBgColor = fill
                 kv.setTextColor(text)

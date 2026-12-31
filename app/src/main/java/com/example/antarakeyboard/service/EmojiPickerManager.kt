@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -14,10 +15,13 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.emoji2.emojipicker.EmojiPickerView
+import androidx.emoji2.emojipicker.RecentEmojiProvider
 import com.example.antarakeyboard.EmojiData
 import com.example.antarakeyboard.R
 import com.example.antarakeyboard.data.EmojiPickerStorage
 import com.example.antarakeyboard.data.EmojiPickerStorage.EmojiButtonAction
+import com.example.antarakeyboard.data.EmojiVisibility
 import com.example.antarakeyboard.data.EmojiPickerStorage.TabsPosition
 import com.example.antarakeyboard.data.EmojiPickerStorage.ButtonsSide
 import com.example.antarakeyboard.extensions.dp
@@ -76,40 +80,41 @@ private object EmojiGlyphs {
 }
 
 /**
- * Callback interface for emoji picker actions
- */
-interface EmojiPickerCallback {
-    fun onEmojiSelected(emoji: String)
-    /** ⌫ tapped: deletes once. */
-    fun onBackspace()
-    /** ⌫ touched: held, it keeps deleting like the keyboard's ⌫ (after the long-press time). */
-    fun onBackspaceDown()
-    /** ⌫ let go: true when it was held and deleted (then the tap does not delete once more). */
-    fun onBackspaceRelease(): Boolean
-    fun onSpace()
-    fun onClose()
-    /** An emoji or a button was touched (vibration, like a key). */
-    fun onButtonDown()
-    /** False in incognito fields: a picked emoji is not added to the recent ones. */
-    fun remembersRecent(): Boolean
-}
-
-/**
- * Emoji picker panel, shown in place of the keyboard (inside overlayLayer, same size) with:
- * - Category tabs on the left
- * - Emoji grid in the center
+ * Emoji picker panel, shown in place of the keyboard (inside overlayLayer, same size): Android's
+ * emoji picker or Antara's own (the main screen's switch, [EmojiPickerStorage.isAntaraPanel]), with:
+ * - Category tabs (Antara's: on the side chosen in Set layout; a category whose emojis are all
+ *   hidden has none)
+ * - Emoji grid in the center (Antara's: without the hidden emojis, [EmojiVisibility])
  * - 3 action buttons on the right (configurable order)
  * - Lazy loading of categories for performance
  * - Recent emojis section
  */
 class EmojiPickerManager(
     private val context: Context,
-    private val overlayLayerProvider: () -> FrameLayout,
     private val scope: CoroutineScope,
-    private val callback: EmojiPickerCallback,
-    /** Resolved from the active theme / Colors settings each time the picker opens. */
-    private val colorsProvider: () -> Colors
+    private val host: Host
 ) {
+    /** What the panel needs from the keyboard service: where it is shown, its colors and actions. */
+    interface Host {
+        /** The panel is added to this layer, over the whole keyboard. */
+        val overlayLayer: FrameLayout
+        /** Resolved from the active theme / Colors settings each time the picker opens. */
+        fun colors(): Colors
+        fun onEmojiSelected(emoji: String)
+        /** ⌫ tapped: deletes once. */
+        fun onBackspace()
+        /** ⌫ touched: held, it keeps deleting like the keyboard's ⌫ (after the long-press time). */
+        fun onBackspaceDown()
+        /** ⌫ let go: true when it was held and deleted (then the tap does not delete once more). */
+        fun onBackspaceRelease(): Boolean
+        fun onSpace()
+        fun onClose()
+        /** An emoji or a button was touched (vibration, like a key). */
+        fun onButtonDown()
+        /** False in incognito fields: a picked emoji is not added to the recent ones. */
+        fun remembersRecent(): Boolean
+    }
+
     data class Colors(
         val background: Int,
         val panel: Int,
@@ -127,12 +132,15 @@ class EmojiPickerManager(
     private var categoryTabs: Map<EmojiCategory, View> = emptyMap()
     private var emojiContainer: LinearLayout? = null
     private var loadedCategories: MutableSet<EmojiCategory> = mutableSetOf()
+    /** Emojis Antara's panel leaves out, and the categories that keep a tab (Recent always). */
+    private var hidden: Set<String> = emptySet()
+    private var shownCategories: List<EmojiCategory> = EmojiCategory.entries
 
     fun show() {
         hide()
-        colors = colorsProvider()
+        colors = host.colors()
 
-        val overlayLayer = overlayLayerProvider()
+        val overlayLayer = host.overlayLayer
 
         // Read layout settings
         val tabsPosition = EmojiPickerStorage.getTabsPosition(context)
@@ -143,11 +151,20 @@ class EmojiPickerManager(
 
         val isTabsHorizontal = tabsPosition == TabsPosition.TOP || tabsPosition == TabsPosition.BOTTOM
 
+        // Antara's panel: only the shown emojis, a tab only for a category that has some
+        val androidPicker = !EmojiPickerStorage.isAntaraPanel(context)
+        hidden = if (androidPicker) emptySet() else EmojiPickerStorage.getHiddenEmojis(context)
+        val categories = EmojiCategory.entries.filter { it != EmojiCategory.RECENT }
+        shownCategories = listOf(EmojiCategory.RECENT) + if (hidden.isEmpty()) categories else {
+            EmojiVisibility.shownCategories(categories.map { it to it.drawableEmojis }, hidden)
+        }
+
         // Used emojis open first once there are enough of them to be worth it
-        currentCategory = if (EmojiPickerStorage.getRecentEmojis(context).size >= RECENT_FIRST_MIN) {
+        val recent = EmojiVisibility.shown(EmojiPickerStorage.getRecentEmojis(context), hidden)
+        currentCategory = if (recent.size >= RECENT_FIRST_MIN) {
             EmojiCategory.RECENT
         } else {
-            EmojiCategory.SMILEYS
+            shownCategories.getOrNull(1) ?: EmojiCategory.RECENT
         }
 
         // Columns follow the grid's width: more emojis per row in landscape
@@ -156,7 +173,12 @@ class EmojiPickerManager(
         columns = (gridW / EMOJI_CELL_MIN_W.dp(context)).coerceAtLeast(MIN_COLUMNS)
 
         // Build layout based on settings
-        val root = if (isTabsHorizontal) {
+        val root = if (androidPicker) {
+            val pickerW = overlayW - actionButtonSize
+            val panelH = overlayLayer.height - overlayLayer.paddingBottom
+            columns = (pickerW / PICKER_CELL_DP.dp(context)).coerceAtLeast(MIN_COLUMNS)
+            buildAndroidPickerLayout(actionButtonSize, buttonsSide, pickerW, panelH)
+        } else if (isTabsHorizontal) {
             buildHorizontalTabsLayout(categoryTabSize, actionButtonSize, tabsPosition, buttonsSide)
         } else {
             buildVerticalTabsLayout(categoryTabSize, actionButtonSize, tabsPosition, buttonsSide)
@@ -181,8 +203,55 @@ class EmojiPickerManager(
         })
         panel = root
 
-        // Load initial category
-        loadCategory(currentCategory)
+        // Load initial category (Android's picker loads its own)
+        if (!androidPicker) loadCategory(currentCategory)
+    }
+
+    /**
+     * Android's own emoji picker (androidx.emoji2:emoji2-emojipicker) in place of our tabs and
+     * grid – skin tones and other variants on a long press, its own categories and emoji list
+     * (only what the phone can draw), a fast scrolling grid. The ✕ ⌫ ␣ buttons stay on their side;
+     * its tabs are always on top (the Emoji tab's position does not apply), it shows every emoji
+     * (Shown emojis is Antara's panel's) and it takes the keyboard theme's colors
+     * ([R.style.ThemeOverlay_AntaraKeyboard_EmojiPicker]), not custom key colors.
+     */
+    private fun buildAndroidPickerLayout(buttonSize: Int, buttonsSide: ButtonsSide, pickerW: Int, panelH: Int): View {
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(colors.background)
+        }
+        val picker = EmojiPickerView(ContextThemeWrapper(context, R.style.ThemeOverlay_AntaraKeyboard_EmojiPicker)).apply {
+            emojiGridColumns = columns
+            // Square cells: the rows its height holds at the cell width, below its tabs (it keeps
+            // room for two category titles)
+            val cellW = pickerW / columns.toFloat()
+            val gridH = panelH - (PICKER_TABS_DP + 2 * PICKER_TITLE_DP).dp(context)
+            emojiGridRows = (gridH / cellW).coerceAtLeast(1f)
+            setRecentEmojiProvider(recentEmojis)
+            setOnEmojiPickedListener { item ->
+                host.onButtonDown()
+                host.onEmojiSelected(item.emoji)
+            }
+        }
+        val actions = createActionButtonsVertical()
+        if (buttonsSide == ButtonsSide.LEFT) {
+            root.addView(actions, LinearLayout.LayoutParams(buttonSize, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        // Its exact size from the start: the picker works out its cells at its first measure
+        root.addView(picker, LinearLayout.LayoutParams(pickerW, panelH))
+        if (buttonsSide == ButtonsSide.RIGHT) {
+            root.addView(actions, LinearLayout.LayoutParams(buttonSize, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        return root
+    }
+
+    /** Recent of Android's picker: our list (left out of exports), not added to in incognito fields. */
+    private val recentEmojis = object : RecentEmojiProvider {
+        override fun recordSelection(emoji: String) {
+            if (host.remembersRecent()) EmojiPickerStorage.addRecentEmoji(context, emoji)
+        }
+
+        override suspend fun getRecentEmojiList(): List<String> = EmojiPickerStorage.getRecentEmojis(context)
     }
 
     /**
@@ -314,7 +383,7 @@ class EmojiPickerManager(
 
         val tabsMap = mutableMapOf<EmojiCategory, View>()
 
-        EmojiCategory.entries.forEach { category ->
+        shownCategories.forEach { category ->
             val tab = TextView(context).apply {
                 text = category.icon
                 textSize = 18f
@@ -356,7 +425,7 @@ class EmojiPickerManager(
 
         val tabsMap = mutableMapOf<EmojiCategory, View>()
 
-        EmojiCategory.entries.forEach { category ->
+        shownCategories.forEach { category ->
             val tab = TextView(context).apply {
                 text = category.icon
                 textSize = 18f
@@ -489,9 +558,9 @@ class EmojiPickerManager(
 
             setOnClickListener {
                 when (action) {
-                    EmojiButtonAction.CLOSE -> callback.onClose()
-                    EmojiButtonAction.BACKSPACE -> callback.onBackspace()
-                    EmojiButtonAction.SPACE -> callback.onSpace()
+                    EmojiButtonAction.CLOSE -> host.onClose()
+                    EmojiButtonAction.BACKSPACE -> host.onBackspace()
+                    EmojiButtonAction.SPACE -> host.onSpace()
                 }
             }
 
@@ -501,19 +570,19 @@ class EmojiPickerManager(
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         v.alpha = 0.7f
-                        callback.onButtonDown()
-                        if (backspace) callback.onBackspaceDown()
+                        host.onButtonDown()
+                        if (backspace) host.onBackspaceDown()
                     }
                     MotionEvent.ACTION_UP -> {
                         v.alpha = 1f
-                        if (backspace && callback.onBackspaceRelease()) {
+                        if (backspace && host.onBackspaceRelease()) {
                             v.isPressed = false
                             return@setOnTouchListener true
                         }
                     }
                     MotionEvent.ACTION_CANCEL -> {
                         v.alpha = 1f
-                        if (backspace) callback.onBackspaceRelease()
+                        if (backspace) host.onBackspaceRelease()
                     }
                 }
                 false
@@ -557,11 +626,11 @@ class EmojiPickerManager(
         loadJob?.cancel()
         loadJob = scope.launch {
             val emojis = withContext(Dispatchers.Default) {
-                if (category == EmojiCategory.RECENT) {
-                    EmojiPickerStorage.getRecentEmojis(context)
-                } else {
-                    category.drawableEmojis
-                }
+                EmojiVisibility.shown(
+                    if (category == EmojiCategory.RECENT) EmojiPickerStorage.getRecentEmojis(context)
+                    else category.drawableEmojis,
+                    hidden
+                )
             }
 
             withContext(Dispatchers.Main) {
@@ -627,10 +696,10 @@ class EmojiPickerManager(
 
             setOnClickListener {
                 // Save to recent (not in incognito fields)
-                if (callback.remembersRecent()) EmojiPickerStorage.addRecentEmoji(context, emoji)
+                if (host.remembersRecent()) EmojiPickerStorage.addRecentEmoji(context, emoji)
 
                 // Notify callback
-                callback.onEmojiSelected(emoji)
+                host.onEmojiSelected(emoji)
             }
 
             setOnTouchListener { v, event ->
@@ -638,7 +707,7 @@ class EmojiPickerManager(
                     MotionEvent.ACTION_DOWN -> {
                         v.scaleX = 1.2f
                         v.scaleY = 1.2f
-                        callback.onButtonDown()
+                        host.onButtonDown()
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         v.scaleX = 1f
@@ -651,6 +720,11 @@ class EmojiPickerManager(
     }
 
     private companion object {
+        /** The Android picker's category tabs and titles (its header and category name heights). */
+        const val PICKER_TABS_DP = 42
+        const val PICKER_TITLE_DP = 24
+        /** The Android picker's emoji cell, about as wide as the system picker's. */
+        const val PICKER_CELL_DP = 46
         const val PANEL_TAG = "emoji_panel"
         /** Recent opens first from this many used emojis on. */
         const val RECENT_FIRST_MIN = 10

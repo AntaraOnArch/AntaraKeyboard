@@ -21,6 +21,9 @@
     <string name="main_vibration">Värinä</string>
     <string name="main_suggestions">Sanaehdotukset</string>
     <string name="main_double_space_period">Kaksoisvälilyönti pisteeksi</string>
+    <string name="main_auto_caps">Iso alkukirjain virkkeen alkuun</string>
+    <string name="main_antara_emoji">Antaran emojipaneeli</string>
+    <string name="main_vibration_strength">Värinän voimakkuus: %1$d %%</string>
     <string name="main_number_row">Numerorivi</string>
     <string name="main_export">Vie asetukset</string>
     <string name="main_import">Tuo asetukset</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Tekee näppäimistä korkeampia tai matalampia. Vain korkeus muuttuu, ei koskaan leveys tai näppäinten välit. Pysty- ja vaakasuunnalla on kummallakin oma korkeutensa; myös pieni kahva näppäimistön yläreunassa muuttaa sitä.</string>
     <string name="help_row_spacing">Lisää tai vähentää tilaa näppäinrivien välillä. Mikään muu ei muutu.</string>
     <string name="help_side_offsets">Siirtää sivupainikkeita hieman vasemmalle tai oikealle, esim. pois pyöristetyltä näytön reunalta, erikseen pysty- ja vaakasuunnassa.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Valitse valmis asettelu (QWERTZ, QWERTY, AZERTY, Dvorak…) tai järjestä kirjaimet itse: napauta kahta näppäintä tai vedä yksi toisen päälle vaihtaaksesi ne. Alla ovat numeroasettelu ja symbolisivut, jotka sen 1/2-näppäin avaa – siellä sivuja lisätään ja poistetaan; 0–9, ABC, sivunäppäin ja Enter voi vain siirtää. Klassinen-1:ssä ja Klassinen-2:ssa välilyönti on neljä osaa (␣), jotka vierekkäin ovat yksi näppäin.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Valitse valmis asettelu (QWERTZ, QWERTY, AZERTY, Dvorak…) tai järjestä kirjaimet itse: napauta kahta näppäintä tai vedä yksi toisen päälle vaihtaaksesi ne. Alla ovat symbolisivut yksi kerrallaan – sivu 1 on numeroasettelu; siellä sivuja selataan, lisätään ja poistetaan. 0–9, ABC, sivunäppäin ja Enter voi vain siirtää. Klassinen-1:ssä ja Klassinen-2:ssa välilyönti on neljä osaa (␣), jotka vierekkäin ovat yksi näppäin, ja sivut numerorivin kanssa ja ilman ovat erilliset.</string>
     <string name="help_layout_side">Näytön reunojen painikkeet. Napauta painiketta antaaksesi sille toiminnon (Shift, askelpalautin, Enter, välilyönti, merkki tai emojivalitsin), vedä niitä muuttaaksesi järjestystä.</string>
     <string name="help_layout_horizontal">Näppäimistön puolikkaiden väliset symbolit vaakasuunnassa. Jokaisen voi vaihtaa tai jättää tyhjäksi.</string>
-    <string name="help_layout_emoji">Missä emojiluokat näkyvät sekä sulje-, poista- ja välilyöntipainikkeiden järjestys ja puoli.</string>
+    <string name="help_layout_emoji">Antaran emojipaneelille (sen kytkin on päänäytöllä): mitä emojeja se näyttää ja missä luokkien välilehdet ovat. Molemmille paneeleille: sulje-, poista- ja välilyöntipainikkeiden järjestys ja puoli.</string>
     <string name="help_saved_layouts">Tallennetut asettelusi ja palautuksen ja tuonnin tekemät varmuuskopiot. Esikatsele, palauta asettelu ja/tai värit, nimeä uudelleen tai poista.</string>
     <string name="help_lp_alphabet">Kirjaimen pitäminen näyttää lisämerkit. Napauta tässä näppäintä lisätäksesi siihen erikoiskirjaimia, symboleja tai emojeja.</string>
     <string name="help_lp_numeric">Sama numeroasettelun ja symbolisivujen näppäimille. Näppäimellä, joka on myös toisella sivulla tai kirjainten joukossa (esim. ? tai .), on kaikkialla samat merkit.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Lyhyt värinä jokaisella näppäinpainalluksella.</string>
     <string name="help_suggestions">Enintään kolme sanaa näppäinten yläpuolella; napauta sanaa käyttääksesi sitä. Ei automaattista korjausta, eikä mitään kirjoittamaasi tallenneta.</string>
     <string name="help_double_space_period">Kaksi välilyöntiä sanan jälkeen kirjoittaa pisteen ja välilyönnin. Ei salasanoissa, sähköpostiosoitteissa tai linkeissä.</string>
-    <string name="help_number_row">Klassinen-1 ja Klassinen-2: näyttää tai piilottaa kirjainten yläpuolella olevan numerorivin, kummallekin erikseen. Kun se on pois päältä, symbolisivu, jossa on enemmän rivejä kuin kirjaimissa, näytetään kahtena sivuna.</string>
+    <string name="help_auto_caps">Virkkeen ensimmäinen kirjain on iso (nimikentissä jokaisen sanan). Napauta Shiftiä kirjoittaaksesi sen pienellä. Vain kentissä, jotka haluavat isoja kirjaimia, ei koskaan salasanoissa, sähköpostiosoitteissa tai linkeissä.</string>
+    <string name="help_antara_emoji">Antaran oma emojipaneeli Androidin paneelin sijaan: sen näyttämät emojit valitset kytkimen alla olevalla painikkeella ”Näytettävät emojit” ja luokkien välilehtien paikan kohdassa ”Muokkaa asettelua”. Androidin paneelissa on ihonvärit.</string>
+    <string name="help_shown_emojis">Mitä emojeja Antaran emojipaneeli näyttää: napauta emojia piilottaaksesi sen tai näyttääksesi sen taas, ”Näytä kaikki” / ”Piilota kaikki” tekevät saman koko luokalle. Luokalla, jossa ei ole näytettäviä emojeja, ei ole välilehteä.</string>
+    <string name="help_vibration_strength">Kuinka voimakas värinä on. Puhelimissa, jotka eivät voi muuttaa voimakkuutta, värinä muuttuu sen sijaan pidemmäksi tai lyhyemmäksi.</string>
+    <string name="help_number_row">Klassinen-1 ja Klassinen-2: näyttää tai piilottaa kirjainten yläpuolella olevan numerorivin, kummallekin erikseen. Sen kanssa ja ilman symbolisivut ovat erilliset, kukin yhtä korkea kuin kirjaimet.</string>
     <string name="help_reset">Värit, asettelu tai molemmat oletuksiin. Nykyinen tila tallennetaan ensin Tallennettuihin asetteluihin; pitkän painalluksen merkit ja näppäinten muoto säilyvät.</string>
     <string name="help_export">Tallentaa kaikki asetukset tiedostoon, esim. siirtoa varten uuteen puhelimeen. Viimeisimmät emojit eivät ole mukana.</string>
     <string name="help_import">Lataa asetukset viedystä tiedostosta. Nykyiset asetuksesi säilyvät varmuuskopiona Tallennetuissa asetteluissa.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Pilkku ja huutomerkki</string>
     <string name="help_punctuation">Pyyhkäise ylös . -näppäimellä pilkkua ja ? -näppäimellä huutomerkkiä varten.</string>
     <string name="help_q_emoji">Emojit</string>
-    <string name="help_emoji">Napauta 😊 tai pyyhkäise ylös 123-näppäimellä (4 ja 5 rivillä).</string>
+    <string name="help_emoji">Napauta 😊 tai pyyhkäise ylös 123-näppäimellä (4 ja 5 rivillä). Klassinen-1:n ja Klassinen-2:n symbolisivuilla pyyhkäise ylös abc-näppäimellä.</string>
     <string name="help_q_height">Näppäimistön korkeus</string>
     <string name="help_height">Vedä näppäimistön yläreunan pientä kahden pisteen kahvaa ylös tai alas, niin näppäimet korkeutuvat tai madaltuvat. Se muuttaa nykyisen suunnan (pysty tai vaaka) korkeutta ja tallentaa sen heti, kuten näppäinkorkeuden liukusäätimet.</string>
     <string name="about_version">Versio %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Pitkä painallus – symbolisivu</string>
     <string name="lp_group_alphabet">Kirjaimet</string>
     <string name="lp_group_numeric">Numerot</string>
-    <string name="lp_group_symbols">Symbolit</string>
     <string name="lp_group_symbols_page">Symbolit %1$s</string>
     <string name="lp_no_binds">Ei vielä määrityksiä</string>
     <string name="lp_section_custom">Oma teksti</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Kirjainrivit: kussakin yksi vasen ja yksi oikea sivupainike rivin sisällä</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Kirjainasettelu</string>
-    <string name="layout_section_numeric">Numeroasettelu</string>
     <string name="layout_section_symbols">Symbolisivut</string>
     <string name="symbols_page_add">Lisää sivu</string>
     <string name="symbols_page_delete">Poista sivu</string>
     <string name="symbols_page_previous">Edellinen sivu</string>
     <string name="symbols_page_next">Seuraava sivu</string>
     <string name="symbols_page_delete_confirm">Poistetaanko symbolisivu %1$s? Sen symbolit poistuvat näppäimistöltä.</string>
+    <string name="layout_pages_with_number_row">Nämä ovat sivut, kun numerorivi on päällä. Kun se on pois, sivut ovat omansa.</string>
+    <string name="layout_pages_without_number_row">Nämä ovat sivut, kun numerorivi on pois. Kun se on päällä, sivut ovat omansa.</string>
     <string name="layout_section_keys">Kirjaimet ja numerot</string>
     <string name="layout_preset_label">Malli:</string>
     <string name="layout_preset_custom">Oma asettelu</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Luokkien sijainti</string>
     <string name="emoji_buttons_side">Painikkeiden puoli</string>
     <string name="emoji_button_order">Painikkeiden järjestys (siirrä pitkällä painalluksella)</string>
+    <string name="emoji_shown_button">Näytettävät emojit</string>
+    <string name="emoji_shown_title">Näytettävät emojit</string>
+    <string name="emoji_shown_hint">Napauta emojia piilottaaksesi sen Antaran emojipaneelista ja napauta uudelleen näyttääksesi sen. Luokalla, jossa ei ole näytettäviä emojeja, ei ole välilehteä.</string>
+    <string name="emoji_shown_count">Näytetään: %1$d / %2$d</string>
+    <string name="emoji_show_all">Näytä kaikki</string>
+    <string name="emoji_hide_all">Piilota kaikki</string>
+    <string name="emoji_antara_only_hint">Näytettävät emojit ja luokkien sijainti koskevat vain Antaran emojipaneelia – sillä on oma kytkin päänäytöllä.</string>
     <string name="emoji_pos_left">Vasen</string>
     <string name="emoji_pos_right">Oikea</string>
     <string name="emoji_pos_top">Ylhäällä</string>

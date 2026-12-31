@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibravimas</string>
     <string name="main_suggestions">Žodžių pasiūlymai</string>
     <string name="main_double_space_period">Dvigubas tarpas – taškas</string>
+    <string name="main_auto_caps">Didžioji raidė sakinio pradžioje</string>
+    <string name="main_antara_emoji">Antaros jaustukų skydelis</string>
+    <string name="main_vibration_strength">Vibravimo stiprumas: %1$d %%</string>
     <string name="main_number_row">Skaičių eilė</string>
     <string name="main_export">Eksportuoti nustatymus</string>
     <string name="main_import">Importuoti nustatymus</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Padaro klavišus aukštesnius ar žemesnius. Keičiasi tik aukštis, niekada plotis ar tarpai tarp klavišų. Stačias ir gulsčias vaizdas turi savo aukštį; jį keičia ir maža rankenėlė klaviatūros viršuje.</string>
     <string name="help_row_spacing">Padidina ar sumažina tarpą tarp klavišų eilių. Daugiau niekas nesikeičia.</string>
     <string name="help_side_offsets">Šiek tiek pastumia šoninius mygtukus kairėn ar dešinėn, pvz., nuo užapvalinto ekrano krašto, atskirai stačiam ir gulsčiam vaizdui.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Pasirinkite šabloną (QWERTZ, QWERTY, AZERTY, Dvorak…) arba išdėliokite raides patys: palieskite du klavišus arba nutempkite vieną ant kito, kad juos sukeistumėte. Žemiau yra skaičių išdėstymas ir simbolių puslapiai, kuriuos atveria jo klavišas 1/2 – ten puslapius galima pridėti ir ištrinti; 0–9, ABC, puslapio klavišą ir Enter galima tik perkelti. Klasikinėje-1 ir Klasikinėje-2 tarpas sudarytas iš keturių dalių (␣), kurios greta viena kitos sudaro vieną klavišą.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Pasirinkite šabloną (QWERTZ, QWERTY, AZERTY, Dvorak…) arba išdėliokite raides patys: palieskite du klavišus arba nutempkite vieną ant kito, kad juos sukeistumėte. Žemiau yra simbolių puslapiai, po vieną – 1 puslapis yra skaičių išdėstymas; ten puslapius galima vartyti, pridėti ir ištrinti. 0–9, ABC, puslapio klavišą ir Enter galima tik perkelti. Klasikinėje-1 ir Klasikinėje-2 tarpas sudarytas iš keturių dalių (␣), kurios greta viena kitos sudaro vieną klavišą, o puslapiai su skaičių eile ir be jos yra atskiri.</string>
     <string name="help_layout_side">Mygtukai ekrano kraštuose. Palieskite mygtuką, kad priskirtumėte jam veiksmą (Shift, Backspace, Enter, tarpas, simbolis ar jaustukų rinkiklis), tempkite, kad pakeistumėte tvarką.</string>
     <string name="help_layout_horizontal">Simboliai tarp abiejų klaviatūros pusių gulsčiame vaizde. Bet kurį galima pakeisti arba palikti tuščią.</string>
-    <string name="help_layout_emoji">Kur rodomos jaustukų kategorijos ir uždarymo, trynimo bei tarpo mygtukų tvarka ir pusė.</string>
+    <string name="help_layout_emoji">Antaros jaustukų skydeliui (jo jungiklis yra pagrindiniame ekrane): kuriuos jaustukus jis rodo ir kur yra kategorijų skirtukai. Abiem skydeliams: uždarymo, trynimo bei tarpo mygtukų tvarka ir pusė.</string>
     <string name="help_saved_layouts">Jūsų išsaugoti išdėstymai ir atsarginės kopijos, sukurtos atkuriant ir importuojant. Peržiūrėkite, atkurkite išdėstymą ir (arba) spalvas, pervadinkite ar ištrinkite.</string>
     <string name="help_lp_alphabet">Palaikius raidę rodomi papildomi simboliai. Čia palieskite klavišą, kad pridėtumėte jam specialių raidžių, simbolių ar jaustukų.</string>
     <string name="help_lp_numeric">Tas pats skaičių išdėstymo ir simbolių puslapių klavišams. Klavišas, kuris yra ir kitame puslapyje ar tarp raidžių (pvz., ? ar .), visur turi tuos pačius simbolius.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Trumpa vibracija paspaudus kiekvieną klavišą.</string>
     <string name="help_suggestions">Iki trijų žodžių virš klavišų; palieskite žodį, kad jį panaudotumėte. Jokio automatinio taisymo ir niekas, ką rašote, neišsaugoma.</string>
     <string name="help_double_space_period">Du tarpai po žodžio įrašo tašką ir tarpą. Ne slaptažodžiuose, el. pašto adresuose ar nuorodose.</string>
-    <string name="help_number_row">Klasikinė-1 ir Klasikinė-2: rodo arba paslepia skaičių eilę virš raidžių, kiekvienai atskirai. Kai ji išjungta, simbolių puslapis, turintis daugiau eilučių nei raidės, rodomas kaip du puslapiai.</string>
+    <string name="help_auto_caps">Pirmoji sakinio raidė yra didžioji (vardo laukuose – kiekvieno žodžio). Palieskite Shift, kad parašytumėte ją mažąja. Tik laukuose, kuriems reikia didžiųjų raidžių, niekada slaptažodžiuose, el. pašto adresuose ar nuorodose.</string>
+    <string name="help_antara_emoji">Antaros jaustukų skydelis vietoj Android skydelio: kuriuos jaustukus jis rodo, pasirenkate mygtuku „Rodomi jaustukai“ po jungikliu, o kur yra kategorijų skirtukai – per „Redaguoti išdėstymą“. Android skydelyje yra odos atspalviai.</string>
+    <string name="help_shown_emojis">Kuriuos jaustukus rodo Antaros jaustukų skydelis: palieskite jaustuką, kad jį paslėptumėte arba vėl rodytumėte, „Rodyti visus“ / „Slėpti visus“ tai padaro visai kategorijai. Kategorija be rodomų jaustukų neturi skirtuko.</string>
+    <string name="help_vibration_strength">Kokia stipri vibracija. Telefonuose, kurie negali keisti stiprumo, ji vietoj to tampa ilgesnė arba trumpesnė.</string>
+    <string name="help_number_row">Klasikinė-1 ir Klasikinė-2: rodo arba paslepia skaičių eilę virš raidžių, kiekvienai atskirai. Su ja ir be jos simbolių puslapiai yra atskiri, kiekvienas tokio aukščio kaip raidės.</string>
     <string name="help_reset">Spalvos, išdėstymas ar abu į numatytuosius. Dabartinė būsena pirmiausia išsaugoma Išsaugotuose išdėstymuose; ilgo paspaudimo simboliai ir klavišų forma lieka.</string>
     <string name="help_export">Įrašo visus nustatymus į failą, pvz., perkelti į naują telefoną. Naujausi jaustukai neįtraukiami.</string>
     <string name="help_import">Įkelia nustatymus iš eksportuoto failo. Dabartiniai nustatymai lieka kaip atsarginė kopija Išsaugotuose išdėstymuose.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Kablelis ir šauktukas</string>
     <string name="help_punctuation">Perbraukite aukštyn per . kableliui ir per ? šauktukui.</string>
     <string name="help_q_emoji">Jaustukai</string>
-    <string name="help_emoji">Palieskite 😊 arba perbraukite aukštyn per 123 (kai yra 4 ir 5 eilės).</string>
+    <string name="help_emoji">Palieskite 😊 arba perbraukite aukštyn per 123 (kai yra 4 ir 5 eilės). Klasikinės-1 ir Klasikinės-2 simbolių puslapiuose perbraukite aukštyn per abc.</string>
     <string name="help_q_height">Klaviatūros aukštis</string>
     <string name="help_height">Vilkite mažą rankenėlę su dviem taškais klaviatūros viršuje aukštyn arba žemyn, kad klavišai būtų aukštesni ar žemesni. Ji keičia dabartinio vaizdo (stataus ar gulsčio) aukštį ir iškart jį išsaugo, kaip klavišų aukščio slankikliai.</string>
     <string name="about_version">Versija %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Ilgas paspaudimas – simbolių puslapis</string>
     <string name="lp_group_alphabet">Raidės</string>
     <string name="lp_group_numeric">Skaitmenys</string>
-    <string name="lp_group_symbols">Simboliai</string>
     <string name="lp_group_symbols_page">Simboliai %1$s</string>
     <string name="lp_no_binds">Priskyrimų dar nėra</string>
     <string name="lp_section_custom">Savas tekstas</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Raidžių eilės: kiekvienoje po vieną kairįjį ir dešinįjį šoninį mygtuką, eilės viduje</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Raidžių išdėstymas</string>
-    <string name="layout_section_numeric">Skaitmenų išdėstymas</string>
     <string name="layout_section_symbols">Simbolių puslapiai</string>
     <string name="symbols_page_add">Pridėti puslapį</string>
     <string name="symbols_page_delete">Ištrinti puslapį</string>
     <string name="symbols_page_previous">Ankstesnis puslapis</string>
     <string name="symbols_page_next">Kitas puslapis</string>
     <string name="symbols_page_delete_confirm">Ištrinti simbolių puslapį %1$s? Jo simboliai dings iš klaviatūros.</string>
+    <string name="layout_pages_with_number_row">Tai puslapiai, kai skaičių eilė įjungta. Kai ji išjungta, yra atskiri puslapiai.</string>
+    <string name="layout_pages_without_number_row">Tai puslapiai, kai skaičių eilė išjungta. Kai ji įjungta, yra atskiri puslapiai.</string>
     <string name="layout_section_keys">Raidės ir skaičiai</string>
     <string name="layout_preset_label">Šablonas:</string>
     <string name="layout_preset_custom">Savas išdėstymas</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Kategorijų vieta</string>
     <string name="emoji_buttons_side">Mygtukų pusė</string>
     <string name="emoji_button_order">Mygtukų tvarka (ilgai paspauskite, kad vilktumėte)</string>
+    <string name="emoji_shown_button">Rodomi jaustukai</string>
+    <string name="emoji_shown_title">Rodomi jaustukai</string>
+    <string name="emoji_shown_hint">Palieskite jaustuką, kad paslėptumėte jį Antaros jaustukų skydelyje, ir palieskite dar kartą, kad jį rodytumėte. Kategorija be rodomų jaustukų neturi skirtuko.</string>
+    <string name="emoji_shown_count">Rodoma: %1$d / %2$d</string>
+    <string name="emoji_show_all">Rodyti visus</string>
+    <string name="emoji_hide_all">Slėpti visus</string>
+    <string name="emoji_antara_only_hint">Rodomi jaustukai ir kategorijų vieta galioja tik Antaros jaustukų skydeliui – jis turi savo jungiklį pagrindiniame ekrane.</string>
     <string name="emoji_pos_left">Kairėje</string>
     <string name="emoji_pos_right">Dešinėje</string>
     <string name="emoji_pos_top">Viršuje</string>

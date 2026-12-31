@@ -21,6 +21,9 @@
     <string name="main_vibration">Creathadh</string>
     <string name="main_suggestions">Moltaí focal</string>
     <string name="main_double_space_period">Spás dúbailte le haghaidh lánstad</string>
+    <string name="main_auto_caps">Ceannlitir ag tús abairte</string>
+    <string name="main_antara_emoji">Painéal emoji Antara</string>
+    <string name="main_vibration_strength">Neart an chreathaidh: %1$d%%</string>
     <string name="main_number_row">Sraith uimhreacha</string>
     <string name="main_export">Easpórtáil socruithe</string>
     <string name="main_import">Iompórtáil socruithe</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Déanann sé na heochracha níos airde nó níos ísle. Ní athraíonn ach an airde, riamh an leithead ná na bearnaí idir eochracha. Tá a hairde féin ag an gceartingearach agus ag an gcothrománach; athraíonn an hanla beag ag barr an mhéarchláir í freisin.</string>
     <string name="help_row_spacing">Cuireann sé spás leis nó baineann sé spás idir na sraitheanna eochracha. Ní athraíonn aon rud eile.</string>
     <string name="help_side_offsets">Bogann sé na cnaipí taoibh beagán ar chlé nó ar dheis, m.sh. ó imeall scáileáin cruinn, ar leith don cheartingearach agus don chothrománach.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Roghnaigh réamhshocrú (QWERTZ, QWERTY, AZERTY, Dvorak…) nó socraigh na litreacha tú féin: tapáil dhá eochair nó tarraing ceann amháin ar cheann eile chun iad a mhalartú. Tá an leagan amach uimhriúil thíos agus na leathanaigh siombailí a osclaíonn a eochair 1/2 – cuirtear leathanaigh leis agus scriostar iad ansin; ní féidir 0–9, ABC, eochair an leathanaigh agus Enter ach a bhogadh. Ar Clasaiceach-1 agus Clasaiceach-2 tá ceithre phíosa (␣) sa spás a dhéanann eochair amháin nuair atá siad taobh le taobh.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Roghnaigh réamhshocrú (QWERTZ, QWERTY, AZERTY, Dvorak…) nó socraigh na litreacha tú féin: tapáil dhá eochair nó tarraing ceann amháin ar cheann eile chun iad a mhalartú. Thíos tá na leathanaigh siombailí, ceann ar cheann – is é leathanach 1 an leagan amach uimhriúil; is féidir leathanaigh a bhrabhsáil, a chur leis agus a scriosadh ansin. Ní féidir 0–9, ABC, eochair an leathanaigh agus Enter ach a bhogadh. Ar Clasaiceach-1 agus Clasaiceach-2 tá ceithre phíosa (␣) sa spás a dhéanann eochair amháin nuair atá siad taobh le taobh, agus tá na leathanaigh leis an tsraith uimhreacha agus gan í ar leith.</string>
     <string name="help_layout_side">Na cnaipí ag imill an scáileáin. Tapáil ceann chun gníomh a thabhairt dó (Shift, Backspace, Enter, spás, carachtar nó roghnóir emoji), tarraing iad chun an t-ord a athrú.</string>
     <string name="help_layout_horizontal">Na siombailí idir dhá leath an mhéarchláir sa chothrománach. Is féidir aon cheann acu a athrú nó a fhágáil folamh.</string>
-    <string name="help_layout_emoji">Cá dtaispeántar catagóirí emoji, agus ord agus taobh na gcnaipí dúnta, scriosta agus spáis.</string>
+    <string name="help_layout_emoji">Do phainéal emoji Antara (tá a lasc ar an bpríomhscáileán): na emoji a thaispeánann sé agus cá bhfuil cluaisíní na gcatagóirí. Don dá phainéal: ord agus taobh na gcnaipí dúnta, scriosta agus spáis.</string>
     <string name="help_saved_layouts">Do leaganacha amach sábháilte agus na cúltacaí ó athshocrú agus iompórtáil. Réamhamharc, athchóirigh leagan amach agus/nó dathanna, athainmnigh nó scrios.</string>
     <string name="help_lp_alphabet">Má choinnítear litir síos taispeántar carachtair bhreise. Tapáil eochair anseo chun litreacha speisialta, siombailí nó emoji a chur léi.</string>
     <string name="help_lp_numeric">Mar an gcéanna d\'eochracha an leagain amach uimhriúil agus na leathanach siombailí. Tá na carachtair chéanna i ngach áit ag eochair atá ar leathanach eile nó i measc na litreacha freisin (mar ? nó .).</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Crith gearr le gach brú eochrach.</string>
     <string name="help_suggestions">Suas le trí fhocal os cionn na n-eochracha; tapáil ceann chun é a úsáid. Gan uathcheartú, agus ní shábháiltear aon rud a chlóscríobhann tú.</string>
     <string name="help_double_space_period">Clóscríobhann dhá spás i ndiaidh focail lánstad agus spás. Ní i bpasfhocail, i seoltaí ríomhphoist ná i naisc.</string>
-    <string name="help_number_row">Clasaiceach-1 agus Clasaiceach-2: taispeánann nó folaíonn sé an tsraith uimhreacha os cionn na litreacha, do gach ceann acu ar leith. Nuair atá sí múchta, taispeántar leathanach siombailí a bhfuil níos mó sraitheanna aige ná na litreacha mar dhá leathanach.</string>
+    <string name="help_auto_caps">Is ceannlitir í an chéad litir d\'abairt (i réimsí ainm, an chéad litir de gach focal). Tapáil Shift chun í a scríobh go beag. Ach amháin i réimsí a bhfuil ceannlitreacha uathu, riamh i bpasfhocail, i seoltaí ríomhphoist ná i naisc.</string>
+    <string name="help_antara_emoji">Painéal emoji Antara féin in ionad phainéal Android: roghnaíonn tú na emoji a thaispeánann sé leis an gcnaipe “Emoji a thaispeántar” faoin lasc, agus cá bhfuil cluaisíní na gcatagóirí in “Cuir leagan amach in eagar”. Tá tondathanna craicinn ag painéal Android.</string>
+    <string name="help_shown_emojis">Na emoji a thaispeánann painéal emoji Antara: tapáil emoji chun é a fholú nó chun é a thaispeáint arís, déanann “Taispeáin iad go léir” / “Folaigh iad go léir” é sin don chatagóir ar fad. Níl cluaisín ag catagóir nach dtaispeántar aon emoji inti.</string>
+    <string name="help_vibration_strength">Cé chomh láidir is atá an creathadh. Ar fhóin nach féidir leo an neart a athrú, éiríonn sé níos faide nó níos giorra ina ionad.</string>
+    <string name="help_number_row">Clasaiceach-1 agus Clasaiceach-2: taispeánann nó folaíonn sé an tsraith uimhreacha os cionn na litreacha, do gach ceann acu ar leith. Léi agus gan í, tá na leathanaigh siombailí ar leith, gach ceann chomh hard leis na litreacha.</string>
     <string name="help_reset">Dathanna, leagan amach nó an dá cheann ar ais go réamhshocrú. Sábháiltear an staid reatha ar dtús i Leaganacha amach sábháilte; fanann carachtair brú fada agus cruth na n-eochracha.</string>
     <string name="help_export">Sábháiltear gach socrú i gcomhad, m.sh. chun iad a aistriú chuig fón nua. Níl emoji le déanaí san áireamh.</string>
     <string name="help_import">Lódáiltear socruithe ó chomhad easpórtáilte. Coinnítear do shocruithe reatha mar chúltaca i Leaganacha amach sábháilte.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Camóg agus comhartha uaillbhreasa</string>
     <string name="help_punctuation">Svaidhpeáil suas ar . le haghaidh camóige agus ar ? le haghaidh comhartha uaillbhreasa.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Tapáil 😊 nó svaidhpeáil suas ar 123 (le 4 agus 5 shraith).</string>
+    <string name="help_emoji">Tapáil 😊 nó svaidhpeáil suas ar 123 (le 4 agus 5 shraith). Ar leathanaigh siombailí Clasaiceach-1 agus Clasaiceach-2, svaidhpeáil suas ar abc.</string>
     <string name="help_q_height">Airde an mhéarchláir</string>
     <string name="help_height">Tarraing an hanla beag le dhá phonc ag barr an mhéarchláir suas nó síos chun na heochracha a dhéanamh níos airde nó níos ísle. Athraíonn sé airde an treoshuímh reatha (ceartingearach nó cothrománach) agus sábhálann sé láithreach í, cosúil leis na sleamhnáin airde eochrach.</string>
     <string name="about_version">Leagan %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Brú fada – leathanach siombailí</string>
     <string name="lp_group_alphabet">Litreacha</string>
     <string name="lp_group_numeric">Uimhreacha</string>
-    <string name="lp_group_symbols">Siombailí</string>
     <string name="lp_group_symbols_page">Siombailí %1$s</string>
     <string name="lp_no_binds">Níl aon cheangal fós</string>
     <string name="lp_section_custom">Téacs saincheaptha</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Sraitheanna litreacha: cnaipe taoibh clé agus deas i ngach ceann, laistigh den tsraith</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Leagan amach litreacha</string>
-    <string name="layout_section_numeric">Leagan amach uimhreacha</string>
     <string name="layout_section_symbols">Leathanaigh siombailí</string>
     <string name="symbols_page_add">Cuir leathanach leis</string>
     <string name="symbols_page_delete">Scrios an leathanach</string>
     <string name="symbols_page_previous">Leathanach roimhe seo</string>
     <string name="symbols_page_next">An chéad leathanach eile</string>
     <string name="symbols_page_delete_confirm">An leathanach siombailí %1$s a scriosadh? Fágann a shiombailí an méarchlár.</string>
+    <string name="layout_pages_with_number_row">Seo iad na leathanaigh nuair atá an tsraith uimhreacha ar siúl. Nuair atá sí múchta tá leathanaigh eile ann.</string>
+    <string name="layout_pages_without_number_row">Seo iad na leathanaigh nuair atá an tsraith uimhreacha múchta. Nuair atá sí ar siúl tá leathanaigh eile ann.</string>
     <string name="layout_section_keys">Litreacha agus uimhreacha</string>
     <string name="layout_preset_label">Teimpléad:</string>
     <string name="layout_preset_custom">Leagan amach féin</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Suíomh na gcatagóirí</string>
     <string name="emoji_buttons_side">Taobh na gcnaipí</string>
     <string name="emoji_button_order">Ord na gcnaipí (brú fada chun tarraingt)</string>
+    <string name="emoji_shown_button">Emoji a thaispeántar</string>
+    <string name="emoji_shown_title">Emoji a thaispeántar</string>
+    <string name="emoji_shown_hint">Tapáil emoji chun é a fholú ó phainéal emoji Antara, agus tapáil arís é chun é a thaispeáint. Níl cluaisín ag catagóir nach dtaispeántar aon emoji inti.</string>
+    <string name="emoji_shown_count">Á dtaispeáint: %1$d / %2$d</string>
+    <string name="emoji_show_all">Taispeáin iad go léir</string>
+    <string name="emoji_hide_all">Folaigh iad go léir</string>
+    <string name="emoji_antara_only_hint">Ní bhaineann na emoji a thaispeántar ná suíomh na gcatagóirí ach le painéal emoji Antara – tá a lasc féin aige ar an bpríomhscáileán.</string>
     <string name="emoji_pos_left">Clé</string>
     <string name="emoji_pos_right">Deas</string>
     <string name="emoji_pos_top">Barr</string>

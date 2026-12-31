@@ -81,12 +81,13 @@ class LongPressEditorBinder(
         val controls = setOf("⇧", "⌫", "↵", "😊") + KeyMarkers.PAGE_KEYS
         val known = SpecialChars.ALL.toSet()
         val classicIds = listOf(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS, ClassicLayouts.LAYOUT_CLASSIC)
+            .flatMap { ClassicLayouts.pagesIds(it) }
         return (listOf(
             defaultKeyboardLayout, defaultFourRowKeyboardLayout, defaultThreeRowKeyboardLayoutQwertz,
             defaultNumericLayout, defaultFourRowNumericLayout, defaultThreeRowNumericLayout,
             defaultSymbolsLayout, defaultFourRowSymbolsLayout, defaultThreeRowSymbolsLayout,
             defaultHorizontalCenterLayout
-        ) + classicIds.flatMap { listOf(ClassicLayouts.defaultNumeric(it), ClassicLayouts.defaultSymbols(it)) })
+        ) + classicIds.flatMap { listOf(ClassicLayouts.defaultNumeric(it)) + ClassicLayouts.defaultSymbolPages(it) })
             .flatMap { layout -> layout.rows.flatMap { it.keys } }
             .flatMap { listOf(it.label) + it.longPressBindings }
             .filter { s ->

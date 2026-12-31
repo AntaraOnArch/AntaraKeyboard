@@ -21,6 +21,9 @@
     <string name="main_vibration">Titringur</string>
     <string name="main_suggestions">Orðatillögur</string>
     <string name="main_double_space_period">Tvöfalt bil fyrir punkt</string>
+    <string name="main_auto_caps">Hástafur í upphafi setningar</string>
+    <string name="main_antara_emoji">Emoji-spjald Antara</string>
+    <string name="main_vibration_strength">Styrkur titrings: %1$d%%</string>
     <string name="main_number_row">Talnaröð</string>
     <string name="main_export">Flytja út stillingar</string>
     <string name="main_import">Flytja inn stillingar</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Gerir lyklana hærri eða lægri. Aðeins hæðin breytist, aldrei breiddin eða bilið milli lykla. Lóðrétt og lárétt staða hafa hvor sína hæð; litla handfangið efst á lyklaborðinu breytir henni líka.</string>
     <string name="help_row_spacing">Bætir við eða minnkar bilið milli lyklaraða. Ekkert annað breytist.</string>
     <string name="help_side_offsets">Færir hliðarhnappana aðeins til vinstri eða hægri, t.d. frá ávölum skjábrún, sér fyrir lóðrétta og lárétta stöðu.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Veldu forstillingu (QWERTZ, QWERTY, AZERTY, Dvorak…) eða raðaðu stöfunum sjálf(ur): ýttu á tvo lykla eða dragðu einn á annan til að víxla þeim. Fyrir neðan eru talnauppsetningin og táknasíðurnar sem lykill hennar 1/2 opnar – þar er síðum bætt við og þeim eytt; 0–9, ABC, síðulykilinn og Enter er aðeins hægt að færa. Í Klassískt-1 og Klassískt-2 er bilstöngin úr fjórum hlutum (␣) sem mynda einn lykil þegar þeir eru hlið við hlið.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Veldu forstillingu (QWERTZ, QWERTY, AZERTY, Dvorak…) eða raðaðu stöfunum sjálf(ur): ýttu á tvo lykla eða dragðu einn á annan til að víxla þeim. Fyrir neðan eru táknasíðurnar, ein í einu – síða 1 er talnauppsetningin; þar er flett, síðum bætt við og þeim eytt. 0–9, ABC, síðulykilinn og Enter er aðeins hægt að færa. Í Klassískt-1 og Klassískt-2 er bilstöngin úr fjórum hlutum (␣) sem mynda einn lykil þegar þeir eru hlið við hlið, og síðurnar með og án talnaraðar eru aðskildar.</string>
     <string name="help_layout_side">Hnapparnir við skjábrúnirnar. Ýttu á einn til að gefa honum aðgerð (Shift, Backspace, Enter, bil, staf eða emoji-valið), dragðu þá til að breyta röðinni.</string>
     <string name="help_layout_horizontal">Táknin á milli lyklaborðshelminganna í láréttri stöðu. Hverju þeirra má breyta eða skilja eftir autt.</string>
-    <string name="help_layout_emoji">Hvar emoji-flokkarnir birtast, og röð og hlið hnappanna fyrir loka, eyða og bil.</string>
+    <string name="help_layout_emoji">Fyrir emoji-spjald Antara (rofinn er á aðalskjánum): hvaða emoji það sýnir og hvar flipar flokkanna eru. Fyrir bæði spjöldin: röð og hlið hnappanna fyrir loka, eyða og bil.</string>
     <string name="help_saved_layouts">Vistaðar uppsetningar og afritin sem verða til við endurstillingu og innflutning. Forskoðaðu, endurheimtu uppsetningu og/eða liti, endurnefndu eða eyddu.</string>
     <string name="help_lp_alphabet">Ef haldið er á staf birtast fleiri stafir. Ýttu hér á lykil til að bæta við hann sérstöfum, táknum eða emoji.</string>
     <string name="help_lp_numeric">Sama fyrir lyklana í talnauppsetningunni og á táknasíðunum. Lykill sem er líka á annarri síðu eða meðal stafanna (t.d. ? eða .) hefur alls staðar sömu stafi.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Stuttur titringur við hvert lyklaýt.</string>
     <string name="help_suggestions">Allt að þrjú orð fyrir ofan lyklana; ýttu á eitt til að nota það. Engin sjálfvirk leiðrétting og ekkert sem þú skrifar er vistað.</string>
     <string name="help_double_space_period">Tvö bil á eftir orði skrifa punkt og bil. Ekki í lykilorðum, netföngum eða tenglum.</string>
-    <string name="help_number_row">Klassískt-1 og Klassískt-2: sýnir eða felur talnaröðina fyrir ofan stafina, fyrir hvort um sig. Þegar slökkt er á henni birtist táknasíða með fleiri röðum en stafirnir sem tvær síður.</string>
+    <string name="help_auto_caps">Fyrsti stafur setningar er hástafur (í nafnareitum hvers orðs). Ýttu á Shift til að skrifa hann sem lágstaf. Aðeins í reitum sem vilja hástafi, aldrei í lykilorðum, netföngum eða tenglum.</string>
+    <string name="help_antara_emoji">Eigið emoji-spjald Antara í stað spjalds Android: hvaða emoji það sýnir velur þú með „Emoji sem birtast“ undir rofanum, og hvar flipar flokkanna eru í „Breyta uppsetningu“. Spjald Android er með húðlitum.</string>
+    <string name="help_shown_emojis">Hvaða emoji emoji-spjald Antara sýnir: ýttu á emoji til að fela það eða sýna það aftur, „Sýna allt“ / „Fela allt“ gera það fyrir allan flokkinn. Flokkur án emoji sem birtast hefur engan flipa.</string>
+    <string name="help_vibration_strength">Hversu sterkur titringurinn er. Í símum sem geta ekki breytt styrknum verður hann í staðinn lengri eða styttri.</string>
+    <string name="help_number_row">Klassískt-1 og Klassískt-2: sýnir eða felur talnaröðina fyrir ofan stafina, fyrir hvort um sig. Með henni og án hennar eru táknasíðurnar aðskildar, hver jafnhá stöfunum.</string>
     <string name="help_reset">Litir, uppsetning eða hvort tveggja í sjálfgefið. Núverandi staða er fyrst vistuð í Vistaðar uppsetningar; stafir við langt ýt og lögun lykla haldast.</string>
     <string name="help_export">Vistar allar stillingar í skrá, t.d. til að flytja þær í nýjan síma. Nýleg emoji fylgja ekki.</string>
     <string name="help_import">Hleður stillingum úr útfluttri skrá. Núverandi stillingar eru geymdar sem afrit í Vistaðar uppsetningar.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Komma og upphrópunarmerki</string>
     <string name="help_punctuation">Strjúktu upp á . fyrir kommu og á ? fyrir upphrópunarmerki.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Ýttu á 😊 eða strjúktu upp á 123 (með 4 og 5 röðum).</string>
+    <string name="help_emoji">Ýttu á 😊 eða strjúktu upp á 123 (með 4 og 5 röðum). Á táknasíðum Klassískt-1 og Klassískt-2 skaltu strjúka upp á abc.</string>
     <string name="help_q_height">Hæð lyklaborðs</string>
     <string name="help_height">Dragðu litla handfangið með tveimur punktum efst á lyklaborðinu upp eða niður til að gera lyklana hærri eða lægri. Það breytir hæðinni fyrir núverandi stöðu (lóðrétta eða lárétta) og vistar hana strax, eins og sleðarnir fyrir hæð lykla.</string>
     <string name="about_version">Útgáfa %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Langt ýtt – táknasíða</string>
     <string name="lp_group_alphabet">Stafir</string>
     <string name="lp_group_numeric">Tölur</string>
-    <string name="lp_group_symbols">Tákn</string>
     <string name="lp_group_symbols_page">Tákn %1$s</string>
     <string name="lp_no_binds">Engar tengingar enn</string>
     <string name="lp_section_custom">Eigin texti</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Stafaraðir: einn vinstri og einn hægri hliðarhnappur hver, inni í röðinni</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Uppsetning stafa</string>
-    <string name="layout_section_numeric">Uppsetning talna</string>
     <string name="layout_section_symbols">Táknasíður</string>
     <string name="symbols_page_add">Bæta við síðu</string>
     <string name="symbols_page_delete">Eyða síðu</string>
     <string name="symbols_page_previous">Fyrri síða</string>
     <string name="symbols_page_next">Næsta síða</string>
     <string name="symbols_page_delete_confirm">Eyða táknasíðu %1$s? Tákn hennar hverfa af lyklaborðinu.</string>
+    <string name="layout_pages_with_number_row">Þetta eru síðurnar þegar kveikt er á talnaröðinni. Þegar slökkt er á henni eru aðrar síður.</string>
+    <string name="layout_pages_without_number_row">Þetta eru síðurnar þegar slökkt er á talnaröðinni. Þegar kveikt er á henni eru aðrar síður.</string>
     <string name="layout_section_keys">Stafir og tölur</string>
     <string name="layout_preset_label">Sniðmát:</string>
     <string name="layout_preset_custom">Eigin uppsetning</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Staðsetning flokka</string>
     <string name="emoji_buttons_side">Hlið hnappa</string>
     <string name="emoji_button_order">Röð hnappa (haltu inni til að draga)</string>
+    <string name="emoji_shown_button">Emoji sem birtast</string>
+    <string name="emoji_shown_title">Emoji sem birtast</string>
+    <string name="emoji_shown_hint">Ýttu á emoji til að fela það í emoji-spjaldi Antara og ýttu aftur til að sýna það. Flokkur án emoji sem birtast hefur engan flipa.</string>
+    <string name="emoji_shown_count">Birt: %1$d / %2$d</string>
+    <string name="emoji_show_all">Sýna allt</string>
+    <string name="emoji_hide_all">Fela allt</string>
+    <string name="emoji_antara_only_hint">Emoji sem birtast og staðsetning flokka eiga aðeins við um emoji-spjald Antara – það er með eigin rofa á aðalskjánum.</string>
     <string name="emoji_pos_left">Vinstri</string>
     <string name="emoji_pos_right">Hægri</string>
     <string name="emoji_pos_top">Efst</string>

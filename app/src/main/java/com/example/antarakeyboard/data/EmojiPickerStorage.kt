@@ -9,6 +9,8 @@ import com.google.gson.reflect.TypeToken
 /**
  * Storage for emoji picker preferences:
  * - Recent/frequently used emojis
+ * - Which panel: Android's emoji picker or Antara's own (the main screen's Antara's emoji panel switch)
+ * - Emojis hidden from Antara's panel (Set layout → Emoji → Shown emojis)
  * - Order of action buttons (Close, Backspace, Space)
  * - Category tabs position (top/bottom/left/right)
  * - Action buttons side (left/right)
@@ -20,6 +22,8 @@ object EmojiPickerStorage {
     private const val KEY_BUTTON_ORDER = "button_order"
     private const val KEY_TABS_POSITION = "tabs_position"
     private const val KEY_BUTTONS_SIDE = "buttons_side"
+    private const val KEY_ANTARA_PANEL = "antara_panel"
+    private const val KEY_HIDDEN_EMOJIS = "hidden_emojis"
 
     private const val MAX_RECENT_EMOJIS = 30
 
@@ -72,6 +76,30 @@ object EmojiPickerStorage {
         // Save
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit { putString(KEY_RECENT_EMOJIS, gson.toJson(limited)) }
+    }
+
+    /* ───────── PANEL ───────── */
+
+    /**
+     * True: Antara's own emoji panel (its tabs position and the emojis it shows can be chosen);
+     * false (default): Android's emoji picker (skin tones, Google's emoji list).
+     */
+    fun isAntaraPanel(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_ANTARA_PANEL, false)
+
+    fun setAntaraPanel(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putBoolean(KEY_ANTARA_PANEL, on) }
+    }
+
+    /* ───────── HIDDEN EMOJIS ───────── */
+
+    /** Emojis Antara's panel does not show (its Recent tab neither). */
+    fun getHiddenEmojis(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_HIDDEN_EMOJIS, null)?.toSet().orEmpty()
+
+    fun setHiddenEmojis(context: Context, hidden: Set<String>) {
+        // A new set: SharedPreferences must not be handed the one it returned
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putStringSet(KEY_HIDDEN_EMOJIS, hidden.toSet()) }
     }
 
     /* ───────── BUTTON ORDER ───────── */

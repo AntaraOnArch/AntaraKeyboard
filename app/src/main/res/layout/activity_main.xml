@@ -421,7 +421,9 @@
 
         <LinearLayout style="@style/MainCard">
 
-        <!-- Vibration, word suggestions and double space → period: on / off switches -->
+        <!-- Vibration (with its strength), word suggestions, double space → period,
+             auto-capitalization and Antara's emoji panel (with its Shown emojis button):
+             on / off switches -->
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchVibration"
             android:saveEnabled="false"
@@ -430,6 +432,20 @@
             android:minHeight="48dp"
             android:text="@string/main_vibration"
             android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/tvVibrationStrength"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="18sp" />
+
+        <SeekBar
+            android:id="@+id/seekVibrationStrength"
+            android:saveEnabled="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchSuggestions"
@@ -450,6 +466,37 @@
             android:minHeight="48dp"
             android:text="@string/main_double_space_period"
             android:textSize="18sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchAutoCaps"
+            android:saveEnabled="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/main_auto_caps"
+            android:textSize="18sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchAntaraEmoji"
+            android:saveEnabled="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/main_antara_emoji"
+            android:textSize="18sp" />
+
+        <!-- Shown emojis of Antara's emoji panel (only while its switch is on) -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnShownEmojis"
+            style="@style/MainRoundedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/emoji_shown_button"
+            android:visibility="gone"
+            app:textAllCaps="false" />
 
         </LinearLayout>
 

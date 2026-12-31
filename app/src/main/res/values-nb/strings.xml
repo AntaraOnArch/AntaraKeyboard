@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibrering</string>
     <string name="main_suggestions">Ordforslag</string>
     <string name="main_double_space_period">Dobbelt mellomrom for punktum</string>
+    <string name="main_auto_caps">Stor bokstav først i setninger</string>
+    <string name="main_antara_emoji">Antaras emojipanel</string>
+    <string name="main_vibration_strength">Vibrasjonsstyrke: %1$d %%</string>
     <string name="main_number_row">Tallrad</string>
     <string name="main_export">Eksporter innstillinger</string>
     <string name="main_import">Importer innstillinger</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Gjør tastene høyere eller lavere. Bare høyden endres, aldri bredden eller mellomrommet mellom tastene. Stående og liggende har hver sin høyde; det lille håndtaket øverst på tastaturet endrer den også.</string>
     <string name="help_row_spacing">Legger til eller fjerner plass mellom tasteradene. Ingenting annet endres.</string>
     <string name="help_side_offsets">Flytter sideknappene litt til venstre eller høyre, f.eks. bort fra en avrundet skjermkant, separat for stående og liggende visning.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Velg en mal (QWERTZ, QWERTY, AZERTY, Dvorak…) eller plasser bokstavene selv: trykk på to taster eller dra én over på en annen for å bytte dem. Nedenfor er tallopsettet og symbolsidene som tasten 1/2 åpner – der legges sider til og slettes; 0–9, ABC, sidetasten og Enter kan bare flyttes. På Klassisk-1 og Klassisk-2 består mellomromstasten av fire deler (␣) som er én tast når de står ved siden av hverandre.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Velg en mal (QWERTZ, QWERTY, AZERTY, Dvorak…) eller plasser bokstavene selv: trykk på to taster eller dra én over på en annen for å bytte dem. Nedenfor er symbolsidene, én om gangen – side 1 er tallopsettet; der blas det, og sider legges til og slettes. 0–9, ABC, sidetasten og Enter kan bare flyttes. På Klassisk-1 og Klassisk-2 består mellomromstasten av fire deler (␣) som er én tast når de står ved siden av hverandre, og sidene med og uten tallrad er atskilt.</string>
     <string name="help_layout_side">Knappene ved skjermkantene. Trykk på en for å gi den en handling (Shift, Backspace, Enter, mellomrom, et tegn eller emojivelgeren), dra dem for å endre rekkefølgen.</string>
     <string name="help_layout_horizontal">Symbolene mellom tastaturets to halvdeler i liggende visning. Hvert av dem kan endres eller stå tomt.</string>
-    <string name="help_layout_emoji">Hvor emojikategoriene vises, og rekkefølge og side for knappene for lukk, slett og mellomrom.</string>
+    <string name="help_layout_emoji">For Antaras emojipanel (bryteren er på hovedskjermen): hvilke emojier det viser, og hvor kategorifanene er. For begge panelene: rekkefølge og side for knappene for lukk, slett og mellomrom.</string>
     <string name="help_saved_layouts">Dine lagrede oppsett og sikkerhetskopiene fra tilbakestilling og import. Forhåndsvis, gjenopprett oppsett og/eller farger, gi nytt navn eller slett.</string>
     <string name="help_lp_alphabet">Når du holder en bokstav, vises flere tegn. Trykk på en tast her for å legge til spesialbokstaver, symboler eller emoji.</string>
     <string name="help_lp_numeric">Det samme for tastene i tallopsettet og på symbolsidene. En tast som også finnes på en annen side eller blant bokstavene (f.eks. ? eller .), har de samme tegnene overalt.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">En kort vibrasjon ved hvert tastetrykk.</string>
     <string name="help_suggestions">Opptil tre ord over tastene; trykk på et for å bruke det. Ingen autokorrektur, og ingenting du skriver lagres.</string>
     <string name="help_double_space_period">To mellomrom etter et ord skriver punktum og mellomrom. Ikke i passord, e-postadresser eller lenker.</string>
-    <string name="help_number_row">Klassisk-1 og Klassisk-2: viser eller skjuler tallraden over bokstavene, for hver av dem. Når den er av, vises en symbolside med flere rader enn bokstavene som to sider.</string>
+    <string name="help_auto_caps">Første bokstav i en setning blir stor (i navnefelt i hvert ord). Trykk på Shift for å skrive den liten. Bare i felt som vil ha store bokstaver – aldri i passord, e-postadresser eller lenker.</string>
+    <string name="help_antara_emoji">Antaras eget emojipanel i stedet for Androids: hvilke emojier det viser, velger du med «Viste emojier» under bryteren, og hvor kategorifanene er, i «Rediger oppsett». Androids panel har hudfarger.</string>
+    <string name="help_shown_emojis">Hvilke emojier Antaras emojipanel viser: trykk på en emoji for å skjule den eller vise den igjen, «Vis alle» / «Skjul alle» gjør det for hele kategorien. En kategori uten viste emojier har ingen fane.</string>
+    <string name="help_vibration_strength">Hvor kraftig vibrasjonen er. På telefoner som ikke kan endre styrken, blir den i stedet lengre eller kortere.</string>
+    <string name="help_number_row">Klassisk-1 og Klassisk-2: viser eller skjuler tallraden over bokstavene, for hver av dem. Med og uten den er symbolsidene atskilt, hver like høy som bokstavene.</string>
     <string name="help_reset">Farger, oppsett eller begge tilbake til standard. Nåværende tilstand lagres først i Lagrede oppsett; tegn ved langt trykk og tasteformen beholdes.</string>
     <string name="help_export">Lagrer alle innstillinger i en fil, f.eks. for å flytte dem til en ny telefon. Nylige emoji er ikke med.</string>
     <string name="help_import">Laster inn innstillinger fra en eksportert fil. De nåværende innstillingene beholdes som sikkerhetskopi i Lagrede oppsett.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Komma og utropstegn</string>
     <string name="help_punctuation">Sveip opp på . for komma og på ? for utropstegn.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Trykk på 😊 eller sveip opp på 123 (med 4 og 5 rader).</string>
+    <string name="help_emoji">Trykk på 😊 eller sveip opp på 123 (med 4 og 5 rader). På symbolsidene i Klassisk-1 og Klassisk-2 sveiper du opp på abc.</string>
     <string name="help_q_height">Tastaturhøyde</string>
     <string name="help_height">Dra det lille håndtaket med to prikker øverst på tastaturet opp eller ned for å gjøre tastene høyere eller lavere. Det endrer høyden for retningen du bruker (stående eller liggende) og lagrer den med en gang, som glidebryterne for tastehøyde.</string>
     <string name="about_version">Versjon %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Langt trykk – symbolside</string>
     <string name="lp_group_alphabet">Bokstaver</string>
     <string name="lp_group_numeric">Tall</string>
-    <string name="lp_group_symbols">Symboler</string>
     <string name="lp_group_symbols_page">Symboler %1$s</string>
     <string name="lp_no_binds">Ingen tilordninger ennå</string>
     <string name="lp_section_custom">Egen tekst</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Bokstavrader: hver en venstre og en høyre sideknapp, i raden</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Bokstavoppsett</string>
-    <string name="layout_section_numeric">Talloppsett</string>
     <string name="layout_section_symbols">Symbolsider</string>
     <string name="symbols_page_add">Legg til side</string>
     <string name="symbols_page_delete">Slett side</string>
     <string name="symbols_page_previous">Forrige side</string>
     <string name="symbols_page_next">Neste side</string>
     <string name="symbols_page_delete_confirm">Vil du slette symbolside %1$s? Symbolene på den forsvinner fra tastaturet.</string>
+    <string name="layout_pages_with_number_row">Dette er sidene med tallraden på. Med den av finnes egne sider.</string>
+    <string name="layout_pages_without_number_row">Dette er sidene med tallraden av. Med den på finnes egne sider.</string>
     <string name="layout_section_keys">Bokstaver og tall</string>
     <string name="layout_preset_label">Mal:</string>
     <string name="layout_preset_custom">Egen layout</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Plassering av kategorier</string>
     <string name="emoji_buttons_side">Knappenes side</string>
     <string name="emoji_button_order">Knapperekkefølge (langt trykk for å dra)</string>
+    <string name="emoji_shown_button">Viste emojier</string>
+    <string name="emoji_shown_title">Viste emojier</string>
+    <string name="emoji_shown_hint">Trykk på en emoji for å skjule den i Antaras emojipanel, og trykk igjen for å vise den. En kategori uten viste emojier har ingen fane.</string>
+    <string name="emoji_shown_count">Vist: %1$d / %2$d</string>
+    <string name="emoji_show_all">Vis alle</string>
+    <string name="emoji_hide_all">Skjul alle</string>
+    <string name="emoji_antara_only_hint">Viste emojier og plasseringen av kategoriene gjelder bare Antaras emojipanel – det har sin egen bryter på hovedskjermen.</string>
     <string name="emoji_pos_left">Venstre</string>
     <string name="emoji_pos_right">Høyre</string>
     <string name="emoji_pos_top">Øverst</string>

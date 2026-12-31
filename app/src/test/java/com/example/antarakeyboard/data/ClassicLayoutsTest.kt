@@ -29,20 +29,85 @@ class ClassicLayoutsTest {
         assertEquals(ClassicLayouts.ALPHABET_ROWS, ClassicLayouts.defaultAlphabet().rows.size)
     }
 
+    /** Every pages id of both classic shapes: with and without the number row. */
+    private val pagesIds = ids.flatMap { ClassicLayouts.pagesIds(it) }
+
+    private fun pagesOf(pagesId: Int) =
+        listOf(ClassicLayouts.defaultNumeric(pagesId)) + ClassicLayouts.defaultSymbolPages(pagesId)
+
+    private fun shapeOf(pagesId: Int) = shapes.getValue(ClassicLayouts.layoutIdOfPages(pagesId))
+
     @Test
     fun defaultRowsFitOneRowWidth() {
-        ids.forEach { id ->
-            listOf(
-                ClassicLayouts.defaultAlphabet(), ClassicLayouts.defaultNumeric(id), ClassicLayouts.defaultSymbols(id)
-            ).forEach { layout ->
+        pagesIds.forEach { id ->
+            (listOf(ClassicLayouts.defaultAlphabet()) + pagesOf(id)).forEach { layout ->
                 labels(layout).forEach { row ->
-                    val sum = ClassicLayouts.keyWidths(shapes.getValue(id), row).sum()
+                    val sum = ClassicLayouts.keyWidths(shapeOf(id), row).sum()
                     assertTrue("$id $row = $sum", sum <= ClassicLayouts.ROW_UNITS + 0.001f)
                     // A row with the space key fills the whole width
                     if (" " in row) assertEquals(ClassicLayouts.ROW_UNITS, sum, 0.001f)
                 }
             }
         }
+    }
+
+    @Test
+    fun everyShapeHasPagesWithAndWithoutTheNumberRow() {
+        assertEquals(
+            listOf(ClassicLayouts.PAGES_CLASSIC_NUMBER_ROW, ClassicLayouts.LAYOUT_CLASSIC),
+            ClassicLayouts.pagesIds(ClassicLayouts.LAYOUT_CLASSIC)
+        )
+        assertEquals(
+            listOf(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS, ClassicLayouts.PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW),
+            ClassicLayouts.pagesIds(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS)
+        )
+        // The other shapes keep their row count, whatever the switch says
+        assertEquals(4, ClassicLayouts.pagesId(4, numberRow = true))
+        assertEquals(listOf(5), ClassicLayouts.pagesIds(5))
+        pagesIds.forEach { id ->
+            assertEquals(id, ClassicLayouts.pagesId(ClassicLayouts.layoutIdOfPages(id), ClassicLayouts.hasNumberRow(id)))
+            assertTrue("$id", ClassicLayouts.isClassic(id))
+            // Every page as tall as the alphabet it is shown with
+            val rows = if (ClassicLayouts.hasNumberRow(id)) ClassicLayouts.ALPHABET_ROWS else ClassicLayouts.ALPHABET_ROWS - 1
+            pagesOf(id).forEach { assertEquals("$id ${labels(it)}", rows, it.rows.size) }
+        }
+    }
+
+    @Test
+    fun everyPageHasQuestionMarkAndPeriodNextToTheSpace() {
+        val space = List(ClassicLayouts.SPACE_PIECES) { " " }
+        assertEquals(listOf("123", "?") + space + listOf(".", "↵"), labels(ClassicLayouts.defaultAlphabet()).last())
+        pagesIds.forEach { id ->
+            pagesOf(id).forEach { page ->
+                assertEquals("$id", listOf("abc", "?") + space + listOf(".", "↵"), labels(page).last())
+                // Emoji is on abc's swipe up, no page has a 😊 key
+                assertTrue("$id", labels(page).flatten().none { it == "😊" })
+            }
+        }
+    }
+
+    @Test
+    fun aPageSetHasEverySymbolOnce() {
+        // The controls, ? and . (every bottom row) and the digits (every top row) aside
+        val shared = setOf("?", ".", " ", "↵", "⌫", "abc", KeyMarkers.PAGE_1, KeyMarkers.PAGE_2) + (0..9).map { it.toString() }
+        pagesIds.forEach { id ->
+            val symbols = pagesOf(id).flatMap { labels(it).flatten() }.filter { it !in shared }
+            assertEquals("$id ${symbols.groupBy { it }.filter { it.value.size > 1 }.keys}", symbols.size, symbols.toSet().size)
+        }
+    }
+
+    @Test
+    fun nothingIsLostWithTheOtherNumberRowSetting() {
+        fun symbols(id: Int) = pagesOf(id).flatMap { labels(it).flatten() }.toSet()
+        // Classic-1 without its number row has every symbol it has with it (and more on 2/3) …
+        val classic1 = symbols(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS)
+        val classic1NoRow = symbols(ClassicLayouts.PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW)
+        assertTrue("${classic1 - classic1NoRow}", classic1NoRow.containsAll(classic1))
+        assertEquals(3, pagesOf(ClassicLayouts.PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW).size)
+        // … and Classic-2 with its number row every one it has without it
+        val classic2 = symbols(ClassicLayouts.LAYOUT_CLASSIC)
+        val classic2Row = symbols(ClassicLayouts.PAGES_CLASSIC_NUMBER_ROW)
+        assertTrue("${classic2 - classic2Row}", classic2Row.containsAll(classic2))
     }
 
     @Test
@@ -92,35 +157,35 @@ class ClassicLayoutsTest {
         // As many keys per row as the alphabet's row in the same place (Classic-2: Shift and ⌫
         // are side buttons there, so they take no place in the rows)
         val sideLabels = mapOf(ClassicLayouts.LAYOUT_CLASSIC to setOf("⇧", "⌫"), ClassicLayouts.LAYOUT_CLASSIC_NUMBERS to emptySet())
-        ids.forEach { id ->
-            fun shape(layout: KeyboardConfig) = labels(layout).map { row -> row.count { it !in sideLabels.getValue(id) } }
-            listOf(ClassicLayouts.defaultNumeric(id), ClassicLayouts.defaultSymbols(id)).forEach { page ->
-                val alphabet = ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), page.rows.size == ClassicLayouts.ALPHABET_ROWS)
-                assertEquals("$id ${labels(page)}", shape(alphabet), shape(page))
-            }
+        pagesIds.forEach { id ->
+            val side = sideLabels.getValue(ClassicLayouts.layoutIdOfPages(id))
+            fun shape(layout: KeyboardConfig) = labels(layout).map { row -> row.count { it !in side } }
+            val alphabet = ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), ClassicLayouts.hasNumberRow(id))
+            pagesOf(id).forEach { page -> assertEquals("$id ${labels(page)}", shape(alphabet), shape(page)) }
         }
     }
 
     @Test
     fun numericPagesHaveTheProtectedKeysOnce() {
         val protected = listOf("abc", "↵", KeyMarkers.PAGE_1) + (0..9).map { it.toString() }
-        ids.forEach { id ->
-            val keys = labels(ClassicLayouts.defaultNumeric(id)).flatten()
+        pagesIds.forEach { id ->
+            val numeric = labels(ClassicLayouts.defaultNumeric(id))
+            val keys = numeric.flatten()
             protected.forEach { assertEquals("$id $it", 1, keys.count { k -> k == it }) }
-            // ⌫ is a key (Classic-1 has no side buttons)
+            // ⌫ is a key (Classic-1 has no side buttons); the digits are on top
             assertTrue("⌫" in keys)
-            val symbols = labels(ClassicLayouts.defaultSymbols(id)).flatten()
-            listOf("abc", "↵", KeyMarkers.PAGE_2, "⌫").forEach { assertEquals("$id $it", 1, symbols.count { k -> k == it }) }
-            // The page switch starts the row with ⌫ (Shift's place), the same row on both pages
-            val switchRow = labels(ClassicLayouts.defaultNumeric(id)).indexOfFirst { "⌫" in it }
-            assertEquals(KeyMarkers.PAGE_1, labels(ClassicLayouts.defaultNumeric(id))[switchRow][0])
-            assertEquals(KeyMarkers.PAGE_2, labels(ClassicLayouts.defaultSymbols(id))[switchRow][0])
-        }
-        // The second page brings symbols the first one doesn't have
-        ids.forEach { id ->
-            val first = labels(ClassicLayouts.defaultNumeric(id)).flatten().toSet()
-            val new = labels(ClassicLayouts.defaultSymbols(id)).flatten().filter { it.length == 1 && !it[0].isDigit() && it != " " && it !in first }
-            assertTrue("$id $new", new.size >= 20)
+            assertEquals((1..9).map { it.toString() } + "0", numeric.first())
+            // The page switch starts the row with ⌫ (Shift's place), the same row on every page
+            val switchRow = numeric.indexOfFirst { "⌫" in it }
+            assertEquals(KeyMarkers.PAGE_1, numeric[switchRow][0])
+            ClassicLayouts.defaultSymbolPages(id).forEach { page ->
+                val symbols = labels(page).flatten()
+                listOf("abc", "↵", KeyMarkers.PAGE_2, "⌫").forEach { assertEquals("$id $it", 1, symbols.count { k -> k == it }) }
+                assertEquals(KeyMarkers.PAGE_2, labels(page)[switchRow][0])
+                // Every further page brings symbols the numeric layout doesn't have
+                val new = symbols.filter { it.length == 1 && !it[0].isDigit() && it != " " && it !in keys }
+                assertTrue("$id $new", new.size >= 20)
+            }
         }
     }
 
@@ -234,6 +299,37 @@ class ClassicLayoutsTest {
         assertEquals(4, shown.rows.size)
         assertEquals("q", shown.rows[0].keys[0].label)
         assertEquals(5, ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow = true).rows.size)
+    }
+
+    @Test
+    fun storedPagesGetTheQuestionMarkInPlaceOfTheEmojiKey() {
+        val old = layout(listOf("1", "2"), listOf("abc", "😊", " ", ".", "↵"))
+        assertEquals(listOf("abc", "?", " ", ".", "↵"), labels(ClassicLayouts.withQuestionMark(old)).last())
+        // A page with its own ? keeps its 😊 key (it has no abc swipe up then)
+        val withQuestionMark = layout(listOf("?", "2"), listOf("abc", "😊", " ", ".", "↵"))
+        assertEquals(labels(withQuestionMark), labels(ClassicLayouts.withQuestionMark(withQuestionMark)))
+    }
+
+    @Test
+    fun sideButtonPlacesAreAlwaysKept() {
+        // Classic-2: the three rows under the number row hold two places each, Classic-1 none
+        assertEquals(0..2, ClassicLayouts.sideButtonRows(ClassicLayouts.LAYOUT_CLASSIC, 0))
+        assertEquals(1..3, ClassicLayouts.sideButtonRows(ClassicLayouts.LAYOUT_CLASSIC, 1))
+        assertTrue(ClassicLayouts.sideButtonRows(ClassicLayouts.LAYOUT_CLASSIC_NUMBERS, 1).isEmpty())
+        assertEquals(1, ClassicLayouts.sideSlotRowOffset(ClassicLayouts.ALPHABET_ROWS))
+        assertEquals(0, ClassicLayouts.sideSlotRowOffset(ClassicLayouts.ALPHABET_ROWS - 1))
+        // The keys keep their size whatever the side buttons are: room for both on every such row
+        listOf(true, false).forEach { numberRow ->
+            val alphabet = ClassicLayouts.visibleAlphabet(ClassicLayouts.defaultAlphabet(), numberRow)
+            val sideRows = ClassicLayouts.sideButtonRows(
+                ClassicLayouts.LAYOUT_CLASSIC, ClassicLayouts.sideSlotRowOffset(alphabet.rows.size)
+            )
+            val (units, _) = ClassicLayouts.layoutWidths(KeyShape.CLASSIC, labels(alphabet).mapIndexed { i, row ->
+                ClassicLayouts.RowSpec(row.filter { it != "⇧" && it != "⌫" }, if (i in sideRows) 2 * ClassicLayouts.SIDE_BUTTON_UNITS else 0f)
+            })
+            // Ten letters and two side button places
+            assertEquals(12f, units, 0.001f)
+        }
     }
 
     @Test

@@ -21,6 +21,9 @@
     <string name="main_vibration">Wibracje</string>
     <string name="main_suggestions">Podpowiedzi słów</string>
     <string name="main_double_space_period">Podwójna spacja wstawia kropkę</string>
+    <string name="main_auto_caps">Wielka litera na początku zdania</string>
+    <string name="main_antara_emoji">Panel emoji Antary</string>
+    <string name="main_vibration_strength">Siła wibracji: %1$d%%</string>
     <string name="main_number_row">Rząd cyfr</string>
     <string name="main_export">Eksportuj ustawienia</string>
     <string name="main_import">Importuj ustawienia</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Podwyższa lub obniża klawisze. Zmienia się tylko wysokość, nigdy szerokość ani odstępy między klawiszami. Pion i poziom mają osobną wysokość; zmienia ją też mały uchwyt u góry klawiatury.</string>
     <string name="help_row_spacing">Dodaje lub zmniejsza odstęp między rzędami klawiszy. Nic innego się nie zmienia.</string>
     <string name="help_side_offsets">Przesuwa przyciski boczne nieco w lewo lub w prawo, np. od zaokrąglonej krawędzi ekranu, osobno dla pionu i poziomu.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Wybierz gotowy układ (QWERTZ, QWERTY, AZERTY, Dvorak…) albo ułóż litery sam: dotknij dwóch klawiszy lub przeciągnij jeden na drugi, aby je zamienić. Poniżej jest układ numeryczny i strony symboli, które otwiera jego klawisz 1/2 – tam dodaje się i usuwa strony; 0–9, ABC, klawisz strony i Enter można tylko przesuwać. W Klasycznej-1 i Klasycznej-2 spacja składa się z czterech części (␣), które obok siebie tworzą jeden klawisz.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Wybierz gotowy układ (QWERTZ, QWERTY, AZERTY, Dvorak…) albo ułóż litery sam: dotknij dwóch klawiszy lub przeciągnij jeden na drugi, aby je zamienić. Poniżej są strony symboli, po jednej – strona 1 to układ numeryczny; tam się je przegląda, dodaje i usuwa. 0–9, ABC, klawisz strony i Enter można tylko przesuwać. W Klasycznej-1 i Klasycznej-2 spacja składa się z czterech części (␣), które obok siebie tworzą jeden klawisz, a strony z rzędem cyfr i bez niego są osobne.</string>
     <string name="help_layout_side">Przyciski przy krawędziach ekranu. Dotknij przycisku, aby przypisać mu akcję (Shift, Backspace, Enter, spacja, znak lub emoji), przeciągaj, aby zmienić kolejność.</string>
     <string name="help_layout_horizontal">Symbole między połówkami klawiatury w poziomie. Każdy można zmienić lub zostawić pusty.</string>
-    <string name="help_layout_emoji">Gdzie są kategorie emoji oraz kolejność i strona przycisków zamykania, usuwania i spacji.</string>
+    <string name="help_layout_emoji">Dla panelu emoji Antary (jego przełącznik jest na ekranie głównym): które emoji pokazuje i gdzie są karty kategorii. Dla obu paneli: kolejność i strona przycisków zamykania, usuwania i spacji.</string>
     <string name="help_saved_layouts">Twoje zapisane układy i kopie zapasowe utworzone przy resetowaniu i imporcie. Podgląd, przywrócenie układu i/lub kolorów, zmiana nazwy lub usunięcie.</string>
     <string name="help_lp_alphabet">Przytrzymanie litery pokazuje dodatkowe znaki. Dotknij tu klawisza, aby dodać mu znaki diakrytyczne, symbole lub emoji.</string>
     <string name="help_lp_numeric">To samo dla klawiszy układu numerycznego i stron symboli. Klawisz, który jest też na innej stronie lub wśród liter (np. ? lub .), wszędzie ma te same znaki.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Krótka wibracja przy każdym naciśnięciu klawisza.</string>
     <string name="help_suggestions">Do trzech słów nad klawiszami; dotknij słowa, aby go użyć. Bez autokorekty i nic, co piszesz, nie jest zapisywane.</string>
     <string name="help_double_space_period">Dwie spacje po słowie wpisują kropkę i spację. Nie w hasłach, adresach e-mail ani linkach.</string>
-    <string name="help_number_row">Klasyczna-1 i Klasyczna-2: pokazuje lub ukrywa rząd cyfr nad literami, osobno dla każdej. Gdy jest wyłączony, strona symboli z większą liczbą rzędów niż litery jest pokazywana jako dwie strony.</string>
+    <string name="help_auto_caps">Pierwsza litera zdania jest wielka (w polach na imię – każdego słowa). Dotknij Shift, aby wpisać ją małą. Tylko w polach, które chcą wielkich liter, nigdy w hasłach, adresach e-mail ani linkach.</string>
+    <string name="help_antara_emoji">Własny panel emoji Antary zamiast panelu Androida: które emoji pokazuje, wybierasz przyciskiem „Pokazywane emoji” pod przełącznikiem, a gdzie są karty kategorii – w „Edytuj układ”. Panel Androida ma odcienie skóry.</string>
+    <string name="help_shown_emojis">Które emoji pokazuje panel emoji Antary: dotknij emoji, aby je ukryć lub pokazać ponownie, „Pokaż wszystkie” / „Ukryj wszystkie” robią to dla całej kategorii. Kategoria bez pokazywanych emoji nie ma karty.</string>
+    <string name="help_vibration_strength">Jak silna jest wibracja. W telefonach, które nie potrafią zmieniać jej siły, wibracja staje się zamiast tego dłuższa lub krótsza.</string>
+    <string name="help_number_row">Klasyczna-1 i Klasyczna-2: pokazuje lub ukrywa rząd cyfr nad literami, osobno dla każdej. Z nim i bez niego strony symboli są osobne, każda tak wysoka jak litery.</string>
     <string name="help_reset">Kolory, układ lub oba do domyślnych. Obecny stan najpierw trafia do Zapisanych układów; znaki długiego naciśnięcia i kształt klawiszy zostają.</string>
     <string name="help_export">Zapisuje wszystkie ustawienia w pliku, np. aby przenieść je na nowy telefon. Ostatnie emoji nie są dołączane.</string>
     <string name="help_import">Wczytuje ustawienia z wyeksportowanego pliku. Obecne ustawienia zostają jako kopia zapasowa w Zapisanych układach.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Przecinek i wykrzyknik</string>
     <string name="help_punctuation">Przesuń w górę po . dla przecinka i po ? dla wykrzyknika.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Dotknij 😊 lub przesuń w górę po 123 (przy 4 i 5 rzędach).</string>
+    <string name="help_emoji">Dotknij 😊 lub przesuń w górę po 123 (przy 4 i 5 rzędach). Na stronach symboli Klasycznej-1 i Klasycznej-2 przesuń w górę po abc.</string>
     <string name="help_q_height">Wysokość klawiatury</string>
     <string name="help_height">Przeciągnij mały uchwyt z dwiema kropkami u góry klawiatury w górę lub w dół, aby klawisze były wyższe lub niższe. Zmienia wysokość dla bieżącej orientacji (pion lub poziom) i od razu ją zapisuje, tak jak suwaki wysokości klawiszy.</string>
     <string name="about_version">Wersja %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Długie naciśnięcie – strona symboli</string>
     <string name="lp_group_alphabet">Litery</string>
     <string name="lp_group_numeric">Cyfry</string>
-    <string name="lp_group_symbols">Symbole</string>
     <string name="lp_group_symbols_page">Symbole %1$s</string>
     <string name="lp_no_binds">Brak przypisań</string>
     <string name="lp_section_custom">Własny tekst</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Rzędy liter: po jednym lewym i prawym przycisku bocznym, wewnątrz rzędu</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Układ liter</string>
-    <string name="layout_section_numeric">Układ cyfr</string>
     <string name="layout_section_symbols">Strony symboli</string>
     <string name="symbols_page_add">Dodaj stronę</string>
     <string name="symbols_page_delete">Usuń stronę</string>
     <string name="symbols_page_previous">Poprzednia strona</string>
     <string name="symbols_page_next">Następna strona</string>
     <string name="symbols_page_delete_confirm">Usunąć stronę symboli %1$s? Jej symbole znikną z klawiatury.</string>
+    <string name="layout_pages_with_number_row">To są strony z włączonym rzędem cyfr. Po jego wyłączeniu są osobne strony.</string>
+    <string name="layout_pages_without_number_row">To są strony z wyłączonym rzędem cyfr. Po jego włączeniu są osobne strony.</string>
     <string name="layout_section_keys">Litery i cyfry</string>
     <string name="layout_preset_label">Szablon:</string>
     <string name="layout_preset_custom">Własny układ</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Położenie kategorii</string>
     <string name="emoji_buttons_side">Strona przycisków</string>
     <string name="emoji_button_order">Kolejność przycisków (przytrzymaj, aby przeciągnąć)</string>
+    <string name="emoji_shown_button">Pokazywane emoji</string>
+    <string name="emoji_shown_title">Pokazywane emoji</string>
+    <string name="emoji_shown_hint">Dotknij emoji, aby ukryć je w panelu emoji Antary, i dotknij ponownie, aby je pokazać. Kategoria bez pokazywanych emoji nie ma karty.</string>
+    <string name="emoji_shown_count">Pokazane: %1$d / %2$d</string>
+    <string name="emoji_show_all">Pokaż wszystkie</string>
+    <string name="emoji_hide_all">Ukryj wszystkie</string>
+    <string name="emoji_antara_only_hint">Pokazywane emoji i położenie kategorii dotyczą tylko panelu emoji Antary – ma on własny przełącznik na ekranie głównym.</string>
     <string name="emoji_pos_left">Lewo</string>
     <string name="emoji_pos_right">Prawo</string>
     <string name="emoji_pos_top">Góra</string>

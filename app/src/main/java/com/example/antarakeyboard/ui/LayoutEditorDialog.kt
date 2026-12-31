@@ -29,9 +29,9 @@ import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyboardConfig
 
 /**
- * Set layout popup: Keys (letters, numbers and the further symbols pages on one page) / Side
- * buttons / Horizontal / Emoji pages. Every page autosaves; the activity keeps the
- * "<Section> saved" toast state behind [Host].
+ * Set layout popup: Keys (the letters, then the symbols pages – the numeric layout is page 1 –
+ * one at a time) / Side buttons / Horizontal / Emoji pages. Every page autosaves; the activity
+ * keeps the "<Section> saved" toast state behind [Host].
  */
 class LayoutEditorDialog(private val activity: Activity, private val host: Host) {
 
@@ -82,7 +82,6 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
 
         // Containers
         val layoutEditorContainer = dialog.findViewById<FrameLayout>(R.id.layoutEditorContainer)
-        val numericEditorContainer = dialog.findViewById<FrameLayout>(R.id.numericEditorContainer)
         val symbolsEditorContainer = dialog.findViewById<FrameLayout>(R.id.symbolsEditorContainer)
         val symbolPagesBarContainer = dialog.findViewById<FrameLayout>(R.id.symbolPagesBarContainer)
         val horizontalEditorContainer = dialog.findViewById<FrameLayout>(R.id.horizontalEditorContainer)
@@ -113,50 +112,45 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             key.longPressBindings.addAll(LayoutStorage.bindsForLabel(activity, layoutId, picked))
         }
 
-        // Further symbols pages (2/N …): one is shown at a time, browsed with the pages bar
-        val symbolPages = LayoutStorage.loadSymbolPagesWithBinds(activity, layoutId).toMutableList()
+        // The symbols pages – the numeric layout (page 1) and the further pages its page switch
+        // opens – are one set: one is shown at a time, browsed with the pages bar. A classic shape
+        // has its own set with and without the number row; the one in use is edited
+        val pagesId = KeyboardPrefs.getPagesId(activity)
+        if (ClassicLayouts.isClassic(pagesId)) {
+            dialog.findViewById<TextView>(R.id.tvSymbolsNumberRowHint).apply {
+                visibility = View.VISIBLE
+                setText(
+                    if (ClassicLayouts.hasNumberRow(pagesId)) R.string.layout_pages_with_number_row
+                    else R.string.layout_pages_without_number_row
+                )
+            }
+        }
+        var numeric = LayoutStorage.loadNumericWithBinds(activity, pagesId)
+        val symbolPages = LayoutStorage.loadSymbolPagesWithBinds(activity, pagesId).toMutableList()
         fun pageCount() = symbolPages.size + 1
 
-        // Protected keys can only be moved (the page switch too)
-        val numericLocked = NumericPages.PROTECTED_NUMERIC + setOf("⇧", "⌫", " ")
-        lateinit var numericBinder: LayoutEditorBinder
-        numericBinder = LayoutEditorBinder(
-            context = activity,
-            initial = LayoutStorage.loadNumericWithBinds(activity, layoutId),
-            onSaved = { updated: KeyboardConfig ->
-                LayoutStorage.saveNumericWithBinds(activity, layoutId, updated)
-                markDirty()
-            },
-            lockedLabels = numericLocked,
-            onEmptyKeyClick = { key ->
-                showSpecialCharPicker { picked ->
-                    fillSlot(key, picked)
-                    numericBinder.bindInto(numericEditorContainer)
-                    numericBinder.saveExternally()
-                }
-            },
-            allowClearKeys = true,
-            showHeader = false,
-            slots = LayoutStorage.defaultNumeric(layoutId),
-            pageKeyText = NumericPages.pageLabel(0, pageCount())
-        )
-
-        // Same rules as the numeric layout, their binds are the numeric ones
+        // Protected keys can only be moved (the page switch too); page 1 keeps 0–9 as well
+        val keptKeys = setOf("⇧", "⌫", " ")
         lateinit var pagesBar: SymbolPagesBar
-        var symbolsBinder: LayoutEditorBinder? = null
+        var pageBinder: LayoutEditorBinder? = null
         fun showSymbolPage(index: Int) {
-            val pageIndex = index.coerceIn(0, symbolPages.lastIndex)
-            symbolsBinder?.stopAllAnims()
+            val pageIndex = index.coerceIn(0, symbolPages.size)
+            pageBinder?.stopAllAnims()
             lateinit var binder: LayoutEditorBinder
             binder = LayoutEditorBinder(
                 context = activity,
-                initial = symbolPages[pageIndex],
+                initial = if (pageIndex == 0) numeric else symbolPages[pageIndex - 1],
                 onSaved = { updated: KeyboardConfig ->
-                    symbolPages[pageIndex] = updated
-                    LayoutStorage.saveSymbolPageWithBinds(activity, layoutId, pageIndex, updated)
+                    if (pageIndex == 0) {
+                        numeric = updated
+                        LayoutStorage.saveNumericWithBinds(activity, pagesId, updated)
+                    } else {
+                        symbolPages[pageIndex - 1] = updated
+                        LayoutStorage.saveSymbolPageWithBinds(activity, pagesId, pageIndex - 1, updated)
+                    }
                     markDirty()
                 },
-                lockedLabels = NumericPages.PROTECTED_SYMBOLS + setOf("⇧", "⌫", " "),
+                lockedLabels = (if (pageIndex == 0) NumericPages.PROTECTED_NUMERIC else NumericPages.PROTECTED_SYMBOLS) + keptKeys,
                 onEmptyKeyClick = { key ->
                     showSpecialCharPicker { picked ->
                         fillSlot(key, picked)
@@ -166,32 +160,33 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
                 },
                 allowClearKeys = true,
                 showHeader = false,
-                slots = LayoutStorage.defaultSymbols(layoutId),
-                pageKeyText = NumericPages.pageLabel(pageIndex + 1, pageCount())
+                slots = if (pageIndex == 0) LayoutStorage.defaultNumeric(pagesId)
+                else LayoutStorage.defaultSymbols(pagesId, pageIndex - 1),
+                pageKeyText = NumericPages.pageLabel(pageIndex, pageCount())
             )
             binder.bindInto(symbolsEditorContainer)
-            symbolsBinder = binder
-            numericBinder.pageKeyText = NumericPages.pageLabel(0, pageCount())
-            pagesBar.update(pageIndex, symbolPages.size)
+            pageBinder = binder
+            pagesBar.update(pageIndex, pageCount())
         }
 
         pagesBar = SymbolPagesBar(
             activity,
             onShow = { showSymbolPage(it) },
             onAdd = {
-                LayoutStorage.addSymbolPage(activity, layoutId, SpecialChars.SYMBOL_POOL)?.let { added ->
+                LayoutStorage.addSymbolPage(activity, pagesId, SpecialChars.SYMBOL_POOL)?.let { added ->
                     symbolPages.clear()
-                    symbolPages.addAll(LayoutStorage.loadSymbolPagesWithBinds(activity, layoutId))
+                    symbolPages.addAll(LayoutStorage.loadSymbolPagesWithBinds(activity, pagesId))
                     markDirty()
-                    showSymbolPage(added)
+                    showSymbolPage(added + 1)
                 }
             },
+            // The bar offers it from page 2 on (the numeric layout stays)
             onDelete = { index ->
                 AlertDialog.Builder(activity)
-                    .setMessage(activity.getString(R.string.symbols_page_delete_confirm, NumericPages.pageLabel(index + 1, pageCount())))
+                    .setMessage(activity.getString(R.string.symbols_page_delete_confirm, NumericPages.pageLabel(index, pageCount())))
                     .setPositiveButton(R.string.action_delete) { _, _ ->
-                        LayoutStorage.removeSymbolPage(activity, layoutId, index)
-                        symbolPages.removeAt(index)
+                        LayoutStorage.removeSymbolPage(activity, pagesId, index - 1)
+                        symbolPages.removeAt(index - 1)
                         markDirty()
                         showSymbolPage(index)
                     }
@@ -224,7 +219,6 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
 
         layoutBinder.bindInto(layoutEditorContainer)
         setupLayoutPresets(dialog, layoutId, layoutBinder)
-        numericBinder.bindInto(numericEditorContainer)
         showSymbolPage(0)
         horizontalBinder.bindInto(horizontalEditorContainer)
 
@@ -237,6 +231,23 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
 
         fun setupEmojiPickerPage() {
             emojiPickerContainer.removeAllViews()
+
+            // Antara's panel only (the main screen's switch): the emojis it shows (a category
+            // without any has no tab)
+            val shownButton = activity.mainButton(activity.getString(R.string.emoji_shown_button)).apply {
+                setOnClickListener { EmojiVisibilityDialog(activity) { markDirty() }.show() }
+            }
+            emojiPickerContainer.addView(shownButton, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            val antaraOnlyHint = TextView(activity).apply {
+                text = activity.getString(R.string.emoji_antara_only_hint)
+                textSize = 13f
+                alpha = 0.75f
+                setPadding(0, 4.dp(activity), 0, 0)
+            }
+            emojiPickerContainer.addView(antaraOnlyHint)
+            emojiPickerContainer.addView(View(activity), LinearLayout.LayoutParams(0, 16.dp(activity)))
 
             // Tabs position
             val tabsLabel = TextView(activity).apply {
@@ -263,6 +274,14 @@ class LayoutEditorDialog(private val activity: Activity, private val host: Host)
             emojiPickerContainer.addView(tabsSpinner, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = 16.dp(activity) })
+
+            // Android's picker has its own tabs (always on top) and every emoji
+            val antara = EmojiPickerStorage.isAntaraPanel(activity)
+            listOf<View>(shownButton, tabsLabel, tabsSpinner).forEach {
+                it.isEnabled = antara
+                it.alpha = if (antara) 1f else 0.4f
+            }
+            antaraOnlyHint.visibility = if (antara) View.GONE else View.VISIBLE
 
             // Buttons side
             val sideLabel = TextView(activity).apply {

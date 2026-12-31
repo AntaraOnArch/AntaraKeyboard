@@ -35,36 +35,40 @@ import com.example.antarakeyboard.ui.KeyTints
 /**
  * Callback interface for edge button actions.
  */
-interface EdgeActionCallback {
-    fun onToggleShift()
-    fun onBackspaceOnce()
-    fun onSendEnter()
-    fun onCommitSpace()
-    fun onCommitChar(char: String)
-    fun onShowEmojiPicker()
-    /** A side button was touched (vibration, like a key). */
-    fun onSideButtonDown()
-    fun onScheduleBackspaceHold()
-    fun onCancelPendingBackspaceHold()
-    fun isBackspaceHoldRunning(): Boolean
-    fun onStopBackspaceHold()
-    fun isShifted(): Boolean
-}
-
 /**
  * Manages edge overlay buttons (side buttons) for the keyboard.
  * Extracted from MyKeyboardService for better separation of concerns.
  */
 internal class EdgeOverlayManager(
     private val context: Context,
-    private val overlayLayerProvider: () -> FrameLayout,
-    private val keyboardContainerProvider: () -> LinearLayout,
-    private val themedCtxProvider: () -> Context,
-    private val landscapeKeySizePxProvider: () -> Int,
-    private val availableKeyboardWidthPxProvider: () -> Int,
-    private val computeRowSizingProvider: (count: Int, availW: Int) -> KeySizing.RowSizing,
-    private val actionCallback: EdgeActionCallback
+    private val host: Host
 ) {
+    /** What the side buttons need from the keyboard service: its views, key sizes and actions. */
+    interface Host {
+        val overlayLayer: FrameLayout
+        /** The key rows (its children are rows only). */
+        val keyboardContainer: LinearLayout
+        val themedContext: Context
+        /** Size of a landscape side button. */
+        fun landscapeKeySizePx(): Int
+        fun availableKeyboardWidthPx(): Int
+        fun computeRowSizing(count: Int, availW: Int): KeySizing.RowSizing
+        fun onToggleShift()
+        fun onBackspaceOnce()
+        fun onSendEnter()
+        fun onCommitSpace()
+        fun onCommitChar(char: String)
+        fun onShowEmojiPicker()
+        /** A side button was touched (vibration, like a key). */
+        fun onSideButtonDown()
+        fun onScheduleBackspaceHold()
+        fun onCancelPendingBackspaceHold()
+        fun isBackspaceHoldRunning(): Boolean
+        fun onStopBackspaceHold()
+        /** The letters type capitals now (the Shift button shows it). */
+        fun isShifted(): Boolean
+    }
+
 
     data class EdgeBinding(
         val visualIndex: Int,
@@ -91,7 +95,7 @@ internal class EdgeOverlayManager(
      * laid out instead of posting the drawing again and again, which would spin until then.
      */
     private fun drawAfterNextLayout(draw: () -> Unit) {
-        val overlayLayer = overlayLayerProvider()
+        val overlayLayer = host.overlayLayer
         drawAfterLayout = draw
         // A recreated input view has a new overlay; a listener on the old one never fires
         if (layoutWaitView === overlayLayer) return
@@ -102,10 +106,18 @@ internal class EdgeOverlayManager(
         }
     }
 
+    /** How each Shift side button as drawn shows the Shift state ([refreshShiftButtons]). */
+    private val shiftButtonLooks = mutableListOf<() -> Unit>()
+
+    /** Shift (or an auto capital) changed: the Shift side buttons show it, nothing is rebuilt. */
+    fun refreshShiftButtons() = shiftButtonLooks.forEach { it() }
+
     /* ───────── CLEAR ───────── */
 
     fun clearEdgeSlots() {
-        val overlayLayer = overlayLayerProvider()
+        // Also before a classic drawing, whose side buttons sit in its rows
+        shiftButtonLooks.clear()
+        val overlayLayer = host.overlayLayer
         val toRemove = mutableListOf<View>()
 
         for (i in 0 until overlayLayer.childCount) {
@@ -128,8 +140,8 @@ internal class EdgeOverlayManager(
     /* ───────── DRAW PORTRAIT EDGE SLOTS ───────── */
 
     fun drawEdgeSlots() {
-        val overlayLayer = overlayLayerProvider()
-        val keyboardContainer = keyboardContainerProvider()
+        val overlayLayer = host.overlayLayer
+        val keyboardContainer = host.keyboardContainer
 
         overlayLayer.post {
             clearEdgeSlots()
@@ -146,7 +158,7 @@ internal class EdgeOverlayManager(
                 else -> 6.dp(context)
             }
 
-            val keyW = computeRowSizingProvider(7, availableKeyboardWidthPxProvider()).keyW
+            val keyW = host.computeRowSizing(7, host.availableKeyboardWidthPx()).keyW
             val totalRows = keyboardContainer.childCount
 
             val slotW = when (totalRows) {
@@ -231,8 +243,8 @@ internal class EdgeOverlayManager(
     /* ───────── DRAW LANDSCAPE SIDE SLOTS ───────── */
 
     fun drawLandscapeSideSlots() {
-        val overlayLayer = overlayLayerProvider()
-        val keyboardContainer = keyboardContainerProvider()
+        val overlayLayer = host.overlayLayer
+        val keyboardContainer = host.keyboardContainer
 
         overlayLayer.post {
             // Also when drawn again after a layout: no row gets its side buttons twice
@@ -251,7 +263,7 @@ internal class EdgeOverlayManager(
             val ovLoc = IntArray(2)
             overlayLayer.getLocationOnScreen(ovLoc)
 
-            val keySize = landscapeKeySizePxProvider()
+            val keySize = host.landscapeKeySizePx()
             // A button with a fill is bigger, around the same center as the bare icon
             val grow = sideFillGrow()
 
@@ -325,12 +337,12 @@ internal class EdgeOverlayManager(
 
     private fun performEdgeAction(slot: EdgeSlot) {
         when (slot.type) {
-            EdgeActionType.SHIFT -> actionCallback.onToggleShift()
-            EdgeActionType.BACKSPACE -> actionCallback.onBackspaceOnce()
-            EdgeActionType.ENTER -> actionCallback.onSendEnter()
-            EdgeActionType.SPACE -> actionCallback.onCommitSpace()
-            EdgeActionType.CHAR -> slot.value?.let { actionCallback.onCommitChar(it) }
-            EdgeActionType.EMOJI_PICKER -> actionCallback.onShowEmojiPicker()
+            EdgeActionType.SHIFT -> host.onToggleShift()
+            EdgeActionType.BACKSPACE -> host.onBackspaceOnce()
+            EdgeActionType.ENTER -> host.onSendEnter()
+            EdgeActionType.SPACE -> host.onCommitSpace()
+            EdgeActionType.CHAR -> slot.value?.let { host.onCommitChar(it) }
+            EdgeActionType.EMOJI_PICKER -> host.onShowEmojiPicker()
             EdgeActionType.NONE -> Unit
         }
     }
@@ -346,53 +358,59 @@ internal class EdgeOverlayManager(
         isLandscapeMode: Boolean,
         keySized: Boolean = false
     ): FrameLayout {
-        val themedCtx = themedCtxProvider()
-        val isShifted = actionCallback.isShifted()
-
-        // 1. Label
-        val label = sideButtonLabel(slot, isShifted)
-
-        // 2. Colors (an active Shift in the accent color)
+        val themedCtx = host.themedContext
         val (sideBg, sideTextColor) = sideButtonColors()
         val filled = (sideBg ushr 24) != 0
-        val iconColor = if (slot.type == EdgeActionType.SHIFT && isShifted) {
-            edgeIconActiveColor(themedCtx)
-        } else {
-            sideTextColor
-        }
+        val shape = if (keySized) KeyShape.CLASSIC else KeyboardPrefs.getShape(context)
 
-        // 3. FrameLayout: its key-like fill (or none), a shade of it while pressed
+        // FrameLayout: its key-like fill (or none), a shade of it while pressed
         val box = FrameLayout(context).apply {
             tag = tagName
-            background = sideButtonBackground(sideBg, iconColor, if (keySized) KeyShape.CLASSIC else KeyboardPrefs.getShape(context))
-
             isClickable = true
             isFocusable = false
             isFocusableInTouchMode = false
             isSelected = false
         }
 
-        // 4. Shift, ⌫, Enter, Space as icons (like the keys); a character or 😊 as text
-        val iconKind = KeyIcons.kindOf(label)
-        val icon: View = if (iconKind != null) {
-            box.contentDescription = context.getString(a11yLabel(iconKind))
-            View(context).apply {
+        // Shift, ⌫, Enter, Space as icons (like the keys); a character or 😊 as text
+        val icon: View = if (KeyIcons.kindOf(sideButtonLabel(slot)) != null) {
+            View(context)
+        } else {
+            TextView(context).apply {
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                textSize = tuning.iconTextSizeSp ?: if (isLandscapeMode) 13.5f else 13f
+            }
+        }
+
+        // Fill, icon and its color; an active Shift: a filled arrow in the accent color
+        fun applyLook() {
+            val isShifted = host.isShifted()
+            val label = sideButtonLabel(slot, isShifted)
+            val iconColor = if (slot.type == EdgeActionType.SHIFT && isShifted) {
+                edgeIconActiveColor(themedCtx)
+            } else {
+                sideTextColor
+            }
+            box.background = sideButtonBackground(sideBg, iconColor, shape)
+            val iconKind = KeyIcons.kindOf(label)
+            if (iconKind != null) {
+                box.contentDescription = context.getString(a11yLabel(iconKind))
                 // A classic side button: as big as the icon of a classic key of its height
-                background = if (keySized) {
+                icon.background = if (keySized) {
                     KeyIcons.keyDrawable(iconKind, iconColor, KeyIcons.MAX_KEY_ICON_DP.dpF(context))
                 } else {
                     KeyIcons.sideDrawable(iconKind, iconColor, KeyIcons.MAX_SIDE_ICON_DP.dpF(context), filled)
                 }
-            }
-        } else {
-            TextView(context).apply {
-                text = label
-                gravity = Gravity.CENTER
-                includeFontPadding = false
-                setTextColor(iconColor)
-                textSize = tuning.iconTextSizeSp ?: if (isLandscapeMode) 13.5f else 13f
+            } else {
+                (icon as TextView).text = label
+                icon.setTextColor(iconColor)
             }
         }
+        applyLook()
+        // Shift (or an auto capital) only changes the look of a Shift button, it is not rebuilt
+        if (slot.type == EdgeActionType.SHIFT) shiftButtonLooks += { applyLook() }
+
         icon.apply {
             translationX = tuning.iconX.dp(context).toFloat()
             translationY = tuning.iconY.dp(context).toFloat()
@@ -414,10 +432,10 @@ internal class EdgeOverlayManager(
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     view.isPressed = true
-                    actionCallback.onSideButtonDown()
+                    host.onSideButtonDown()
 
                     if (slot.type == EdgeActionType.BACKSPACE) {
-                        actionCallback.onScheduleBackspaceHold()
+                        host.onScheduleBackspaceHold()
                     }
 
                     true
@@ -428,12 +446,12 @@ internal class EdgeOverlayManager(
                     view.isPressed = false
 
                     if (slot.type == EdgeActionType.BACKSPACE) {
-                        actionCallback.onCancelPendingBackspaceHold()
+                        host.onCancelPendingBackspaceHold()
 
-                        if (actionCallback.isBackspaceHoldRunning()) {
-                            actionCallback.onStopBackspaceHold()
+                        if (host.isBackspaceHoldRunning()) {
+                            host.onStopBackspaceHold()
                         } else {
-                            actionCallback.onBackspaceOnce()
+                            host.onBackspaceOnce()
                         }
                     } else {
                         performEdgeAction(slot)
@@ -446,8 +464,8 @@ internal class EdgeOverlayManager(
                     view.isPressed = false
 
                     if (slot.type == EdgeActionType.BACKSPACE) {
-                        actionCallback.onCancelPendingBackspaceHold()
-                        actionCallback.onStopBackspaceHold()
+                        host.onCancelPendingBackspaceHold()
+                        host.onStopBackspaceHold()
                     }
 
                     true
@@ -516,7 +534,7 @@ internal class EdgeOverlayManager(
         }
         val isDark = PrefsManager.isDarkMode(context)
         val icon = KeyboardPrefs.themeSideIconColor(
-            context, isDark, themeColor(themedCtxProvider(), R.attr.edgeIconText, Color.WHITE)
+            context, isDark, themeColor(host.themedContext, R.attr.edgeIconText, Color.WHITE)
         )
         return KeyboardPrefs.resolveQuietFill(context, isDark) to icon
     }
@@ -539,7 +557,7 @@ internal class EdgeOverlayManager(
         requestedTop: Int,
         childHeight: Int
     ): Int {
-        val overlayLayer = overlayLayerProvider()
+        val overlayLayer = host.overlayLayer
         val minTop = 2.dp(context)
 
         val maxTop = (

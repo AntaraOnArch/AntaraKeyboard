@@ -158,6 +158,13 @@ object KeyboardPrefs {
     fun getLayoutId(context: Context): Int =
         ClassicLayouts.layoutId(getShape(context), getRowCount(context))
 
+    /**
+     * Id the numeric layout and the symbols pages in use are stored under: the layout id, but a
+     * classic shape has its own pages with and without the number row ([ClassicLayouts.pagesId]).
+     */
+    fun getPagesId(context: Context): Int =
+        ClassicLayouts.pagesId(getLayoutId(context), isNumberRowEnabled(context, getShape(context)))
+
     /** Alphabet rows actually shown: the classic shapes have a fixed row count (minus a hidden number row). */
     fun getVisibleRowCount(context: Context): Int {
         val shape = getShape(context)
@@ -553,15 +560,37 @@ object KeyboardPrefs {
         prefs(context).edit { putBoolean(KEY_DOUBLE_SPACE_PERIOD, enabled) }
     }
 
+    /* ───────── AUTO-CAPITALIZATION ───────── */
+
+    private const val KEY_AUTO_CAPS = "auto_capitalization"
+
+    /** A capital where the field asks for one, e.g. at a sentence start (off by default). */
+    fun isAutoCapsEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_AUTO_CAPS, false)
+
+    fun setAutoCapsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit { putBoolean(KEY_AUTO_CAPS, enabled) }
+    }
+
     /* ───────── VIBRATION ───────── */
 
     private const val KEY_VIBRATION_ENABLED = "vibration_enabled"
+    private const val KEY_VIBRATION_STRENGTH = "vibration_strength"
 
     fun isVibrationEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_VIBRATION_ENABLED, true)
 
     fun setVibrationEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit { putBoolean(KEY_VIBRATION_ENABLED, enabled) }
+    }
+
+    /** Vibration strength slider, in percent ([VibrationStrength]). */
+    fun getVibrationStrength(context: Context): Int = VibrationStrength.clamp(
+        prefs(context).getInt(KEY_VIBRATION_STRENGTH, VibrationStrength.DEFAULT)
+    )
+
+    fun setVibrationStrength(context: Context, percent: Int) {
+        prefs(context).edit { putInt(KEY_VIBRATION_STRENGTH, VibrationStrength.clamp(percent)) }
     }
 
     /* ───────── THEME DEFAULTS ───────── */

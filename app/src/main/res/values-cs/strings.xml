@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibrace</string>
     <string name="main_suggestions">Návrhy slov</string>
     <string name="main_double_space_period">Dvojitá mezera pro tečku</string>
+    <string name="main_auto_caps">Velké písmeno na začátku věty</string>
+    <string name="main_antara_emoji">Panel emoji Antary</string>
+    <string name="main_vibration_strength">Síla vibrací: %1$d %%</string>
     <string name="main_number_row">Řada čísel</string>
     <string name="main_export">Exportovat nastavení</string>
     <string name="main_import">Importovat nastavení</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Zvýší nebo sníží klávesy. Mění se jen výška, nikdy šířka ani mezery mezi klávesami. Na výšku a na šířku má každá orientace vlastní výšku; mění ji i malé táhlo nahoře na klávesnici.</string>
     <string name="help_row_spacing">Přidá nebo ubere místo mezi řadami kláves. Nic jiného se nemění.</string>
     <string name="help_side_offsets">Posune boční tlačítka trochu doleva nebo doprava, např. od zaobleného okraje displeje, zvlášť pro výšku a šířku.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Vyberte předvolbu (QWERTZ, QWERTY, AZERTY, Dvorak…) nebo si písmena rozmístěte sami: klepněte na dvě klávesy nebo přetáhněte jednu na druhou a prohodíte je. Níže je číselné rozložení a stránky symbolů, které otevírá jeho klávesa 1/2 – tam se stránky přidávají a mažou; 0–9, ABC, klávesu stránky a Enter lze jen přesouvat. U Klasické-1 a Klasické-2 má mezerník čtyři části (␣), které vedle sebe tvoří jednu klávesu.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Vyberte předvolbu (QWERTZ, QWERTY, AZERTY, Dvorak…) nebo si písmena rozmístěte sami: klepněte na dvě klávesy nebo přetáhněte jednu na druhou a prohodíte je. Níže jsou stránky symbolů, po jedné – stránka 1 je číselné rozložení; tam se stránky listují, přidávají a mažou. 0–9, ABC, klávesu stránky a Enter lze jen přesouvat. U Klasické-1 a Klasické-2 má mezerník čtyři části (␣), které vedle sebe tvoří jednu klávesu, a stránky s řadou čísel a bez ní jsou samostatné.</string>
     <string name="help_layout_side">Tlačítka u okrajů displeje. Klepnutím tlačítku přiřadíte akci (Shift, Backspace, Enter, mezera, znak nebo emoji), přetažením změníte pořadí.</string>
     <string name="help_layout_horizontal">Symboly mezi oběma polovinami klávesnice na šířku. Každý lze změnit nebo nechat prázdný.</string>
-    <string name="help_layout_emoji">Kde se zobrazují kategorie emoji a pořadí a strana tlačítek pro zavření, mazání a mezeru.</string>
+    <string name="help_layout_emoji">Pro panel emoji Antary (jeho přepínač je na hlavní obrazovce): které emoji zobrazuje a kde jsou karty kategorií. Pro oba panely: pořadí a strana tlačítek pro zavření, mazání a mezeru.</string>
     <string name="help_saved_layouts">Vaše uložená rozložení a zálohy vytvořené obnovením a importem. Náhled, obnovení rozložení a/nebo barev, přejmenování nebo smazání.</string>
     <string name="help_lp_alphabet">Podržením písmena se zobrazí další znaky. Klepnutím na klávesu jí sem přidáte zvláštní písmena, symboly nebo emoji.</string>
     <string name="help_lp_numeric">Totéž pro klávesy číselného rozložení a stránek symbolů. Klávesa, která je i na jiné stránce nebo mezi písmeny (např. ? nebo .), má všude stejné znaky.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Krátká vibrace při každém stisku klávesy.</string>
     <string name="help_suggestions">Až tři slova nad klávesami; klepnutím slovo použijete. Žádné automatické opravy a nic z napsaného se neukládá.</string>
     <string name="help_double_space_period">Dvě mezery za slovem napíšou tečku a mezeru. Ne v heslech, e-mailových adresách ani odkazech.</string>
-    <string name="help_number_row">Klasická-1 a Klasická-2: zobrazí nebo skryje řadu čísel nad písmeny, pro každou zvlášť. Když je vypnutá, stránka symbolů s více řadami než písmena se zobrazí jako dvě stránky.</string>
+    <string name="help_auto_caps">První písmeno věty je velké (v polích pro jméno u každého slova). Klepnutím na Shift ho napíšete malé. Jen v polích, která chtějí velká písmena, nikdy v heslech, e-mailových adresách ani odkazech.</string>
+    <string name="help_antara_emoji">Vlastní panel emoji Antary místo panelu Androidu: které emoji zobrazuje, vyberete tlačítkem „Zobrazené emoji“ pod přepínačem, a kde jsou karty kategorií, v „Upravit rozložení“. Panel Androidu má barvy pleti.</string>
+    <string name="help_shown_emojis">Které emoji zobrazuje panel emoji Antary: klepnutím emoji skryjete nebo znovu zobrazíte, „Zobrazit vše“ / „Skrýt vše“ to udělají pro celou kategorii. Kategorie bez zobrazených emoji nemá kartu.</string>
+    <string name="help_vibration_strength">Jak silné jsou vibrace. Na telefonech, které neumí měnit jejich sílu, jsou místo toho delší nebo kratší.</string>
+    <string name="help_number_row">Klasická-1 a Klasická-2: zobrazí nebo skryje řadu čísel nad písmeny, pro každou zvlášť. S ní i bez ní jsou stránky symbolů samostatné, každá vysoká jako písmena.</string>
     <string name="help_reset">Barvy, rozložení nebo obojí na výchozí. Aktuální stav se nejdřív uloží do Uložených rozložení; znaky dlouhého stisku a tvar kláves zůstanou.</string>
     <string name="help_export">Uloží všechna nastavení do souboru, např. pro přenos do nového telefonu. Nedávné emoji nejsou zahrnuty.</string>
     <string name="help_import">Načte nastavení z exportovaného souboru. Aktuální nastavení zůstane jako záloha v Uložených rozloženích.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Čárka a vykřičník</string>
     <string name="help_punctuation">Přejeďte nahoru po . pro čárku a po ? pro vykřičník.</string>
     <string name="help_q_emoji">Emoji</string>
-    <string name="help_emoji">Klepněte na 😊 nebo přejeďte nahoru po 123 (při 4 a 5 řadách).</string>
+    <string name="help_emoji">Klepněte na 😊 nebo přejeďte nahoru po 123 (při 4 a 5 řadách). Na stránkách symbolů Klasické-1 a Klasické-2 přejeďte nahoru po abc.</string>
     <string name="help_q_height">Výška klávesnice</string>
     <string name="help_height">Potáhněte malé táhlo se dvěma tečkami nahoře na klávesnici nahoru nebo dolů a klávesy budou vyšší nebo nižší. Mění výšku pro aktuální orientaci (na výšku nebo na šířku) a hned ji uloží, stejně jako posuvníky výšky kláves.</string>
     <string name="about_version">Verze %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Dlouhé stisknutí – stránka symbolů</string>
     <string name="lp_group_alphabet">Písmena</string>
     <string name="lp_group_numeric">Čísla</string>
-    <string name="lp_group_symbols">Symboly</string>
     <string name="lp_group_symbols_page">Symboly %1$s</string>
     <string name="lp_no_binds">Zatím žádná přiřazení</string>
     <string name="lp_section_custom">Vlastní text</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Řady písmen: v každé jedno levé a jedno pravé boční tlačítko, uvnitř řady</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Rozložení písmen</string>
-    <string name="layout_section_numeric">Rozložení čísel</string>
     <string name="layout_section_symbols">Stránky symbolů</string>
     <string name="symbols_page_add">Přidat stránku</string>
     <string name="symbols_page_delete">Smazat stránku</string>
     <string name="symbols_page_previous">Předchozí stránka</string>
     <string name="symbols_page_next">Další stránka</string>
     <string name="symbols_page_delete_confirm">Smazat stránku symbolů %1$s? Její symboly z klávesnice zmizí.</string>
+    <string name="layout_pages_with_number_row">Toto jsou stránky se zapnutou řadou čísel. Při vypnuté jsou samostatné stránky.</string>
+    <string name="layout_pages_without_number_row">Toto jsou stránky s vypnutou řadou čísel. Při zapnuté jsou samostatné stránky.</string>
     <string name="layout_section_keys">Písmena a číslice</string>
     <string name="layout_preset_label">Předloha:</string>
     <string name="layout_preset_custom">Vlastní rozložení</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Umístění kategorií</string>
     <string name="emoji_buttons_side">Strana tlačítek</string>
     <string name="emoji_button_order">Pořadí tlačítek (dlouhým stisknutím přetáhněte)</string>
+    <string name="emoji_shown_button">Zobrazené emoji</string>
+    <string name="emoji_shown_title">Zobrazené emoji</string>
+    <string name="emoji_shown_hint">Klepnutím emoji skryjete z panelu emoji Antary, dalším klepnutím ho zase zobrazíte. Kategorie bez zobrazených emoji nemá kartu.</string>
+    <string name="emoji_shown_count">Zobrazeno: %1$d / %2$d</string>
+    <string name="emoji_show_all">Zobrazit vše</string>
+    <string name="emoji_hide_all">Skrýt vše</string>
+    <string name="emoji_antara_only_hint">Zobrazené emoji a umístění kategorií platí jen pro panel emoji Antary – ten má vlastní přepínač na hlavní obrazovce.</string>
     <string name="emoji_pos_left">Vlevo</string>
     <string name="emoji_pos_right">Vpravo</string>
     <string name="emoji_pos_top">Nahoře</string>

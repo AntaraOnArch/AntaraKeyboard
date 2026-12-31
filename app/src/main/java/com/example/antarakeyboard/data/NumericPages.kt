@@ -58,7 +58,8 @@ object NumericPages {
                 listOf("abc", "😊", " ", ".", "↵")
             )
         ),
-        // Classic-2 before its rows had the alphabet's key counts (Shift or 1/2 in Shift's place)
+        // Classic-2 before its rows had the alphabet's key counts (Shift or 1/2 in Shift's place),
+        // and before every page had ? and . next to the space
         ClassicLayouts.LAYOUT_CLASSIC to listOf("⇧", KeyMarkers.PAGE_1).map { switch ->
             listOf(
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
@@ -66,25 +67,60 @@ object NumericPages {
                 listOf(switch, ".", "?", "*", "+", "'", "#", "%", "⌫"),
                 listOf("abc", "😊", " ", "_", "↵")
             )
-        }
+        } + listOf(
+            listOf(
+                listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+                listOf("-", "/", ":", ";", "(", ")", "€", "&", "@"),
+                listOf(KeyMarkers.PAGE_1, ".", "?", "'", "\"", "+", "%", "⌫"),
+                listOf("abc", "😊") + List(ClassicLayouts.SPACE_PIECES) { " " } + listOf("_", "↵")
+            )
+        )
     )
 
     /**
      * A stored numeric layout brought up to date (applied whenever one is loaded, also from a
      * saved layout or a backup; changes nothing once done). An untouched old default becomes
      * [newDefault]. Otherwise it gets the page switch ([withPageSwitch]) and, on a classic
-     * shape, the space pieces ([ClassicLayouts.withSpacePieces]). Changed in place and returned.
+     * shape, the space pieces and `?` in place of a 😊 key (like [upgradeSymbols]). Changed in
+     * place and returned.
      */
     fun upgradeNumeric(layoutId: Int, layout: KeyboardConfig, newDefault: () -> KeyboardConfig): KeyboardConfig {
         val labels = layout.rows.map { row -> row.keys.map { it.label } }
         if (LEGACY_NUMERIC[layoutId].orEmpty().any { it == labels }) return newDefault()
         withPageSwitch(layout)
-        return if (ClassicLayouts.isClassic(layoutId)) ClassicLayouts.withSpacePieces(layout) else layout
+        if (!ClassicLayouts.isClassic(layoutId)) return layout
+        ClassicLayouts.withSpacePieces(layout)
+        return ClassicLayouts.withQuestionMark(layout)
     }
 
-    /** A stored further symbols page brought up to date (classic: the space pieces). */
-    fun upgradeSymbols(layoutId: Int, layout: KeyboardConfig): KeyboardConfig =
-        if (ClassicLayouts.isClassic(layoutId)) ClassicLayouts.withSpacePieces(layout) else layout
+    /**
+     * A stored further symbols page brought up to date; classic: an untouched old default page
+     * becomes [newDefault], others get the space pieces ([ClassicLayouts.withSpacePieces]) and `?`
+     * in place of a 😊 key, whose emoji is on abc's swipe up now ([ClassicLayouts.withQuestionMark]).
+     */
+    fun upgradeSymbols(
+        layoutId: Int,
+        layout: KeyboardConfig,
+        newDefault: (() -> KeyboardConfig)? = null
+    ): KeyboardConfig {
+        if (!ClassicLayouts.isClassic(layoutId)) return layout
+        val labels = layout.rows.map { row -> row.keys.map { it.label } }
+        if (newDefault != null && LEGACY_SYMBOLS[layoutId].orEmpty().any { it == labels }) return newDefault()
+        ClassicLayouts.withSpacePieces(layout)
+        return ClassicLayouts.withQuestionMark(layout)
+    }
+
+    /** Further pages stored before every page had `?` and `.` next to the space, by pages id. */
+    private val LEGACY_SYMBOLS: Map<Int, List<List<List<String>>>> = mapOf(
+        ClassicLayouts.LAYOUT_CLASSIC to listOf(
+            listOf(
+                listOf("[", "]", "{", "}", "#", "^", "*", "=", "<", ">"),
+                listOf("\\", "|", "~", "$", "£", "¥", "°", "•", "§"),
+                listOf(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "…", "⌫"),
+                listOf("abc", "😊") + List(ClassicLayouts.SPACE_PIECES) { " " } + listOf(".", "↵")
+            )
+        )
+    )
 
     /**
      * A numeric layout without the page switch gets it: [KeyMarkers.PAGE_1] takes the place of
@@ -109,41 +145,9 @@ object NumericPages {
     }
 
     /**
-     * Rows a page shows on a keyboard whose alphabet has [alphabetRows] rows, as row indices of
-     * [rows] per shown page. A page with no more rows than the alphabet shows them all. A taller
-     * one (a classic page with the number row switched off): a further page ([first] false)
-     * first leaves out a top row of digits (its number row, like the alphabet); if it is still
-     * too tall it is shown as several pages that all keep its top row and its last two rows
-     * (page switch and space row) and share its middle rows – the ones nearest the page switch
-     * on the first of them, the rows right under the top row move to the next.
-     */
-    fun visibleRows(rows: List<List<String>>, alphabetRows: Int, first: Boolean): List<List<Int>> {
-        var indices = rows.indices.toList()
-        if (indices.size <= alphabetRows) return listOf(indices)
-        if (!first && isDigitRow(rows[0])) {
-            indices = indices.drop(1)
-            if (indices.size <= alphabetRows) return listOf(indices)
-        }
-        val fits = alphabetRows - FRAME_ROWS
-        if (fits < 1) return listOf(indices)
-        val top = indices.first()
-        val bottom = indices.takeLast(FRAME_ROWS - 1)
-        val middle = indices.subList(1, indices.size - (FRAME_ROWS - 1))
-        return middle.reversed().chunked(fits).map { part -> listOf(top) + part.reversed() + bottom }
-    }
-
-    /** Rows every shown part of a split page keeps: the top row and the last two. */
-    private const val FRAME_ROWS = 3
-
-    /** [page] with only the rows at [indices]; keys are shared, not copied. */
-    fun slice(page: KeyboardConfig, indices: List<Int>): KeyboardConfig = page.copy(
-        rows = indices.mapNotNull { page.rows.getOrNull(it) }.toMutableList()
-    )
-
-    /**
      * A new symbols page shaped like [template] (the last page): its page switch, letters/Enter,
-     * space, Shift, ⌫, 😊 and `.` keys and a top row of digits (its number row) stay where they
-     * are, every other place gets the next symbol of [pool] that no page has yet ([used]), or
+     * space, Shift, ⌫, 😊, `.` and `?` keys and a top row of digits (its number row) stay where
+     * they are, every other place gets the next symbol of [pool] that no page has yet ([used]), or
      * stays empty once they are all used.
      */
     fun newPage(template: KeyboardConfig, used: Set<String>, pool: List<String>): KeyboardConfig {
@@ -162,7 +166,7 @@ object NumericPages {
         )
     }
 
-    private val KEPT_ON_NEW_PAGE = PROTECTED_SYMBOLS + setOf(" ", "⇧", "⌫", "😊", ".")
+    private val KEPT_ON_NEW_PAGE = PROTECTED_SYMBOLS + setOf(" ", "⇧", "⌫", "😊", ".", "?")
 
     /** A row of digits only: a page's number row. */
     private fun isDigitRow(row: List<String>) = row.isNotEmpty() && row.all { it.length == 1 && it[0].isDigit() }

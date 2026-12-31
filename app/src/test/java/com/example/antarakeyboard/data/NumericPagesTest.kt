@@ -11,7 +11,8 @@ import org.junit.Test
 
 class NumericPagesTest {
 
-    private val ids = listOf(3, 4, 5, ClassicLayouts.LAYOUT_CLASSIC, ClassicLayouts.LAYOUT_CLASSIC_NUMBERS)
+    private val ids = listOf(3, 4, 5, ClassicLayouts.LAYOUT_CLASSIC, ClassicLayouts.LAYOUT_CLASSIC_NUMBERS) +
+        listOf(ClassicLayouts.PAGES_CLASSIC_NUMBER_ROW, ClassicLayouts.PAGES_CLASSIC_NUMBERS_NO_NUMBER_ROW)
 
     private fun labels(layout: KeyboardConfig) = layout.rows.map { row -> row.keys.map { it.label } }
 
@@ -27,9 +28,10 @@ class NumericPagesTest {
             val numeric = labels(LayoutStorage.defaultNumeric(id)).flatten()
             assertEquals("$id", 1, numeric.count { it == KeyMarkers.PAGE_1 })
             NumericPages.PROTECTED_NUMERIC.filter { it != "ABC" }.forEach { assertTrue("$id $it", it in numeric) }
-            val symbols = LayoutStorage.defaultSymbols(id)
-            NumericPages.PROTECTED_SYMBOLS.filter { it != "ABC" }.forEach {
-                assertEquals("$id $it", 1, labels(symbols).flatten().count { k -> k == it })
+            LayoutStorage.defaultSymbolPages(id).forEach { symbols ->
+                NumericPages.PROTECTED_SYMBOLS.filter { it != "ABC" }.forEach {
+                    assertEquals("$id $it", 1, labels(symbols).flatten().count { k -> k == it })
+                }
             }
         }
     }
@@ -77,6 +79,31 @@ class NumericPagesTest {
         )
         val id = ClassicLayouts.LAYOUT_CLASSIC_NUMBERS
         assertEquals(labels(LayoutStorage.defaultNumeric(id)), labels(upToDate(id, oldClassic1)))
+        // Classic-1 before ? sat next to the space on every page: ? in place of the 😊 key
+        val pieces = List(ClassicLayouts.SPACE_PIECES) { " " }
+        val classic1Emoji = labels(LayoutStorage.defaultNumeric(id)).toMutableList().apply {
+            this[lastIndex] = listOf("abc", "😊") + pieces + listOf(".", "↵")
+        }
+        assertEquals(labels(LayoutStorage.defaultNumeric(id)), labels(upToDate(id, layout(*classic1Emoji.toTypedArray()))))
+        // Classic-2 with . and ? in the 1/2 row: the new default, its further page too
+        val classic2 = ClassicLayouts.LAYOUT_CLASSIC
+        val oldClassic2Pieces = layout(
+            (1..9).map { it.toString() } + "0",
+            listOf("-", "/", ":", ";", "(", ")", "€", "&", "@"),
+            listOf(KeyMarkers.PAGE_1, ".", "?", "'", "\"", "+", "%", "⌫"),
+            listOf("abc", "😊") + pieces + listOf("_", "↵")
+        )
+        assertEquals(labels(LayoutStorage.defaultNumeric(classic2)), labels(upToDate(classic2, oldClassic2Pieces)))
+        val oldSymbols = layout(
+            listOf("[", "]", "{", "}", "#", "^", "*", "=", "<", ">"),
+            listOf("\\", "|", "~", "$", "£", "¥", "°", "•", "§"),
+            listOf(KeyMarkers.PAGE_2, "„", "“", "«", "»", "–", "…", "⌫"),
+            listOf("abc", "😊") + pieces + listOf(".", "↵")
+        )
+        assertEquals(
+            labels(LayoutStorage.defaultSymbols(classic2)),
+            labels(NumericPages.upgradeSymbols(classic2, oldSymbols) { LayoutStorage.defaultSymbols(classic2) })
+        )
         // Classic-2 before its rows had the alphabet's key counts, with Shift or with 1/2
         listOf("⇧", KeyMarkers.PAGE_1).forEach { switch ->
             val oldClassic2 = layout(
@@ -85,7 +112,6 @@ class NumericPagesTest {
                 listOf(switch, ".", "?", "*", "+", "'", "#", "%", "⌫"),
                 listOf("abc", "😊", " ", "_", "↵")
             )
-            val classic2 = ClassicLayouts.LAYOUT_CLASSIC
             assertEquals(labels(LayoutStorage.defaultNumeric(classic2)), labels(upToDate(classic2, oldClassic2)))
         }
     }
@@ -122,40 +148,18 @@ class NumericPagesTest {
     }
 
     @Test
-    fun aPageTallerThanTheAlphabetIsShownAsSeveral() {
-        val classic1 = ClassicLayouts.LAYOUT_CLASSIC_NUMBERS
-        val numeric = labels(ClassicLayouts.defaultNumeric(classic1))
-        val symbols = labels(ClassicLayouts.defaultSymbols(classic1))
-        // Number row on: as they are
-        assertEquals(listOf(listOf(0, 1, 2, 3, 4)), NumericPages.visibleRows(numeric, 5, first = true))
-        // Number row off: digits and the last two rows on both, the row under the digits moves on
-        assertEquals(listOf(listOf(0, 2, 3, 4), listOf(0, 1, 3, 4)), NumericPages.visibleRows(numeric, 4, first = true))
-        // A further page leaves out its number row instead
-        assertEquals(listOf(listOf(1, 2, 3, 4)), NumericPages.visibleRows(symbols, 4, first = false))
-        // ... unless its top row is no number row
-        val changed = symbols.toMutableList().apply { this[0] = listOf("1", "@") }
-        assertEquals(listOf(listOf(0, 2, 3, 4), listOf(0, 1, 3, 4)), NumericPages.visibleRows(changed, 4, first = false))
-        // Every shown page of Classic-1 is as tall as its alphabet; one key per place
-        listOf(numeric to true, symbols to false).forEach { (page, first) ->
-            NumericPages.visibleRows(page, 4, first).forEach { rows -> assertEquals(4, rows.size) }
-        }
-        // Not taller: untouched (the other shapes)
-        assertEquals(listOf(listOf(0, 1)), NumericPages.visibleRows(listOf(listOf("1"), listOf("abc")), Int.MAX_VALUE, first = true))
-    }
-
-    @Test
     fun aNewPageKeepsTheControlsAndBringsNewSymbols() {
         val template = layout(
             listOf("[", "]", "{"),
             listOf(KeyMarkers.PAGE_2, "„", "⌫"),
-            listOf("abc", " ", " ", ".", "↵")
+            listOf("abc", "?", " ", " ", ".", "↵")
         )
         val page = NumericPages.newPage(template, used = setOf("€", "$", "."), pool = listOf("€", "$", "£", "¥", "¢", "£"))
         assertEquals(
             listOf(
                 listOf("£", "¥", "¢"),
                 listOf(KeyMarkers.PAGE_2, "", "⌫"),
-                listOf("abc", " ", " ", ".", "↵")
+                listOf("abc", "?", " ", " ", ".", "↵")
             ),
             labels(page)
         )

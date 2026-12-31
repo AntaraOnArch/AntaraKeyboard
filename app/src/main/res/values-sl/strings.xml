@@ -21,6 +21,9 @@
     <string name="main_vibration">Vibriranje</string>
     <string name="main_suggestions">Predlogi besed</string>
     <string name="main_double_space_period">Dvojni presledek za piko</string>
+    <string name="main_auto_caps">Velika začetnica stavka</string>
+    <string name="main_antara_emoji">Plošča emojijev Antare</string>
+    <string name="main_vibration_strength">Moč vibriranja: %1$d %%</string>
     <string name="main_number_row">Vrstica s številkami</string>
     <string name="main_export">Izvozi nastavitve</string>
     <string name="main_import">Uvozi nastavitve</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Naredi tipke višje ali nižje. Spremeni se samo višina, nikoli širina ali razmiki med tipkami. Pokončni in ležeči prikaz imata vsak svojo višino; spreminja jo tudi majhna ročica na vrhu tipkovnice.</string>
     <string name="help_row_spacing">Doda ali zmanjša prostor med vrsticami tipk. Nič drugega se ne spremeni.</string>
     <string name="help_side_offsets">Premakne stranske gumbe malo levo ali desno, npr. stran od zaobljenega roba zaslona, posebej za pokončni in ležeči prikaz.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Izberite predlogo (QWERTZ, QWERTY, AZERTY, Dvorak…) ali sami razporedite črke: tapnite dve tipki ali povlecite eno na drugo, da ju zamenjate. Spodaj so številska postavitev in strani simbolov, ki jih odpre njena tipka 1/2 – tam se strani dodajajo in brišejo; 0–9, ABC, tipko strani in Enter je mogoče samo premikati. Pri Klasični-1 in Klasični-2 je preslednica iz štirih kosov (␣), ki drug ob drugem tvorijo eno tipko.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Izberite predlogo (QWERTZ, QWERTY, AZERTY, Dvorak…) ali sami razporedite črke: tapnite dve tipki ali povlecite eno na drugo, da ju zamenjate. Spodaj so strani simbolov, po ena – stran 1 je številska postavitev; tam se strani listajo, dodajajo in brišejo. 0–9, ABC, tipko strani in Enter je mogoče samo premikati. Pri Klasični-1 in Klasični-2 je preslednica iz štirih kosov (␣), ki drug ob drugem tvorijo eno tipko, strani z vrstico s številkami in brez nje pa so ločene.</string>
     <string name="help_layout_side">Gumbi ob robovih zaslona. Tapnite gumb, da mu dodelite dejanje (Shift, Backspace, Enter, preslednica, znak ali emoji), povlecite jih, da spremenite vrstni red.</string>
     <string name="help_layout_horizontal">Simboli med polovicama tipkovnice v ležečem prikazu. Vsakega je mogoče spremeniti ali pustiti praznega.</string>
-    <string name="help_layout_emoji">Kje so prikazane kategorije emojijev ter vrstni red in stran gumbov za zapiranje, brisanje in presledek.</string>
+    <string name="help_layout_emoji">Za ploščo emojijev Antare (njeno stikalo je na glavnem zaslonu): katere emojije prikazuje in kje so zavihki kategorij. Za obe plošči: vrstni red in stran gumbov za zapiranje, brisanje in presledek.</string>
     <string name="help_saved_layouts">Vaše shranjene postavitve in varnostne kopije, ustvarjene ob ponastavitvi in uvozu. Predogled, obnovitev postavitve in/ali barv, preimenovanje ali brisanje.</string>
     <string name="help_lp_alphabet">Držanje črke pokaže dodatne znake. Tukaj tapnite tipko, da ji dodate posebne črke, simbole ali emojije.</string>
     <string name="help_lp_numeric">Enako za tipke številske postavitve in strani simbolov. Tipka, ki je tudi na drugi strani ali med črkami (npr. ? ali .), ima povsod enake znake.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Kratek tresljaj ob vsakem pritisku tipke.</string>
     <string name="help_suggestions">Do tri besede nad tipkami; tapnite eno, da jo uporabite. Brez samodejnega popravljanja, nič natipkanega se ne shrani.</string>
     <string name="help_double_space_period">Dva presledka za besedo vpišeta piko in presledek. Ne v geslih, e-poštnih naslovih ali povezavah.</string>
-    <string name="help_number_row">Klasična-1 in Klasična-2: prikaže ali skrije vrstico s številkami nad črkami, za vsako posebej. Ko je izklopljena, se stran simbolov z več vrsticami kot črke prikaže kot dve strani.</string>
+    <string name="help_auto_caps">Prva črka stavka je velika (v poljih za ime vsake besede). Tapnite Shift, da jo napišete malo. Samo v poljih, ki želijo velike črke, nikoli v geslih, e-poštnih naslovih ali povezavah.</string>
+    <string name="help_antara_emoji">Lastna plošča emojijev Antare namesto plošče Androida: katere emojije prikazuje, izberete z gumbom »Prikazani emojiji« pod stikalom, kje so zavihki kategorij, pa v »Uredi postavitev«. Plošča Androida ima barve kože.</string>
+    <string name="help_shown_emojis">Katere emojije prikazuje plošča emojijev Antare: tapnite emoji, da ga skrijete ali znova prikažete, »Prikaži vse« / »Skrij vse« to naredita za celo kategorijo. Kategorija brez prikazanih emojijev nima zavihka.</string>
+    <string name="help_vibration_strength">Kako močno je vibriranje. Na telefonih, ki moči ne morejo spreminjati, je namesto tega daljše ali krajše.</string>
+    <string name="help_number_row">Klasična-1 in Klasična-2: prikaže ali skrije vrstico s številkami nad črkami, za vsako posebej. Z njo in brez nje so strani simbolov ločene, vsaka visoka kot črke.</string>
     <string name="help_reset">Barve, postavitev ali oboje na privzeto. Trenutno stanje se najprej shrani v Shranjene postavitve; znaki dolgega pritiska in oblika tipk ostanejo.</string>
     <string name="help_export">Shrani vse nastavitve v datoteko, npr. za prenos na nov telefon. Nedavni emojiji niso vključeni.</string>
     <string name="help_import">Naloži nastavitve iz izvožene datoteke. Trenutne nastavitve ostanejo kot varnostna kopija v Shranjenih postavitvah.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Vejica in klicaj</string>
     <string name="help_punctuation">Podrsajte navzgor po . za vejico in po ? za klicaj.</string>
     <string name="help_q_emoji">Emojiji</string>
-    <string name="help_emoji">Tapnite 😊 ali podrsajte navzgor po 123 (pri 4 in 5 vrsticah).</string>
+    <string name="help_emoji">Tapnite 😊 ali podrsajte navzgor po 123 (pri 4 in 5 vrsticah). Na straneh simbolov Klasične-1 in Klasične-2 podrsajte navzgor po abc.</string>
     <string name="help_q_height">Višina tipkovnice</string>
     <string name="help_height">Povlecite majhno ročico z dvema pikama na vrhu tipkovnice gor ali dol, da bodo tipke višje ali nižje. Spremeni višino trenutnega prikaza (pokončnega ali ležečega) in jo takoj shrani, tako kot drsniki za višino tipk.</string>
     <string name="about_version">Različica %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Dolg pritisk – stran simbolov</string>
     <string name="lp_group_alphabet">Črke</string>
     <string name="lp_group_numeric">Številke</string>
-    <string name="lp_group_symbols">Simboli</string>
     <string name="lp_group_symbols_page">Simboli %1$s</string>
     <string name="lp_no_binds">Še ni povezav</string>
     <string name="lp_section_custom">Besedilo po meri</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Vrstice črk: v vsaki en levi in en desni stranski gumb, znotraj vrstice</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Postavitev črk</string>
-    <string name="layout_section_numeric">Postavitev številk</string>
     <string name="layout_section_symbols">Strani simbolov</string>
     <string name="symbols_page_add">Dodaj stran</string>
     <string name="symbols_page_delete">Izbriši stran</string>
     <string name="symbols_page_previous">Prejšnja stran</string>
     <string name="symbols_page_next">Naslednja stran</string>
     <string name="symbols_page_delete_confirm">Želite izbrisati stran simbolov %1$s? Njeni simboli izginejo s tipkovnice.</string>
+    <string name="layout_pages_with_number_row">To so strani z vklopljeno vrstico s številkami. Z izklopljeno so ločene strani.</string>
+    <string name="layout_pages_without_number_row">To so strani z izklopljeno vrstico s številkami. Z vklopljeno so ločene strani.</string>
     <string name="layout_section_keys">Črke in številke</string>
     <string name="layout_preset_label">Predloga:</string>
     <string name="layout_preset_custom">Lastna razporeditev</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Položaj kategorij</string>
     <string name="emoji_buttons_side">Stran gumbov</string>
     <string name="emoji_button_order">Vrstni red gumbov (dolgo pritisnite za vlečenje)</string>
+    <string name="emoji_shown_button">Prikazani emojiji</string>
+    <string name="emoji_shown_title">Prikazani emojiji</string>
+    <string name="emoji_shown_hint">Tapnite emoji, da ga skrijete s plošče emojijev Antare, in ga tapnite znova, da ga prikažete. Kategorija brez prikazanih emojijev nima zavihka.</string>
+    <string name="emoji_shown_count">Prikazano: %1$d / %2$d</string>
+    <string name="emoji_show_all">Prikaži vse</string>
+    <string name="emoji_hide_all">Skrij vse</string>
+    <string name="emoji_antara_only_hint">Prikazani emojiji in položaj kategorij veljajo samo za ploščo emojijev Antare – ta ima svoje stikalo na glavnem zaslonu.</string>
     <string name="emoji_pos_left">Levo</string>
     <string name="emoji_pos_right">Desno</string>
     <string name="emoji_pos_top">Zgoraj</string>

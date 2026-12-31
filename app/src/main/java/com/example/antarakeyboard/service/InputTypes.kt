@@ -71,6 +71,23 @@ object InputTypes {
         }
     }
 
+    fun allowsAutoCaps(info: EditorInfo?): Boolean = allowsAutoCaps(info?.inputType ?: 0)
+
+    /**
+     * Auto-capitalization follows the field: only text that asks for capitals (of sentences, words
+     * or every letter – `TYPE_TEXT_FLAG_CAP_*`), never a password. A field without a class that
+     * still asks for them gets them too, as other keyboards do (Google Contacts' name field).
+     */
+    fun allowsAutoCaps(inputType: Int): Boolean {
+        val cls = inputType and InputType.TYPE_MASK_CLASS
+        if (cls != InputType.TYPE_CLASS_TEXT && cls != InputType.TYPE_NULL) return false
+        if (isPassword(inputType)) return false
+        return inputType and CAP_FLAGS != 0
+    }
+
+    private const val CAP_FLAGS = InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
+        InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+
     fun prefersNumeric(inputType: Int): Boolean {
         return when (inputType and InputType.TYPE_MASK_CLASS) {
             InputType.TYPE_CLASS_NUMBER,

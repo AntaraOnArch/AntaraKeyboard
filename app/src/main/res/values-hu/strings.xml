@@ -21,6 +21,9 @@
     <string name="main_vibration">Rezgés</string>
     <string name="main_suggestions">Szójavaslatok</string>
     <string name="main_double_space_period">Dupla szóköz pontot ír</string>
+    <string name="main_auto_caps">Nagybetű a mondat elején</string>
+    <string name="main_antara_emoji">Antara emojipanelje</string>
+    <string name="main_vibration_strength">Rezgés erőssége: %1$d%%</string>
     <string name="main_number_row">Számsor</string>
     <string name="main_export">Beállítások exportálása</string>
     <string name="main_import">Beállítások importálása</string>
@@ -80,10 +83,10 @@
     <string name="help_key_height">Magasabbá vagy alacsonyabbá teszi a billentyűket. Csak a magasság változik, a szélesség és a billentyűk közti hézag soha. Álló és fekvő nézetben külön magasság van; a billentyűzet tetején lévő kis fogantyú is ezt módosítja.</string>
     <string name="help_row_spacing">Növeli vagy csökkenti a billentyűsorok közti helyet. Más nem változik.</string>
     <string name="help_side_offsets">Kicsit balra vagy jobbra tolja az oldalsó gombokat, pl. a lekerekített képernyőszéltől távolabb, külön álló és fekvő nézetben.</string>
-    <string name="help_layout_keys" tools:ignore="TypographyFractions">Válasszon sablont (QWERTZ, QWERTY, AZERTY, Dvorak…), vagy rendezze el saját maga a betűket: koppintson két billentyűre, vagy húzzon egyet a másikra a cseréhez. Alatta a számkiosztás és a szimbólumoldalak, amelyeket az 1/2 billentyűje nyit meg – ott lehet oldalakat hozzáadni és törölni; a 0–9, az ABC, az oldalbillentyű és az Enter csak áthelyezhető. A Klasszikus-1 és a Klasszikus-2 szóköze négy darabból (␣) áll, amelyek egymás mellett egy billentyűt alkotnak.</string>
+    <string name="help_layout_keys" tools:ignore="TypographyFractions">Válasszon sablont (QWERTZ, QWERTY, AZERTY, Dvorak…), vagy rendezze el saját maga a betűket: koppintson két billentyűre, vagy húzzon egyet a másikra a cseréhez. Alatta a szimbólumoldalak vannak, egyszerre egy – az 1. oldal a számkiosztás; ott lehet lapozni, oldalakat hozzáadni és törölni. A 0–9, az ABC, az oldalbillentyű és az Enter csak áthelyezhető. A Klasszikus-1 és a Klasszikus-2 szóköze négy darabból (␣) áll, amelyek egymás mellett egy billentyűt alkotnak, a számsoros és számsor nélküli oldalak pedig különállók.</string>
     <string name="help_layout_side">A képernyő szélein lévő gombok. Koppintson egyre, hogy műveletet adjon neki (Shift, Backspace, Enter, szóköz, karakter vagy emojiválasztó), húzza őket a sorrend módosításához.</string>
     <string name="help_layout_horizontal">A billentyűzet két fele közti szimbólumok fekvő nézetben. Bármelyik módosítható vagy üresen hagyható.</string>
-    <string name="help_layout_emoji">Hol jelennek meg az emojikategóriák, valamint a bezárás, törlés és szóköz gombok sorrendje és oldala.</string>
+    <string name="help_layout_emoji">Az Antara emojipaneljéhez (kapcsolója a főképernyőn van): mely emojikat mutatja, és hol vannak a kategóriák lapjai. Mindkét panelhez: a bezárás, törlés és szóköz gombok sorrendje és oldala.</string>
     <string name="help_saved_layouts">A mentett kiosztásai és a visszaállításkor és importáláskor készült biztonsági mentések. Előnézet, kiosztás és/vagy színek visszaállítása, átnevezés vagy törlés.</string>
     <string name="help_lp_alphabet">Egy betű nyomva tartása további karaktereket mutat. Itt koppintson egy billentyűre, hogy különleges betűket, szimbólumokat vagy emojikat adjon hozzá.</string>
     <string name="help_lp_numeric">Ugyanez a számkiosztás és a szimbólumoldalak billentyűire. Az a billentyű, amely egy másik oldalon vagy a betűk között is szerepel (pl. ? vagy .), mindenhol ugyanazokat a karaktereket kínálja.</string>
@@ -101,7 +104,11 @@
     <string name="help_vibration">Rövid rezgés minden billentyűnyomáskor.</string>
     <string name="help_suggestions">Legfeljebb három szó a billentyűk felett; koppintson egyre a használatához. Nincs automatikus javítás, és semmi, amit gépel, nem kerül mentésre.</string>
     <string name="help_double_space_period">Egy szó után két szóköz pontot és szóközt ír. Jelszavakban, e-mail-címekben és linkekben nem.</string>
-    <string name="help_number_row">Klasszikus-1 és Klasszikus-2: megjeleníti vagy elrejti a betűk feletti számsort, mindkettőnél külön. Ha ki van kapcsolva, a betűknél több sorból álló szimbólumoldal két oldalként jelenik meg.</string>
+    <string name="help_auto_caps">A mondat első betűje nagybetű (névmezőkben minden szóé). Koppintson a Shiftre, hogy kisbetűvel írja. Csak a nagybetűt kérő mezőkben, jelszavakban, e-mail-címekben és linkekben soha.</string>
+    <string name="help_antara_emoji">Antara saját emojipanelje az Androidé helyett: hogy mely emojikat mutassa, a kapcsoló alatti „Megjelenített emojik” gombbal választja ki, a kategóriák lapjainak helyét pedig a „Kiosztás szerkesztése” részben. Az Android paneljén vannak bőrszínek.</string>
+    <string name="help_shown_emojis">Mely emojikat mutat az Antara emojipanelje: koppintson egy emojira, hogy elrejtse vagy újra megjelenítse, az „Összes megjelenítése” / „Összes elrejtése” ezt az egész kategóriára elvégzi. A megjelenített emoji nélküli kategóriának nincs lapja.</string>
+    <string name="help_vibration_strength">Milyen erős a rezgés. Azokon a telefonokon, amelyek nem tudják az erősségét változtatni, ehelyett hosszabb vagy rövidebb lesz.</string>
+    <string name="help_number_row">Klasszikus-1 és Klasszikus-2: megjeleníti vagy elrejti a betűk feletti számsort, mindkettőnél külön. Vele és nélküle a szimbólumoldalak különállók, mindegyik olyan magas, mint a betűk.</string>
     <string name="help_reset">Színek, kiosztás vagy mindkettő alapértelmezésre. Az aktuális állapot előbb a Mentett kiosztások közé kerül; a hosszú nyomásos karakterek és a billentyűforma megmaradnak.</string>
     <string name="help_export">Minden beállítást fájlba ment, pl. új telefonra való átvitelhez. A legutóbbi emojik nincsenek benne.</string>
     <string name="help_import">Beállításokat tölt be egy exportált fájlból. A jelenlegi beállítások biztonsági mentésként a Mentett kiosztások közé kerülnek.</string>
@@ -117,7 +124,7 @@
     <string name="help_q_punctuation">Vessző és felkiáltójel</string>
     <string name="help_punctuation">Húzza felfelé az ujját a . billentyűn vesszőért, a ? billentyűn felkiáltójelért.</string>
     <string name="help_q_emoji">Emojik</string>
-    <string name="help_emoji">Koppintson a 😊-ra, vagy húzza felfelé az ujját a 123-on (4 és 5 sornál).</string>
+    <string name="help_emoji">Koppintson a 😊-ra, vagy húzza felfelé az ujját a 123-on (4 és 5 sornál). A Klasszikus-1 és a Klasszikus-2 szimbólumoldalain húzza felfelé az ujját az abc-n.</string>
     <string name="help_q_height">Billentyűzet magassága</string>
     <string name="help_height">Húzza fel vagy le a billentyűzet tetején lévő kis, kétpöttyös fogantyút, hogy a billentyűk magasabbak vagy alacsonyabbak legyenek. Az aktuális nézet (álló vagy fekvő) magasságát módosítja, és azonnal menti, mint a billentyűmagasság csúszkái.</string>
     <string name="about_version">Verzió: %1$s</string>
@@ -211,7 +218,6 @@
     <string name="lp_title_symbols">Hosszú nyomás – szimbólumoldal</string>
     <string name="lp_group_alphabet">Betűk</string>
     <string name="lp_group_numeric">Számok</string>
-    <string name="lp_group_symbols">Szimbólumok</string>
     <string name="lp_group_symbols_page">Szimbólumok %1$s</string>
     <string name="lp_no_binds">Még nincs hozzárendelés</string>
     <string name="lp_section_custom">Egyéni szöveg</string>
@@ -250,13 +256,14 @@
     <string name="side_hint_classic">Betűsorok: soronként egy bal és egy jobb oldalgomb, a soron belül</string>
     <string name="side_row_label">R%1$d</string>
     <string name="layout_section_alphabet">Betűkiosztás</string>
-    <string name="layout_section_numeric">Számkiosztás</string>
     <string name="layout_section_symbols">Szimbólumoldalak</string>
     <string name="symbols_page_add">Oldal hozzáadása</string>
     <string name="symbols_page_delete">Oldal törlése</string>
     <string name="symbols_page_previous">Előző oldal</string>
     <string name="symbols_page_next">Következő oldal</string>
     <string name="symbols_page_delete_confirm">Törli ezt a szimbólumoldalt (%1$s)? A szimbólumai lekerülnek a billentyűzetről.</string>
+    <string name="layout_pages_with_number_row">Ezek a bekapcsolt számsorhoz tartozó oldalak. Kikapcsolt számsorral külön oldalak vannak.</string>
+    <string name="layout_pages_without_number_row">Ezek a kikapcsolt számsorhoz tartozó oldalak. Bekapcsolt számsorral külön oldalak vannak.</string>
     <string name="layout_section_keys">Betűk és számok</string>
     <string name="layout_preset_label">Sablon:</string>
     <string name="layout_preset_custom">Saját kiosztás</string>
@@ -266,6 +273,13 @@
     <string name="emoji_tabs_position">Kategóriák helye</string>
     <string name="emoji_buttons_side">Gombok oldala</string>
     <string name="emoji_button_order">Gombok sorrendje (hosszan nyomva húzható)</string>
+    <string name="emoji_shown_button">Megjelenített emojik</string>
+    <string name="emoji_shown_title">Megjelenített emojik</string>
+    <string name="emoji_shown_hint">Koppintson egy emojira, hogy elrejtse az Antara emojipaneljéről, és újra, hogy megjelenítse. A megjelenített emoji nélküli kategóriának nincs lapja.</string>
+    <string name="emoji_shown_count">Megjelenítve: %1$d / %2$d</string>
+    <string name="emoji_show_all">Összes megjelenítése</string>
+    <string name="emoji_hide_all">Összes elrejtése</string>
+    <string name="emoji_antara_only_hint">A megjelenített emojik és a kategóriák helye csak az Antara emojipaneljére vonatkozik – ennek saját kapcsolója van a főképernyőn.</string>
     <string name="emoji_pos_left">Bal</string>
     <string name="emoji_pos_right">Jobb</string>
     <string name="emoji_pos_top">Fent</string>

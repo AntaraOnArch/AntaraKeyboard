@@ -10,8 +10,9 @@ import com.example.antarakeyboard.data.NumericPages
 import com.example.antarakeyboard.extensions.dp
 
 /**
- * Browses the further symbols pages in the editors: `‹ 2/3 ›` (the numeric layout is page 1),
- * plus Add page / Delete page where pages can be edited ([onAdd] / [onDelete] not null).
+ * Browses the symbols pages in the editors: `‹ 2/3 ›`, the numeric layout is page 1 like on the
+ * keyboard's page switch; plus Add page / Delete page where pages can be edited ([onAdd] /
+ * [onDelete] not null). [onShow] and [onDelete] get the page's index, 0 = the numeric layout.
  */
 class SymbolPagesBar(
     private val context: Context,
@@ -64,19 +65,19 @@ class SymbolPagesBar(
     }
 
     /**
-     * Shows symbols page [shown] of [pages] further pages; the label counts the numeric layout
-     * as page 1, like the page switch on the keyboard.
+     * Shows page [shown] (0 = the numeric layout) of [pages] pages. The numeric layout can't be
+     * deleted, and one further page always stays.
      */
     fun update(shown: Int, pages: Int) {
         index = shown
         count = pages
-        label.text = NumericPages.pageLabel(shown + 1, pages + 1)
+        label.text = NumericPages.pageLabel(shown, pages)
         prev.isEnabled = shown > 0
         next.isEnabled = shown < pages - 1
         prev.alpha = if (prev.isEnabled) 1f else 0.4f
         next.alpha = if (next.isEnabled) 1f else 0.4f
-        add.isEnabled = pages + 1 < NumericPages.MAX_PAGES
-        delete.isEnabled = pages > 1
+        add.isEnabled = pages < NumericPages.MAX_PAGES
+        delete.isEnabled = shown > 0 && pages > 2
         add.alpha = if (add.isEnabled) 1f else 0.4f
         delete.alpha = if (delete.isEnabled) 1f else 0.4f
     }
