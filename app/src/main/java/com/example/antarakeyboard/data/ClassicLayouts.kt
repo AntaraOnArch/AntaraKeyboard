@@ -5,6 +5,7 @@ import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
 import com.example.antarakeyboard.model.RowConfig
+import com.example.antarakeyboard.model.SpaceKeys
 import com.example.antarakeyboard.model.addLongPress
 
 /**
@@ -123,18 +124,8 @@ object ClassicLayouts {
      * The keys a row draws: space keys next to each other become one wide space key. Returns the
      * index of each drawn key's first key and its width (the widths of the keys it covers).
      */
-    fun mergedKeys(labels: List<String>, widths: List<Float>): List<Pair<Int, Float>> {
-        val drawn = mutableListOf<Pair<Int, Float>>()
-        labels.indices.forEach { i ->
-            if (labels[i] == " " && i > 0 && labels[i - 1] == " ") {
-                val (first, width) = drawn.removeAt(drawn.lastIndex)
-                drawn.add(first to width + widths[i])
-            } else {
-                drawn.add(i to widths[i])
-            }
-        }
-        return drawn
-    }
+    fun mergedKeys(labels: List<String>, widths: List<Float>): List<Pair<Int, Float>> =
+        SpaceKeys.runs(labels).map { run -> run.first to run.fold(0f) { sum, i -> sum + widths[i] } }
 
     /** One row to lay out: its key labels and the units its side buttons take. */
     data class RowSpec(val labels: List<String>, val sideUnits: Float = 0f)

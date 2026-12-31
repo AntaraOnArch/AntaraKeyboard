@@ -15,6 +15,7 @@ import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
 import com.example.antarakeyboard.model.RowConfig
+import com.example.antarakeyboard.model.SpaceKeys
 import com.example.antarakeyboard.ui.KeyView
 import kotlin.math.roundToInt
 
@@ -132,8 +133,9 @@ internal class ClassicLayoutBuilder(
             }
 
             addSide(line.left)
-            ClassicLayouts.mergedKeys(line.keys.map { it.label }, widths[rowIndex]).forEach { (i, width) ->
-                val key = line.keys[i]
+            val labels = line.keys.map { it.label }
+            ClassicLayouts.mergedKeys(labels, widths[rowIndex]).zip(SpaceKeys.runs(labels)) { (_, width), run ->
+                val key = SpaceKeys.merged(line.keys.slice(run))
                 val kv = prepare(host.createKey(key))
                 spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
                 // Shift and ⌫ in the row look like side buttons, outlined so the key stays visible;

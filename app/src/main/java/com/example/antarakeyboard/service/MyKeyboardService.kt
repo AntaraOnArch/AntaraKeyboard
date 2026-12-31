@@ -629,7 +629,8 @@ class MyKeyboardService : InputMethodService() {
 
     /**
      * The language picker opens after holding both space keys, or the only one (classic layouts:
-     * any space key, its pieces are one key unless the user moved them apart).
+     * any space key, its pieces are one key unless the user moved them apart). Space keys next to
+     * each other are one key with both markers ([com.example.antarakeyboard.model.SpaceKeys.merged]), so holding it is enough.
      */
     private fun languageHoldSpacesHeld(): Boolean {
         val spaces = currentKeyboardConfig.rows.sumOf { row -> row.keys.count { it.label == " " } }
@@ -1610,7 +1611,13 @@ class MyKeyboardService : InputMethodService() {
         override fun applySpecialKeyColors(kv: KeyView, key: KeyConfig, spaceIndex: Int) =
             this@MyKeyboardService.applySpecialKeyColors(kv, key, spaceIndex)
         override fun styleAsSideButton(kv: KeyView) {
-            val (fill, icon) = edgeOverlayManager.sideButtonColors()
+            // A key of the row: with the theme colors on the quiet fill (the side buttons have none)
+            val (fill, icon) = if (KeyboardPrefs.getSideButtonsUseThemeBg(this@MyKeyboardService)) {
+                KeyboardPrefs.resolveQuietFill(this@MyKeyboardService, lastIsDark == true) to
+                    edgeOverlayManager.themeSideIconColor()
+            } else {
+                edgeOverlayManager.sideButtonColors()
+            }
             kv.customBgColor = fill
             kv.setTextColor(icon)
             // Without a fill a thin outline in the icon color shows the key

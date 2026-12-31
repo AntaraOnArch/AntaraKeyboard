@@ -218,8 +218,8 @@ class ColorsDialog(
     private fun buildSideButtonsColorsPage(page: LinearLayout, onChanged: () -> Unit) {
         var useThemeBg = KeyboardPrefs.getSideButtonsUseThemeBg(activity)
         val isDark = PrefsManager.isDarkMode(activity)
-        // Theme look = the quiet fill + theme icon color; start from it so turning the theme off keeps the look
-        var bg = if (useThemeBg) KeyboardPrefs.resolveQuietFill(activity, isDark) else KeyboardPrefs.getSideButtonsBg(activity)
+        // Theme look = no fill + theme icon color; start from it so turning the theme off keeps the look
+        var bg = if (useThemeBg) KeyboardPrefs.THEME_SIDE_FILL else KeyboardPrefs.getSideButtonsBg(activity)
         var textColor = if (useThemeBg) {
             KeyboardPrefs.themeSideIconColor(
                 activity, isDark, activity.themeColor(R.attr.edgeIconText, if (isDark) Color.WHITE else Color.BLACK)
@@ -233,8 +233,12 @@ class ColorsDialog(
             onChanged()
         }
 
-        // Last visible background, brought back when "No background" is turned off
-        var lastBg = if (Color.alpha(bg) == 0) DEFAULT_SIDE_BG else bg
+        // Last visible background, brought back when "No background" is turned off (from the theme: its quiet fill)
+        var lastBg = when {
+            Color.alpha(bg) != 0 -> bg
+            useThemeBg -> KeyboardPrefs.resolveQuietFill(activity, isDark)
+            else -> DEFAULT_SIDE_BG
+        }
 
         val bgBtn = colorButton(activity.getString(R.string.color_background), lastBg) { picked ->
             bg = picked; lastBg = picked; save()

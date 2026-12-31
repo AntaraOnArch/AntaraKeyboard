@@ -235,6 +235,9 @@ object KeyboardPrefs {
     private const val SIDE_BUTTONS_BG = "side_buttons_bg"
     private const val SIDE_BUTTONS_TEXT_COLOR = "side_buttons_text_color"
 
+    /** Side buttons with the theme colors have no fill: the bare icon on the keyboard background. */
+    const val THEME_SIDE_FILL = 0x00000000
+
     fun getSideButtonsUseThemeBg(context: Context): Boolean =
         prefs(context).getBoolean(SIDE_BUTTONS_USE_THEME_BG, true)
 

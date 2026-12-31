@@ -14,6 +14,7 @@ import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.RowConfig
+import com.example.antarakeyboard.model.SpaceKeys
 import com.example.antarakeyboard.ui.KeyView
 import kotlin.math.roundToInt
 
@@ -477,7 +478,11 @@ internal class LandscapeLayoutBuilder(
             clipChildren = false
             clipToPadding = false
         }
-        keys.forEachIndexed { i, key ->
+        // Space keys next to each other are one key over their places
+        SpaceKeys.runs(keys.map { it.label }).forEach { run ->
+            val i = run.first
+            val places = run.last - run.first + 1
+            val key = SpaceKeys.merged(keys.slice(run))
             val kv = host.createKey(key)
             spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
 
@@ -486,8 +491,10 @@ internal class LandscapeLayoutBuilder(
                 val rowFlip = if (portraitTriangles()) rowIndex else 0
                 kv.triangleFlipped = ((rowFlip + startIndex + i) % 2 == 1)
             }
+            kv.spanCount = places
+            kv.spanGapPx = dims.keyGap.toFloat()
 
-            rowLayout.addView(kv, LinearLayout.LayoutParams(dims.keySize, dims.keyBoxH).apply {
+            rowLayout.addView(kv, LinearLayout.LayoutParams(dims.keySize * places + dims.keyGap * (places - 1), dims.keyBoxH).apply {
                 if (i > 0) leftMargin = dims.keyGap
             })
         }

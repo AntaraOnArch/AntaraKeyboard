@@ -111,6 +111,25 @@ class KeyView @JvmOverloads constructor(
             requestLayout()
         }
 
+    /**
+     * Places of the row this key covers: space keys next to each other are one key
+     * ([com.example.antarakeyboard.model.SpaceKeys]), drawn with one outline over their places.
+     */
+    var spanCount: Int = 1
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    /** Gap between the covered places (negative: overlapping triangles), as in the row. */
+    var spanGapPx: Float = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
     var hideCompletely: Boolean = false
         set(value) {
             if (field == value) return
@@ -284,14 +303,15 @@ class KeyView @JvmOverloads constructor(
         // HEX_TALL must be allowed to stay taller than wide, otherwise the LayoutParams
         // height from MyKeyboardService has no effect.
         if (forceSquare && shape != KeyShape.HEX_TALL) {
-            val s = min(w, h)
-            w = s
+            // A spanning key forces each of its places square, like the keys beside it
+            val s = min(placeWidth(w.toFloat()).toInt(), h)
+            w = if (spanCount > 1) (s * spanCount + spanGapPx * (spanCount - 1)).toInt() else s
             h = s
         }
 
         baseBoxHeight = h
         if (heightStretch != 1f) {
-            h = (h + baseShapeHeight(w.toFloat(), h.toFloat()) * (heightStretch - 1f))
+            h = (h + baseShapeHeight(placeWidth(w.toFloat()), h.toFloat()) * (heightStretch - 1f))
                 .toInt().coerceAtLeast(1)
         }
 
@@ -299,6 +319,10 @@ class KeyView @JvmOverloads constructor(
     }
 
     private fun baseShapeHeight(w: Float, h: Float): Float = shapeHeight(shape, w, h)
+
+    /** Width of one place of a key [w] wide ([spanCount] places, [spanGapPx] apart). */
+    private fun placeWidth(w: Float): Float =
+        if (spanCount > 1) (w - spanGapPx * (spanCount - 1)) / spanCount else w
 
     /** Shapes whose proportions are fixed: built at 100 % and stretched vertically afterward. */
     private fun stretchesByTransform(): Boolean = when (shape) {
@@ -361,7 +385,7 @@ class KeyView @JvmOverloads constructor(
             drawSplitLabels(canvas, inset, inset, r, b)
         } else if (spaceMark) {
             // ␣ in a shade of the space key itself, whatever the text color
-            val markW = r - inset
+            val markW = placeWidth(w) - 2f * inset
             val size = KeyIcons.keyIconSize(markW, shapeHeight(shape, markW, b - inset), dpF(KeyIcons.MAX_KEY_ICON_DP))
             KeyIcons.draw(
                 canvas, KeyIcons.Kind.SPACE, (inset + r) * 0.5f, (inset + b) * 0.5f, size,
@@ -482,8 +506,18 @@ class KeyView @JvmOverloads constructor(
         canvas.drawText(drawnLabel, cx, baseline, textPaint)
     }
 
-    private fun buildShapePath(p: Path, l: Float, t: Float, r: Float, b: Float) =
-        buildShapePath(p, shape, l, t, r, b, triangleFlipped)
+    private fun buildShapePath(p: Path, l: Float, t: Float, r: Float, b: Float) {
+        if (spanCount < 2) {
+            buildShapePath(p, shape, l, t, r, b, triangleFlipped)
+            return
+        }
+        // Every place inset like a single key, at its place in the row
+        val inset = l
+        val place = placeWidth(width.toFloat())
+        val lefts = FloatArray(spanCount) { i -> i * (place + spanGapPx) + inset }
+        val rights = FloatArray(spanCount) { i -> i * (place + spanGapPx) + place - inset }
+        buildSpanPath(p, shape, lefts, rights, t, b, triangleFlipped)
+    }
 
     private fun spToPx(sp: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
@@ -522,6 +556,80 @@ class KeyView @JvmOverloads constructor(
                 KeyShape.TRIANGLE -> buildTriangle(p, l, t, r, b, triangleFlipped)
                 KeyShape.CIRCLE -> buildCircle(p, l, t, r, b)
                 KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> buildCubeFront(p, l, t, r, b)
+            }
+        }
+
+        /**
+         * One outline over several places of a row ([lefts] / [rights]: each place's box): fused
+         * hexagons with their tips kept (the honeycomb still interlocks), a trapezoid of the
+         * alternating triangles, a pill of circles, one long rounded square of cubes.
+         */
+        fun buildSpanPath(
+            p: Path, shape: KeyShape, lefts: FloatArray, rights: FloatArray, t: Float, b: Float,
+            firstFlipped: Boolean = false
+        ) {
+            val n = lefts.size
+            val l = lefts.first()
+            val r = rights.last()
+            val w = rights.first() - l
+            val h = b - t
+            val cy = t + h * 0.5f
+            when (shape) {
+                KeyShape.HEX, KeyShape.HEX_TALL -> {
+                    val rx = if (shape == KeyShape.HEX) min(w, h) * 0.48f else w * 0.48f
+                    val ry = if (shape == KeyShape.HEX) rx else h * 0.48f
+                    val dx = 0.8660254f * rx
+                    val dy = 0.5f * ry
+                    fun cx(i: Int) = (lefts[i] + rights[i]) * 0.5f
+                    p.moveTo(cx(0) - dx, cy - dy)
+                    for (i in 0 until n) {
+                        p.lineTo(cx(i) - dx, cy - dy)
+                        p.lineTo(cx(i), cy - ry)
+                        p.lineTo(cx(i) + dx, cy - dy)
+                    }
+                    p.lineTo(cx(n - 1) + dx, cy + dy)
+                    for (i in n - 1 downTo 0) {
+                        p.lineTo(cx(i) + dx, cy + dy)
+                        p.lineTo(cx(i), cy + ry)
+                        p.lineTo(cx(i) - dx, cy + dy)
+                    }
+                    p.close()
+                }
+
+                KeyShape.TRIANGLE -> {
+                    // Same heights as buildTriangle; the places alternate up and down
+                    val triangleHeight = min(h, w * 0.4f)
+                    val topY = cy - triangleHeight * 0.7f
+                    val bottomY = cy + triangleHeight * 0.7f
+                    val firstUp = !firstFlipped
+                    val lastUp = if ((n - 1) % 2 == 0) firstUp else !firstUp
+                    val firstCx = (l + rights.first()) * 0.5f
+                    val lastCx = (lefts.last() + r) * 0.5f
+                    p.moveTo(if (firstUp) firstCx else l, topY)
+                    p.lineTo(if (lastUp) lastCx else r, topY)
+                    p.lineTo(if (lastUp) r else lastCx, bottomY)
+                    p.lineTo(if (firstUp) l else firstCx, bottomY)
+                    p.close()
+                }
+
+                KeyShape.CIRCLE ->
+                    p.addRoundRect(l, t, r, b, min(w, h) * 0.5f, h * 0.5f, Path.Direction.CW)
+
+                KeyShape.CUBE, KeyShape.CLASSIC, KeyShape.CLASSIC_NUMBERS -> {
+                    val pad = min(w, h) * 0.06f
+                    val rr = min(w, h) * 0.14f
+                    p.addRoundRect(l + pad, t + pad, r - pad, b - pad, rr, rr, Path.Direction.CW)
+                }
+
+                KeyShape.HEX_HALF_LEFT, KeyShape.HEX_HALF_RIGHT -> {
+                    // Not used for row keys: the places side by side
+                    val one = Path()
+                    for (i in 0 until n) {
+                        one.reset()
+                        buildShapePath(one, shape, lefts[i], t, rights[i], b)
+                        p.op(one, Path.Op.UNION)
+                    }
+                }
             }
         }
 

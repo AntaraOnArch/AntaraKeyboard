@@ -524,20 +524,21 @@ internal class EdgeOverlayManager(
     }
 
     /**
-     * Fill and icon color of the side buttons (Colors → Side buttons): with "Use theme colors" the
-     * quiet fill ([KeyboardPrefs.resolveQuietFill]) and the theme icon color (contrasting with the
-     * keyboard background), else the custom ones (the fill may be none).
+     * Fill and icon color of the side buttons (Colors → Side buttons): with "Use theme colors" no
+     * fill (the bare icon, [KeyboardPrefs.THEME_SIDE_FILL]) and the theme icon color (contrasting
+     * with the keyboard background), else the custom ones (the fill may be none).
      */
     fun sideButtonColors(): Pair<Int, Int> {
         if (!KeyboardPrefs.getSideButtonsUseThemeBg(context)) {
             return KeyboardPrefs.getSideButtonsBg(context) to KeyboardPrefs.getSideButtonsTextColor(context)
         }
-        val isDark = PrefsManager.isDarkMode(context)
-        val icon = KeyboardPrefs.themeSideIconColor(
-            context, isDark, themeColor(host.themedContext, R.attr.edgeIconText, Color.WHITE)
-        )
-        return KeyboardPrefs.resolveQuietFill(context, isDark) to icon
+        return KeyboardPrefs.THEME_SIDE_FILL to themeSideIconColor()
     }
+
+    /** The side buttons' icon color of the theme, contrasting with the keyboard background. */
+    fun themeSideIconColor(): Int = KeyboardPrefs.themeSideIconColor(
+        context, PrefsManager.isDarkMode(context), themeColor(host.themedContext, R.attr.edgeIconText, Color.WHITE)
+    )
 
     /**
      * A side button beside a classic layout row (ClassicLayoutBuilder puts it at the row's end):

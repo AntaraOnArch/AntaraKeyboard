@@ -9,13 +9,15 @@ import com.example.antarakeyboard.model.KeyConfig
 import com.example.antarakeyboard.model.KeyMarkers
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.SpaceKeys
 import com.example.antarakeyboard.ui.KeyView
 
 /**
  * Portrait rows of the hexagon, triangle, circle and cube shapes: every row's keys at the tuned
  * size ([Host.computeRowSizing]), hexagon rows of 3 and 4 interlocked as a honeycomb (every
  * second row shifted by half a key), triangles alternating up and down, and the tuned per-shape
- * row shifts and overlaps; the Row spacing slider adds between rows. Landscape and the classic
+ * row shifts and overlaps; the Row spacing slider adds between rows. Space keys next to each
+ * other are one key over their places ([SpaceKeys]). Landscape and the classic
  * shapes have their own builders.
  */
 internal class PortraitLayoutBuilder(
@@ -122,15 +124,22 @@ internal class PortraitLayoutBuilder(
         }
 
         var spaceIndex = firstSpaceIndex
-        rowKeys.forEachIndexed { i, key ->
+        val step = sizing.gapPx - sizing.triOverlapX
+        // Space keys next to each other are one key over their places
+        SpaceKeys.runs(rowKeys.map { it.label }).forEach { run ->
+            val i = run.first
+            val places = run.last - run.first + 1
+            val key = SpaceKeys.merged(rowKeys.slice(run))
             val kv = host.createKey(key)
             if (kv.shape == KeyShape.TRIANGLE) {
                 kv.triangleFlipped = (rowIndex + i) % 2 == 1
             }
+            kv.spanCount = places
+            kv.spanGapPx = step.toFloat()
             spaceIndex = host.applySpecialKeyColors(kv, key, spaceIndex)
 
-            row.addView(kv, LinearLayout.LayoutParams(sizing.keyW, sizing.keyH).apply {
-                if (i > 0) leftMargin = sizing.gapPx - sizing.triOverlapX
+            row.addView(kv, LinearLayout.LayoutParams(sizing.keyW * places + step * (places - 1), sizing.keyH).apply {
+                if (i > 0) leftMargin = step
             })
         }
 

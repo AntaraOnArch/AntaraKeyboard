@@ -27,6 +27,7 @@ import com.example.antarakeyboard.model.EdgeActionType
 import com.example.antarakeyboard.model.EdgeSlot
 import com.example.antarakeyboard.model.KeyShape
 import com.example.antarakeyboard.model.KeyboardConfig
+import com.example.antarakeyboard.model.SpaceKeys
 import com.example.antarakeyboard.service.EdgeOverlayManager
 import com.example.antarakeyboard.service.KeyScale
 import com.google.gson.reflect.TypeToken
@@ -416,7 +417,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
             // Side buttons look like on the keyboard: the icon on the quiet fill (or the custom one)
             fun sideKey(slot: EdgeSlot) = TextView(activity).apply {
                 showSideLabel(slot, if (sideUseTheme) currentKeyText else sideText, keySized = true)
-                showSideFill(if (sideUseTheme) KeyboardPrefs.quietFill(currentBgColor, currentKeyFill) else sideBg, KeyShape.CLASSIC)
+                showSideFill(if (sideUseTheme) KeyboardPrefs.THEME_SIDE_FILL else sideBg, KeyShape.CLASSIC)
             }
 
             rows.forEachIndexed { rowIndex, (keys, widths, sides) ->
@@ -502,7 +503,7 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                 return TextView(activity).apply {
                     if (slot != null) {
                         showSideLabel(slot, if (sideUseTheme) currentKeyText else sideText, keySized = false)
-                        showSideFill(if (sideUseTheme) KeyboardPrefs.quietFill(currentBgColor, currentKeyFill) else sideBg, shape)
+                        showSideFill(if (sideUseTheme) KeyboardPrefs.THEME_SIDE_FILL else sideBg, shape)
                         translationX = offsetDp.dp(activity).toFloat()
                     }
                     layoutParams = LinearLayout.LayoutParams(sideW, baseH)
@@ -522,7 +523,11 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                     }
                 }
 
-                keys.forEachIndexed { keyIndex, key ->
+                // Space keys next to each other are one key, like on the keyboard
+                SpaceKeys.runs(keys.map { it.label }).forEach { run ->
+                    val keyIndex = run.first
+                    val key = keys[keyIndex]
+                    val places = run.last - run.first + 1
                     val (fill, textColor) = when (key.label) {
                         " " -> currentSpaceBg to currentKeyText
                         "↵" -> currentEnterBg to currentEnterIcon
@@ -538,9 +543,10 @@ class SavedLayoutsDialog(private val activity: Activity, private val host: Host)
                         forceSquare = shape != KeyShape.TRIANGLE && shape != KeyShape.HEX_TALL
                         heightStretch = stretch
                         triangleFlipped = (rowIndex + keyIndex) % 2 == 1
+                        spanCount = places
                         customBgColor = fill
                         setTextColor(textColor)
-                    }, LinearLayout.LayoutParams(keyW, baseH))
+                    }, LinearLayout.LayoutParams(keyW * places, baseH))
                 }
 
                 val rowLayout = LinearLayout(activity).apply {
